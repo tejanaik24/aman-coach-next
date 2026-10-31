@@ -235,3 +235,10 @@ Pending: DB CHECK on fees (needs Teja "YES-CONSTRAINT"); Aman's real photos (her
 - Done (LIVE, pushed df20ed13 + cfc4508f): coach check-in view shows every answer + photo buttons (was only 3 fields); check-in list opens that check-in directly; EMI shown in Add Bill for every client, 2-12 parts with editable amount/date (old "Allow EMI" switch removed); part-paid bill asks a reminder date -> followups type 'payment'; client check-in form no longer prefills fake weight/abdomen/hips/days.
 - Checked: all coach screens load (~3-4s), no runtime errors 7d, crons followups/fee-reminders/coach-summary ran 200 today. All WhatsApp templates incl. fee_reminder_* APPROVED.
 - Pending: set FEE_REMINDERS_ENABLED=true in Vercel Production (Aman OK'd 10-26; my env write was blocked) then redeploy; Razorpay live link from Aman; Aman's feedback on PDF redesign + phone test of EMI/part-payment.
+
+# Session 2026-10-31 — Aman's 31 Oct asks (DEPLOYED b6de16e0, not pushed)
+## What's Done
+- Shop link button on diet foods/supplements ([text](url)); PDF "---" = new page, short rule sections never split; alert card flash fixed; coach trophy case shows earned First Check-in / Plan Activated; Messages "Sent by you" tab; /plans/macros tracker (auto from sent diet plans).
+## What's Pending
+- `ALTER TABLE reminder_log ADD COLUMN body TEXT` on VPS DB (sent to Antigravity) — until then Sent tab shows no text.
+- Razorpay: Aman sent only the secret key; need key_id. Push commits to GitHub.
