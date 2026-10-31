@@ -27,7 +27,10 @@ const pages = (b: Buffer) => (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g)
   const b = await renderToBuffer(PlanPdf({ doc: doc(diet.rules.replace("3. MEASURING FOODS:", "---\n3. MEASURING FOODS:")), assetBase: base }))
   assert.ok(a.toString("latin1").includes("example.com/whey"), "food link missing from PDF")
   console.log("pages without ---:", pages(a), " with ---:", pages(b))
-  assert.ok(pages(b) >= pages(a), "--- should never remove pages")
+  assert.ok(pages(b) > pages(a), "--- should start a new page")
+  // Aman's way: Enter 3 times before the section
+  const c = await renderToBuffer(PlanPdf({ doc: doc(diet.rules.replace("3. MEASURING FOODS:", "\n\n\n3. MEASURING FOODS:")), assetBase: base }))
+  assert.equal(pages(c), pages(b), "Enter 3 times should act like ---")
   if (process.env.OUTDIR) {
     const fs = await import("node:fs")
     fs.writeFileSync(path.join(process.env.OUTDIR, "a.pdf"), a)

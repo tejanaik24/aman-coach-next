@@ -2003,7 +2003,7 @@ export default function PlanEditor({
           </summary>
           <div className="mt-4 space-y-4">
             <p className="text-xs text-text-muted">
-              “- ” makes a bullet, “1. ” a number, *stars* make text red, “---” on its own line starts a new PDF page.
+              “- ” makes a bullet, “1. ” a number, *stars* make text red, press Enter 3 times (or type “---”) to start a new PDF page.
             </p>
             <div>
               <Label>Rules</Label>

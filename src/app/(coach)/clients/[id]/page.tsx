@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import Link from "next/link"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { motion, AnimatePresence } from "motion/react"
 import {
@@ -226,7 +227,15 @@ export default function ClientDetailPage() {
     if (badges.status === "fulfilled") {
       const ck = r1.status === "fulfilled" ? r1.value.data ?? [] : []
       const sent = firstSentRes.status === "fulfilled" ? firstSentRes.value.data?.[0]?.sent_at : null
-      setClientBadges(withEarnedBadges(badges.value, id, { first_checkin: ck[ck.length - 1]?.submitted_at, first_plan: sent }))
+      const all = withEarnedBadges(badges.value, id, { first_checkin: ck[ck.length - 1]?.submitted_at, first_plan: sent })
+      setClientBadges(all)
+      // Save them so the client's own trophy case shows them too
+      const extra = all.slice(badges.value.length)
+      if (extra.length)
+        supabase
+          .from("client_badges")
+          .upsert(extra.map((b) => ({ client_id: id, badge_id: b.badgeId, unlocked_at: b.unlockedAt })), { onConflict: "client_id,badge_id", ignoreDuplicates: true })
+          .then(({ error }: { error: { message: string } | null }) => error && console.warn("badge save:", error.message))
     }
     if (allFuRes.status === "fulfilled") {
       const fuList = (allFuRes.value.data ?? []) as { id: string; type: string; due_date: string; done_at: string | null; note: string | null; auto_created?: boolean }[]
@@ -586,6 +595,12 @@ export default function ClientDetailPage() {
               <CalendarPlus className="size-5" /> Follow-up
             </button>
           </div>
+        )}
+
+        {!isLoading && (
+          <Link href={`/messages/chats?c=${id}`} className="h-12 rounded-xl bg-white/5 border border-border-subtle text-text-primary font-semibold text-base flex items-center justify-center gap-2">
+            <MessageCircle className="size-4" /> All WhatsApp messages with {client?.profile?.name?.split(" ")[0] || "client"}
+          </Link>
         )}
 
         {!isLoading && phone && (

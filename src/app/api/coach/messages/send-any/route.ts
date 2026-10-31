@@ -3,6 +3,7 @@ import { createClient as createServerClient } from "@/lib/supabase/server"
 import { automationSupabase as admin } from "@/lib/automation"
 import { formatMetaPhone, sendWhatsAppTemplate, sendWhatsAppText, getWhatsAppConfigStatus } from "@/lib/whatsapp"
 import { waLink } from "@/lib/quick-manage"
+import { logOutbound } from "@/lib/server/outbound-log"
 
 export async function POST(request: Request) {
   try {
@@ -110,18 +111,17 @@ export async function POST(request: Request) {
     const success = Boolean(sendRes.success && !sendRes.dryRun)
 
     // Log message to reminder_log for delivery status tracking
-    const logRow = {
-      client_id: matchedClientId,
-      phone: cleanPhone,
-      reminder_type: `direct_message|${usedMethod}`,
-      message_id: sendRes.messageId ?? null,
-      status: success ? "sent" : "failed",
-      error: success ? null : (sendRes.error ?? "Send failed"),
-      sent_at: new Date().toISOString(),
-    }
-    // body = the text, shown on the Messages "Sent" tab. Older DBs without the column still get the log row.
-    const { error: logErr } = await admin.from("reminder_log").insert({ ...logRow, body: message })
-    if (logErr) await admin.from("reminder_log").insert(logRow)
+    await logOutbound(
+      {
+        client_id: matchedClientId,
+        phone: cleanPhone,
+        reminder_type: `direct_message|${usedMethod}`,
+        message_id: sendRes.messageId ?? null,
+        status: success ? "sent" : "failed",
+        error: success ? null : (sendRes.error ?? "Send failed"),
+      },
+      message,
+    )
 
     if (success) {
       return NextResponse.json({

@@ -287,9 +287,13 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
   // A "*CAPS*" line straight after an unfinished bullet is the rest of that bullet
   // (old text had "*DIGITAL FOOD*\n*WEIGHING SCALE.*" split over two lines).
   const lines: RuleLine[] = []
+  let blanks = 0
   md.split("\n").forEach((l, i) => {
     const t = l.trim()
-    if (!t) return
+    if (!t) return void blanks++
+    // Aman 31 Oct: he pressed Enter to push the next section down. Enter 3 times (2+ empty lines) = new page.
+    if (blanks >= 2 && lines.length) lines.push({ t: "---", i: -i })
+    blanks = 0
     const prev = lines[lines.length - 1]
     if (prev && prev.t.startsWith("- ") && !/[.:!?)]$/.test(prev.t) && /^\*[^*]+\*$/.test(t)) prev.t += " " + t
     else lines.push({ t, i })

@@ -130,6 +130,10 @@ export async function POST(req: Request) {
             submitted_at: new Date().toISOString(),
           })
         )
+        // Aman 31 Oct: unlock "First Check-in" now, not only when the client next opens their More page
+        await supabase
+          .from("client_badges")
+          .upsert({ client_id: targetClientId, badge_id: "first_checkin" }, { onConflict: "client_id,badge_id", ignoreDuplicates: true })
       } catch (err: unknown) {
         console.warn("checkins table insert note:", err)
       }

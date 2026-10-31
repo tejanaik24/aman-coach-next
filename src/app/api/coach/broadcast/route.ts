@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { createClient as createServerClient } from "@/lib/supabase/server"
 import { automationSupabase as db } from "@/lib/automation"
 import { getWhatsAppConfigStatus, sendWhatsAppTemplate, sendWhatsAppText } from "@/lib/whatsapp"
+import { logOutbound } from "@/lib/server/outbound-log"
 
 const BROADCAST_TEMPLATE_NAME = "coach_broadcast_update"
 const INACTIVE_WA_MESSAGE = "WhatsApp automatic sending is not active. Use the Send on WhatsApp buttons."
@@ -103,9 +104,15 @@ export async function POST(request: Request) {
       const tplRes = await sendWhatsAppTemplate(phone, BROADCAST_TEMPLATE_NAME, "en", components)
       if (tplRes.success && !tplRes.dryRun) {
         results.push({ clientId: c.id, name, status: "sent" })
+        await logOutbound({ client_id: c.id, phone, reminder_type: "broadcast|template", message_id: tplRes.messageId ?? null, status: "sent", error: null }, personalized)
       } else {
         const textRes = await sendWhatsAppText(phone, `Hi ${firstName},\n\n${personalized}\n\n— Coach Aman Khurana`)
         const reallySent = Boolean(textRes.success && !textRes.dryRun)
+        if (!textRes.dryRun)
+          await logOutbound(
+            { client_id: c.id, phone, reminder_type: "broadcast|text", message_id: textRes.messageId ?? null, status: reallySent ? "sent" : "failed", error: reallySent ? null : (tplRes.error || textRes.error || "Send failed") },
+            personalized,
+          )
         results.push({
           clientId: c.id,
           name,

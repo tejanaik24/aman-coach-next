@@ -122,6 +122,10 @@ export default function CoachMessagesPage() {
         <Send className="size-4" /> Message any number
       </button>
 
+      <Link href="/messages/chats" className="w-full h-13 rounded-2xl bg-white/5 border border-border-subtle font-bold text-sm flex items-center justify-center gap-2">
+        <MessageCircle className="size-4" /> All chats by client (sent + received)
+      </Link>
+
       <div className="flex gap-2">
         <button type="button" onClick={() => { setOnlyFailed(false); setShowSent(false) }} className={`h-10 px-4 rounded-full text-sm font-semibold cursor-pointer ${!onlyFailed && !showSent ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
           All

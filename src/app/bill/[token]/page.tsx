@@ -249,7 +249,7 @@ export default function PublicBillPage() {
               </span>
             </button>
 
-            {process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_live_") && (
+            {process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_live_") ? (
               <RazorpayCheckoutButton
                 feeId={bill.id}
                 packageName={bill.packageName}
@@ -261,7 +261,17 @@ export default function PublicBillPage() {
                   setBill((prev) => (prev ? { ...prev, status: "paid" } : prev))
                 }}
               />
-            )}
+            ) : process.env.NEXT_PUBLIC_RAZORPAY_PAYMENT_LINK?.startsWith("https://") ? (
+              // No API key yet: Aman's razorpay.me page (client types the amount, Aman marks the bill paid)
+              <a
+                href={process.env.NEXT_PUBLIC_RAZORPAY_PAYMENT_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[48px] py-2.5 px-3 rounded-2xl bg-white/10 border border-white/20 text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-white/15"
+              >
+                Pay by card / netbanking (Razorpay) · ₹{payable.toLocaleString("en-IN")}
+              </a>
+            ) : null}
 
             {/* Bank Transfer Details Accordion */}
             <details className="rounded-2xl bg-[#141414] border border-[#262626] p-4 text-xs space-y-2 group">
