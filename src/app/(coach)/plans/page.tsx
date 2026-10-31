@@ -183,6 +183,9 @@ export default function PlansLibraryPage() {
         <button type="button" onClick={() => router.push("/plans/library")} className="w-full h-14 rounded-2xl bg-accent-orange/15 border border-accent-orange/40 text-accent-orange font-bold text-base cursor-pointer">
           My plan library & templates
         </button>
+        <button type="button" onClick={() => router.push("/plans/macros")} className="w-full h-14 rounded-2xl bg-white/5 border border-border-subtle text-white font-bold text-base cursor-pointer">
+          Macros tracker (all clients)
+        </button>
       </div>
 
       {pending && (

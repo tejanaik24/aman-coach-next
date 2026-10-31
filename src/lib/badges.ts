@@ -70,6 +70,19 @@ export async function getClientBadges(clientId: string): Promise<ClientBadge[]> 
 }
 
 /**
+ * Aman 31 Oct: badges were only written when the CLIENT opened their More page, so the coach saw
+ * "First Check-in" locked after a real check-in. Adds the ones the data already proves (badge id -> date earned).
+ */
+export function withEarnedBadges(stored: ClientBadge[], clientId: string, earned: Record<string, string | null | undefined>): ClientBadge[] {
+  const have = new Set(stored.map((b) => b.badgeId))
+  const extra = Object.entries(earned).flatMap(([badgeId, at]) => {
+    const badge = DEFAULT_BADGES.find((b) => b.id === badgeId)
+    return at && badge && !have.has(badgeId) ? [{ id: badgeId, clientId, badgeId, unlockedAt: at, badge }] : []
+  })
+  return [...stored, ...extra]
+}
+
+/**
  * Automatically check and unlock badges for a client based on progress data
  */
 export async function checkAndUnlockBadges(clientId: string, clientName: string, data: {

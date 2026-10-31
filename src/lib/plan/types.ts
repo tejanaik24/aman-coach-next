@@ -334,3 +334,14 @@ export function tokenize(src: string): Token[] {
   return out
 }
 export const plain = (s: string) => tokenize(s).map((t) => t.text).join("")
+
+/** Aman 31 Oct: shop link on a food/supplement line. Stored as [text](url) so it rides along into the library. */
+const LINK_RE = /\[([^\]]*)\]\(([^)\s]+)\)/g
+export const lineLink = (s: string) => /\[[^\]]*\]\(([^)\s]+)\)/.exec(s)?.[1] ?? ""
+export function setLineLink(s: string, url: string) {
+  const text = s.replace(LINK_RE, "$1")
+  url = url.trim()
+  if (!url) return text
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url
+  return `[${text}](${url})`
+}

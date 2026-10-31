@@ -110,7 +110,7 @@ export async function POST(request: Request) {
     const success = Boolean(sendRes.success && !sendRes.dryRun)
 
     // Log message to reminder_log for delivery status tracking
-    await admin.from("reminder_log").insert({
+    const logRow = {
       client_id: matchedClientId,
       phone: cleanPhone,
       reminder_type: `direct_message|${usedMethod}`,
@@ -118,7 +118,10 @@ export async function POST(request: Request) {
       status: success ? "sent" : "failed",
       error: success ? null : (sendRes.error ?? "Send failed"),
       sent_at: new Date().toISOString(),
-    })
+    }
+    // body = the text, shown on the Messages "Sent" tab. Older DBs without the column still get the log row.
+    const { error: logErr } = await admin.from("reminder_log").insert({ ...logRow, body: message })
+    if (logErr) await admin.from("reminder_log").insert(logRow)
 
     if (success) {
       return NextResponse.json({

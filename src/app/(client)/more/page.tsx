@@ -216,6 +216,7 @@ export default function ClientHomePage() {
           profileData?.name || "Client",
           {
             checkinCount,
+            streakWeeks: streakCount,
             hasPlan: !!(workoutRes.data || nutritionRes.data),
           },
         );

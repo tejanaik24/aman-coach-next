@@ -28,10 +28,13 @@ import {
   Dumbbell,
   Sparkles,
   X,
+  Link2,
 } from "lucide-react"
 import {
   calcAge,
   plain,
+  lineLink,
+  setLineLink,
   uid,
   MACRO_FIELDS,
   type DietPlan,
@@ -1814,6 +1817,15 @@ export default function PlanEditor({
                                     placeholder="e.g. 150g Chicken Breast"
                                     className={`${inputCls} py-2 text-sm leading-snug flex-1 resize-none`}
                                   />
+                                  <LinkBtn
+                                    text={it.text}
+                                    onChange={(t) =>
+                                      data((pd) => {
+                                        const row = findPlan(pd, plan.id).rows.find((x) => x.id === r.id)
+                                        if (row && row.items[itemIdx]) row.items[itemIdx].text = t
+                                      })
+                                    }
+                                  />
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -1884,6 +1896,16 @@ export default function PlanEditor({
                                     }
                                     className={`${inputCls} h-9 text-xs flex-1`}
                                     placeholder="e.g. 1 Multivitamin"
+                                  />
+                                  <LinkBtn
+                                    small
+                                    text={sup.text}
+                                    onChange={(t) =>
+                                      data((pd) => {
+                                        const row = findPlan(pd, plan.id).rows.find((x) => x.id === r.id)
+                                        if (row && row.supplements[sIdx]) row.supplements[sIdx].text = t
+                                      })
+                                    }
                                   />
                                   <button
                                     type="button"
@@ -1981,7 +2003,7 @@ export default function PlanEditor({
           </summary>
           <div className="mt-4 space-y-4">
             <p className="text-xs text-text-muted">
-              “- ” makes a bullet, “1. ” a number, *stars* make text red.
+              “- ” makes a bullet, “1. ” a number, *stars* make text red, “---” on its own line starts a new PDF page.
             </p>
             <div>
               <Label>Rules</Label>
@@ -2476,6 +2498,26 @@ export default function PlanEditor({
         />
       )}
     </div>
+  )
+}
+
+/** Aman 31 Oct: attach / change / remove a shop link on a food or supplement line (green = linked). */
+function LinkBtn({ text, onChange, small }: { text: string; onChange: (t: string) => void; small?: boolean }) {
+  const url = lineLink(text)
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const next = window.prompt(url ? "Shop link (clear it to remove)" : "Paste the shop link", url)
+        if (next !== null) onChange(setLineLink(text, next))
+      }}
+      aria-label={url ? "Change shop link" : "Add shop link"}
+      className={`${small ? "size-9 rounded-lg" : "size-10 min-h-[40px] rounded-xl"} grid place-items-center shrink-0 cursor-pointer ${
+        url ? "bg-success/15 text-success" : "bg-white/5 text-white/60"
+      }`}
+    >
+      <Link2 className={small ? "size-3.5" : "size-4"} />
+    </button>
   )
 }
 

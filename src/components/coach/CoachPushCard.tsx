@@ -9,13 +9,17 @@ import { usePushNotifications } from "@/hooks/usePushNotifications"
 export default function CoachPushCard() {
   const { permission, subscribed, subscribe } = usePushNotifications()
   const [busy, setBusy] = useState(false)
+  // Aman 31 Oct: card flashed then vanished. Wait until the phone's real permission is read (first paint
+  // always says "default"), and never show it once alerts are allowed: that phone re-registers silently.
+  const [ready, setReady] = useState(false)
+  useEffect(() => setReady(true), [])
 
   // Already allowed on this phone: re-register silently so the server always has this phone
   useEffect(() => {
     if (permission === "granted") subscribe()
   }, [permission, subscribe])
 
-  if (subscribed || permission === "unsupported") return null
+  if (!ready || subscribed || permission === "granted" || permission === "unsupported") return null
 
   const blocked = permission === "denied"
   return (

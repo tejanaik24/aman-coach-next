@@ -26,7 +26,7 @@ import toast from "react-hot-toast"
 import { createClient } from "@/lib/supabase/client"
 import { useStaggerReveal } from "@/hooks/useStaggerReveal"
 import BadgesGrid from "@/components/client/BadgesGrid"
-import { getClientBadges, type ClientBadge } from "@/lib/badges"
+import { getClientBadges, withEarnedBadges, type ClientBadge } from "@/lib/badges"
 import AddFollowupSheet from "@/components/coach/AddFollowupSheet"
 import ChangeDateSheet from "@/components/coach/ChangeDateSheet"
 import DeliveryTick from "@/components/coach/DeliveryTick"
@@ -197,7 +197,7 @@ export default function ClientDetailPage() {
 
   const fetchData = useCallback(async () => {
     const supabase = createClient()
-    const [clientRes, r1, r2, r3, r4, badges, formsRes, remLogRes, allFuRes] = await Promise.allSettled([
+    const [clientRes, r1, r2, r3, r4, badges, formsRes, remLogRes, allFuRes, firstSentRes] = await Promise.allSettled([
       supabase.from("clients").select("*, profile:profiles!user_id(*)").eq("id", id).single(),
       supabase.from("checkins").select("*").eq("client_id", id).order("submitted_at", { ascending: false }),
       supabase.from("fees").select("*").eq("client_id", id).order("due_date", { ascending: false }),
@@ -207,6 +207,7 @@ export default function ClientDetailPage() {
       supabase.from("form_submissions").select("id, form_type, submitted_at").eq("client_id", id).in("form_type", ["standard_joining", "antenatal_joining"]).order("submitted_at", { ascending: false }),
       supabase.from("reminder_log").select("id, reminder_type, sent_at, status, error, followup_id").eq("client_id", id).order("sent_at", { ascending: false }).limit(50),
       supabase.from("followups").select("id, type, due_date, done_at, note, auto_created").eq("client_id", id).order("due_date", { ascending: false }).limit(50),
+      supabase.from("plan_docs").select("sent_at").eq("client_id", id).not("sent_at", "is", null).order("sent_at").limit(1),
     ])
 
     if (clientRes.status === "fulfilled" && clientRes.value.data) {
@@ -222,7 +223,11 @@ export default function ClientDetailPage() {
     if (r2.status === "fulfilled") setFees(r2.value.data ?? [])
     if (r3.status === "fulfilled") setWorkoutPlans(r3.value.data ?? [])
     if (r4.status === "fulfilled") setNutritionPlans(r4.value.data ?? [])
-    if (badges.status === "fulfilled") setClientBadges(badges.value)
+    if (badges.status === "fulfilled") {
+      const ck = r1.status === "fulfilled" ? r1.value.data ?? [] : []
+      const sent = firstSentRes.status === "fulfilled" ? firstSentRes.value.data?.[0]?.sent_at : null
+      setClientBadges(withEarnedBadges(badges.value, id, { first_checkin: ck[ck.length - 1]?.submitted_at, first_plan: sent }))
+    }
     if (allFuRes.status === "fulfilled") {
       const fuList = (allFuRes.value.data ?? []) as { id: string; type: string; due_date: string; done_at: string | null; note: string | null; auto_created?: boolean }[]
       setAllFollowups(fuList)

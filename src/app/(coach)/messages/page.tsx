@@ -5,6 +5,7 @@ import Link from "next/link"
 import { format } from "date-fns"
 import { ArrowLeft, MessageCircle, RefreshCw, Send } from "lucide-react"
 import MessageAnyNumberModal from "@/components/coach/MessageAnyNumberModal"
+import DeliveryTick from "@/components/coach/DeliveryTick"
 import toast from "react-hot-toast"
 import { createClient } from "@/lib/supabase/client"
 import { useAuth } from "@/hooks/useAuth"
@@ -22,6 +23,9 @@ type Row = {
   clientName?: string
 }
 
+/** Aman 31 Oct: what he sent with "Message any number", with WhatsApp ticks */
+type SentRow = { id: string; phone: string | null; client_id: string | null; body?: string | null; status: string | null; error: string | null; sent_at: string }
+
 const STATUS: Record<Row["forward_status"], { label: string; cls: string }> = {
   pending: { label: "Sending…", cls: "bg-white/10 text-text-muted" },
   sent: { label: "Sent to your WhatsApp", cls: "bg-white/10 text-text-muted" },
@@ -36,10 +40,20 @@ export default function CoachMessagesPage() {
   const [onlyFailed, setOnlyFailed] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [isMessageAnyOpen, setIsMessageAnyOpen] = useState(false)
+  const [showSent, setShowSent] = useState(false)
+  const [sent, setSent] = useState<SentRow[] | null>(null)
 
   async function load() {
     if (!user?.id) return
     const supabase = createClient()
+    // select * so this still loads before the body column exists
+    supabase
+      .from("reminder_log")
+      .select("*")
+      .like("reminder_type", "direct_message|%")
+      .order("sent_at", { ascending: false })
+      .limit(100)
+      .then(({ data: d }: { data: unknown[] | null }) => setSent((d ?? []) as SentRow[]))
     const { data, error } = await supabase
       .from("whatsapp_inbound")
       .select("id, from_phone, client_id, msg_type, body, received_at, forward_status, forward_error, read_by_coach_at")
@@ -109,15 +123,39 @@ export default function CoachMessagesPage() {
       </button>
 
       <div className="flex gap-2">
-        <button type="button" onClick={() => setOnlyFailed(false)} className={`h-10 px-4 rounded-full text-sm font-semibold cursor-pointer ${!onlyFailed ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
+        <button type="button" onClick={() => { setOnlyFailed(false); setShowSent(false) }} className={`h-10 px-4 rounded-full text-sm font-semibold cursor-pointer ${!onlyFailed && !showSent ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
           All
         </button>
-        <button type="button" onClick={() => setOnlyFailed(true)} className={`h-10 px-4 rounded-full text-sm font-semibold cursor-pointer ${onlyFailed ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
+        <button type="button" onClick={() => { setOnlyFailed(true); setShowSent(false) }} className={`h-10 px-4 rounded-full text-sm font-semibold cursor-pointer ${onlyFailed && !showSent ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
           Not delivered{failedCount ? ` (${failedCount})` : ""}
+        </button>
+        <button type="button" onClick={() => setShowSent(true)} className={`h-10 px-4 rounded-full text-sm font-semibold cursor-pointer ${showSent ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
+          Sent by you
         </button>
       </div>
 
-      {rows === null ? (
+      {showSent ? (
+        sent === null ? (
+          <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="animate-pulse rounded-2xl bg-white/10 h-24" />)}</div>
+        ) : sent.length === 0 ? (
+          <p className="text-text-muted text-base py-8">Nothing sent yet. Messages you send with “Message any number” show here.</p>
+        ) : (
+          sent.map((m) => (
+            <div key={m.id} className="rounded-2xl bg-bg-card border border-border-subtle p-4">
+              <div className="flex items-start justify-between gap-3">
+                {m.client_id ? (
+                  <Link href={`/clients/${m.client_id}`} className="text-base font-semibold break-all">+{m.phone}</Link>
+                ) : (
+                  <p className="text-base font-semibold">+{m.phone}</p>
+                )}
+                <p className="text-text-muted text-xs shrink-0 tabular-nums">{format(new Date(m.sent_at), "d MMM, h:mm a")}</p>
+              </div>
+              <p className="text-base mt-2 whitespace-pre-wrap break-words">{m.body || <span className="text-text-muted">(sent before 1 Nov, text not saved)</span>}</p>
+              <DeliveryTick status={m.status} error={m.error} className="mt-3" />
+            </div>
+          ))
+        )
+      ) : rows === null ? (
         <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="animate-pulse rounded-2xl bg-white/10 h-28" />)}</div>
       ) : shown.length === 0 ? (
         <p className="text-text-muted text-base py-8">{onlyFailed ? "Every message reached you ✅" : "No messages yet."}</p>

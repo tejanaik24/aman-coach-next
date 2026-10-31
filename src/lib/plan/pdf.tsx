@@ -272,6 +272,8 @@ function cardioStat(t: string): { value: string; unit: string } | null {
 type RuleLine = { t: string; i: number }
 const isTitleLine = (t: string) => /^\*[^*]+\*$/.test(t) && t === t.toUpperCase()
 const isSectionLine = (t: string) => /^(\d+)\.\s*(.+:)$/.test(t)
+// Aman 31 Oct: "---" alone on a line = start a new PDF page
+const isBreakLine = (t: string) => /^-{3,}$/.test(t)
 // Short name like "Broccoli" or "Green Peas (use less)": 3 words or fewer outside brackets
 const isChip = (t: string) =>
   t.startsWith("- ") && !t.endsWith(":") && t.slice(2).replace(/\([^)]*\)/g, "").trim().split(/\s+/).length <= 3
@@ -297,6 +299,11 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
   let k = 0
   while (k < lines.length) {
     const { t, i } = lines[k]
+    if (isBreakLine(t)) {
+      out.push(<View key={i} break />)
+      k++
+      continue
+    }
     if (isTitleLine(t)) {
       out.push(<RulesBand key={i} text={t.slice(1, -1).trim()} />)
       k++
@@ -306,11 +313,12 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
     if (sec) k++
     // Body runs until the next section or title
     const body: RuleLine[] = []
-    while (k < lines.length && !isSectionLine(lines[k].t) && !isTitleLine(lines[k].t)) body.push(lines[k++])
+    while (k < lines.length && !isSectionLine(lines[k].t) && !isTitleLine(lines[k].t) && !isBreakLine(lines[k].t)) body.push(lines[k++])
     out.push(
       sec ? (
-        <View key={i} style={s.ruleCard}>
-          <View style={s.ruleCardHead} minPresenceAhead={40}>
+        // Short section = one piece, so a heading never sits alone at the bottom of a page
+        <View key={i} style={s.ruleCard} wrap={body.length > 12}>
+          <View style={s.ruleCardHead} minPresenceAhead={80}>
             <Text style={s.ruleNum}>{sec[1]}</Text>
             <Rich text={sec[2].replace(/:$/, "")} style={s.ruleCardTitle} />
           </View>
