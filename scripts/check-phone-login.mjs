@@ -8,6 +8,7 @@ const cases = [
   { input: "919885382525", expected: `9885382525@${DOMAIN}` },
   { input: "+91 98853 82525", expected: `9885382525@${DOMAIN}` },
   { input: "971501234567", expected: `971501234567@${DOMAIN}` },
+  { input: "098853 82525", expected: `9885382525@${DOMAIN}` },
   { input: "a@b.com", expected: "a@b.com" },
 ]
 

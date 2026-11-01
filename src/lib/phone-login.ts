@@ -8,7 +8,7 @@ export function phoneToAuthEmail(input: string): string | null {
   let local: string
   if (clean.length === 10) {
     local = clean
-  } else if (clean.length === 12 && clean.startsWith("91")) {
+  } else if ((clean.length === 12 && clean.startsWith("91")) || (clean.length === 11 && clean.startsWith("0"))) {
     local = clean.slice(-10)
   } else {
     local = clean
