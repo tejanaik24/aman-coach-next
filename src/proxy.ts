@@ -25,7 +25,10 @@ async function getProfileAuthData(
 }
 
 export default async function proxy(request: NextRequest) {
+  // Timing note (Aman 1 Nov freeze hunt): how long the auth + profile checks take on each page change
+  const t0 = Date.now()
   const { supabaseResponse, user, supabase } = await updateSession(request)
+  const tUser = Date.now() - t0
   const { pathname } = request.nextUrl
 
   const isCoachPath = COACH_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))
@@ -43,6 +46,7 @@ export default async function proxy(request: NextRequest) {
   // Only run profile read for coach, client, or login paths (not public pages, not /api)
   const needsProfileRead = Boolean(user && (isCoachPath || isClientPath || isLoginPath))
   const profile = needsProfileRead ? await getProfileAuthData(supabase, user!.id) : null
+  supabaseResponse.headers.set("server-timing", `auth;dur=${tUser}, profile;dur=${Date.now() - t0 - tUser}`)
 
   // Authenticated on login page → redirect based on profiles table role
   if (user && isLoginPath && profile) {
