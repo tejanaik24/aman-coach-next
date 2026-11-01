@@ -86,6 +86,14 @@ export async function getPaymentTarget(
   return { id: row.id, kind, clientId: row.client_id, amount, fullAmount: fullAmt, status: row.status }
 }
 
+/** Public bill link (/bill/[token]): the token itself is the proof, and it can only pay its own fee */
+export async function getBillPaymentTarget(token: string): Promise<PaymentTarget | null> {
+  if (!token || token.length < 8) return null
+  const { data, error } = await serviceClient().from("fees").select("id").eq("token", token).maybeSingle()
+  if (error) throw new Error(`Unable to load bill: ${error.message}`)
+  return data ? getPaymentTarget("fee", data.id) : null
+}
+
 export async function markPaymentTargetPaid(
   target: PaymentTarget,
   orderId: string,

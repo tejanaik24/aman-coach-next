@@ -251,7 +251,7 @@ export default function PublicBillPage() {
 
             {process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_live_") ? (
               <RazorpayCheckoutButton
-                feeId={bill.id}
+                billToken={token}
                 packageName={bill.packageName}
                 clientName={bill.clientName}
                 clientPhone={bill.clientPhone ?? undefined}

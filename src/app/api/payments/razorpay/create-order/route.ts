@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { getRazorpayInstance, getRazorpayKeyId } from "@/lib/razorpay"
-import { getOwnedPaymentTarget, type PaymentTargetKind } from "@/lib/server/payment-target"
+import { getBillPaymentTarget, getOwnedPaymentTarget, type PaymentTarget, type PaymentTargetKind } from "@/lib/server/payment-target"
 
 export async function POST(req: Request) {
   try {
@@ -28,25 +28,33 @@ export async function POST(req: Request) {
       }
     )
 
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
     const body = await req.json()
-    const { invoiceId, feeId, packageName } = body as {
+    const { invoiceId, feeId, packageName, billToken } = body as {
       invoiceId?: string
       feeId?: string
       packageName?: string
+      billToken?: string
     }
 
-    if ((invoiceId && feeId) || (!invoiceId && !feeId)) {
-      return NextResponse.json({ error: "Choose exactly one invoice or fee to pay" }, { status: 400 })
-    }
+    let userId = ""
+    let target: PaymentTarget | null
+    if (billToken) {
+      // Bill link opened from WhatsApp without logging in
+      target = await getBillPaymentTarget(billToken)
+    } else {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      }
+      userId = user.id
 
-    const targetKind: PaymentTargetKind = invoiceId ? "invoice" : "fee"
-    const targetId = invoiceId || feeId || ""
-    const target = await getOwnedPaymentTarget(user.id, targetKind, targetId)
+      if ((invoiceId && feeId) || (!invoiceId && !feeId)) {
+        return NextResponse.json({ error: "Choose exactly one invoice or fee to pay" }, { status: 400 })
+      }
+
+      const targetKind: PaymentTargetKind = invoiceId ? "invoice" : "fee"
+      target = await getOwnedPaymentTarget(user.id, targetKind, invoiceId || feeId || "")
+    }
     if (!target) return NextResponse.json({ error: "Payment record not found" }, { status: 404 })
     if (target.status === "paid") return NextResponse.json({ error: "This payment is already complete" }, { status: 409 })
 
@@ -61,8 +69,8 @@ export async function POST(req: Request) {
       currency: "INR",
       receipt,
       notes: {
-        userId: user.id,
-        targetKind,
+        userId,
+        targetKind: target.kind,
         targetId: target.id,
         packageName: packageName || "",
       },

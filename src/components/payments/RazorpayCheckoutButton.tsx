@@ -34,6 +34,8 @@ interface RazorpayCheckoutButtonProps {
   amount?: number
   invoiceId?: string
   feeId?: string
+  /** Public bill link token: lets a client pay without logging in */
+  billToken?: string
   packageName?: string
   clientName?: string
   clientEmail?: string
@@ -60,6 +62,7 @@ function loadRazorpayScript(): Promise<boolean> {
 export function RazorpayCheckoutButton({
   invoiceId,
   feeId,
+  billToken,
   packageName,
   clientName,
   clientEmail,
@@ -87,6 +90,7 @@ export function RazorpayCheckoutButton({
         body: JSON.stringify({
           invoiceId,
           feeId,
+          billToken,
           packageName,
         }),
       })
@@ -131,6 +135,7 @@ export function RazorpayCheckoutButton({
                 razorpayOrderId: response.razorpay_order_id,
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
+                billToken,
               }),
             })
 

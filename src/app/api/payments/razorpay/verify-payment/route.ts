@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { getRazorpayInstance, verifyRazorpaySignature } from "@/lib/razorpay"
-import { getOwnedPaymentTarget, markPaymentTargetPaid, type PaymentTargetKind } from "@/lib/server/payment-target"
+import { getBillPaymentTarget, getOwnedPaymentTarget, markPaymentTargetPaid, type PaymentTargetKind } from "@/lib/server/payment-target"
 
 export async function POST(req: Request) {
   try {
@@ -28,20 +28,22 @@ export async function POST(req: Request) {
       }
     )
 
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    }
-
     const body = await req.json()
     const {
       razorpayOrderId,
       razorpayPaymentId,
       razorpaySignature,
+      billToken,
     } = body as {
       razorpayOrderId?: string
       razorpayPaymentId?: string
       razorpaySignature?: string
+      billToken?: string
+    }
+
+    const user = billToken ? null : (await supabase.auth.getUser()).data.user
+    if (!billToken && !user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
     if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
@@ -70,11 +72,16 @@ export async function POST(req: Request) {
     const targetKind = notes.targetKind
     const targetId = notes.targetId
 
-    if ((targetKind !== "invoice" && targetKind !== "fee") || !targetId || notes.userId !== user.id) {
+    if ((targetKind !== "invoice" && targetKind !== "fee") || !targetId || (user && notes.userId !== user.id)) {
       return NextResponse.json({ error: "Payment order does not belong to this account" }, { status: 403 })
     }
 
-    const target = await getOwnedPaymentTarget(user.id, targetKind as PaymentTargetKind, targetId)
+    const target = user
+      ? await getOwnedPaymentTarget(user.id, targetKind as PaymentTargetKind, targetId)
+      : await getBillPaymentTarget(billToken || "")
+    if (target && target.id !== targetId) {
+      return NextResponse.json({ error: "Payment order does not belong to this bill" }, { status: 403 })
+    }
     if (!target) return NextResponse.json({ error: "Payment record not found" }, { status: 404 })
     if (order.amount !== Math.round(target.amount * 100)) {
       return NextResponse.json({ error: "Payment amount does not match the amount due" }, { status: 400 })
