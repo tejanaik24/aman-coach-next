@@ -274,3 +274,10 @@ Pending: DB CHECK on fees (needs Teja "YES-CONSTRAINT"); Aman's real photos (her
   - Playwright MCP mouse clicks never "stable" on this site (tool quirk); use element.click() in page.evaluate.
 - 11-01 ~12:50 freeze fix DEPLOYED: middleware Supabase calls use fetchWithTimeout (2 s, one retry on a fresh connection; check: npx tsx scripts/check-fetch-timeout.mts) and never redirect to /login when the DB is unreachable (AuthRetryableFetchError -> authDown). Worst case a hung connection now costs ~2 s, was 10-18 s. Live re-test: 6 taps (2 after ~3 min idle) opened in 0.24-0.6 s, fully loaded 0.7-2.6 s; server-timing header kept for diagnosis.
 - 11-01 ~13:30 (commit 7c7f62c9, DEPLOYED): today's bigger PDF font pushed Ramya's workout to 12 pages and it CRASHED ("unsupported number"): react-pdf re-resolves the fixed footer's lineHeight every page (x fontSize) -> footer style lineHeight "" (only value it leaves alone). Rules sections: heading + first block are one unbreakable piece. Verified on LIVE /api/coach/plans/pdf as coach (one-time session, ended with scope local): Ramya workout 12 p, 32-page test, 2 diets -> all 200, scan 0 overlaps/spills. Recheck real plans: getplans.cjs pattern (read plan_docs) + esbuild render + scan.py.
+
+## 2026-11-01 evening — Razorpay in-app checkout LIVE (99ce964c, deployed, not pushed)
+- Live keys (rzp_live_Tub5e9Ti0tdC7x + secret) set in Vercel prod; pair verified against Razorpay API.
+- Bill link (/bill/[token]) now pays without login: create-order + verify-payment accept billToken (getBillPaymentTarget); amount always from DB.
+- CSP fixed: api.razorpay.com frame + *.razorpay.com script/connect were blocked (payment window would be blank).
+- Verified live: test ₹1 bill on "Teja Test P2" (fee 9b31e83d…, token ced54e5f7d9e354e7b30c14c) opens Razorpay window; wrong token -> 404.
+- Pending: Teja pays the ₹1 to confirm bill auto-marks paid; Aman adds Razorpay webhook (+ RAZORPAY_WEBHOOK_SECRET in Vercel) so closed-tab payments still mark paid; Aman regenerates secret later (was sent on WhatsApp).
