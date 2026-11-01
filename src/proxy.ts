@@ -27,7 +27,7 @@ async function getProfileAuthData(
 export default async function proxy(request: NextRequest) {
   // Timing note (Aman 1 Nov freeze hunt): how long the auth + profile checks take on each page change
   const t0 = Date.now()
-  const { supabaseResponse, user, supabase } = await updateSession(request)
+  const { supabaseResponse, user, supabase, authDown } = await updateSession(request)
   const tUser = Date.now() - t0
   const { pathname } = request.nextUrl
 
@@ -37,7 +37,7 @@ export default async function proxy(request: NextRequest) {
   const isResetPath = pathname === "/reset-password"
 
   // Unauthenticated → redirect to login
-  if (!user && (isCoachPath || isClientPath)) {
+  if (!user && !authDown && (isCoachPath || isClientPath)) {
     const url = request.nextUrl.clone()
     url.pathname = "/login"
     return NextResponse.redirect(url)
