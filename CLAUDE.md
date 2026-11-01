@@ -280,4 +280,5 @@ Pending: DB CHECK on fees (needs Teja "YES-CONSTRAINT"); Aman's real photos (her
 - Bill link (/bill/[token]) now pays without login: create-order + verify-payment accept billToken (getBillPaymentTarget); amount always from DB.
 - CSP fixed: api.razorpay.com frame + *.razorpay.com script/connect were blocked (payment window would be blank).
 - Verified live: test ₹1 bill on "Teja Test P2" (fee 9b31e83d…, token ced54e5f7d9e354e7b30c14c) opens Razorpay window; wrong token -> 404.
-- Pending: Teja pays the ₹1 to confirm bill auto-marks paid; Aman adds Razorpay webhook (+ RAZORPAY_WEBHOOK_SECRET in Vercel) so closed-tab payments still mark paid; Aman regenerates secret later (was sent on WhatsApp).
+- VERIFIED 13:08: Teja paid ₹1 via Razorpay (pay_TupbYbdvqQjXCK) -> bill auto-marked paid, balance 0.
+- Pending: Aman adds Razorpay webhook (+ RAZORPAY_WEBHOOK_SECRET in Vercel) so closed-tab payments still mark paid; Aman regenerates secret later (was sent on WhatsApp).
