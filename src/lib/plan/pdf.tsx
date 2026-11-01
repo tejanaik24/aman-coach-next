@@ -18,6 +18,10 @@ import {
 } from "./types"
 import exerciseDb from "./exercise-db.json"
 
+/** Same text as the first training day in seed-aman.json */
+const STANDARD_LEFT_NOTE = "*EXCEPT 1ST SET, TRAIN NEAR TO FAILURE IN ALL SETS/EXERCISES*"
+const STANDARD_RIGHT_NOTE = "*It's OK to Increase/Decrease Reps depending upon your strength & reaching failure*"
+
 const C = {
   ink: "#16130F",
   soft: "#4A443C",
@@ -699,16 +703,21 @@ function Day({
   let generalExerciseIndex = 0
   const groupItemIndex = new Map<string, number>()
 
+  // Aman 1 Nov: plans made before the seed fix have no header notes; print his standard ones
+  const noNotes = !day.leftNote?.trim() && !day.rightNote?.trim()
+  const leftNote = noNotes ? STANDARD_LEFT_NOTE : day.leftNote
+  const rightNote = noNotes ? STANDARD_RIGHT_NOTE : day.rightNote
+
   const head = (
         <View style={{ flexDirection: "row" }}>
           <View style={[s.th, { width: "66%" }]}>
             <Text>EXERCISES</Text>
-            {day.leftNote ? <Rich text={day.leftNote} style={[s.note, { color: "#FFB4A8" }]} /> : null}
+            {leftNote ? <Rich text={leftNote} style={[s.note, { color: "#FFB4A8" }]} /> : null}
           </View>
           <View style={[s.th, { width: "34%" }]}>
             <Text style={{ textAlign: "center" }}>SETS & REPS</Text>
-            {day.rightNote ? (
-              <Rich text={day.rightNote} style={[s.note, { color: "#FFB4A8", textAlign: "center" }]} />
+            {rightNote ? (
+              <Rich text={rightNote} style={[s.note, { color: "#FFB4A8", textAlign: "center" }]} />
             ) : null}
           </View>
         </View>
