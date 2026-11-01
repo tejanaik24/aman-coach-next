@@ -85,16 +85,16 @@ export default function LoginPage() {
       const supabase = createClient()
       const targetEmail = loginIdentifierToEmail(email)
       let { error: err } = await supabase.auth.signInWithPassword({ email: targetEmail, password })
-      // Older accounts use another login-email format: ask the server for this number's real one, try once more
+      // Most accounts sign in with a real email, not the phone placeholder: let the server find the
+      // account by this number and sign in there (the email never comes back to the browser)
       if (err?.message === "Invalid login credentials" && !email.includes("@")) {
-        const real = await fetch("/api/auth/login-email", {
+        const r = await fetch("/api/auth/phone-login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ identifier: email }),
-        }).then((r) => r.json()).catch(() => null)
-        if (real?.email && real.email !== targetEmail) {
-          ;({ error: err } = await supabase.auth.signInWithPassword({ email: real.email, password }))
-        }
+          body: JSON.stringify({ identifier: email, password }),
+        }).then((x) => x.json()).catch(() => null)
+        if (r?.ok) err = null
+        else if (r?.error) { setError(r.error); return }
       }
       if (err) { setError(err.message === "Invalid login credentials" ? "Wrong mobile number or password. Please try again." : "Could not sign in. Please try again."); return }
 
