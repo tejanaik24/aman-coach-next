@@ -693,7 +693,7 @@ export default function PlanEditor({
     },
   ]
 
-  const newRow = (dayId: string, type: "exercise" | "warmup", kind: "strength" | "cardio" | "stretch" = "strength") => {
+  const newRow = (dayId: string, type: "exercise" | "warmup", kind: "strength" | "cardio" | "stretch" | "hiit" = "strength") => {
     const id = uid()
     data((pd) => {
       findDay(pd, dayId).rows.push({
@@ -703,7 +703,7 @@ export default function PlanEditor({
         name: "",
         links: [],
         cues: [],
-        sets: kind === "stretch" ? "2 sets × 30s hold" : kind === "cardio" ? "10 min · Incline walk" : "3 × 10-15 Reps",
+        sets: kind === "stretch" ? "2 sets × 30s hold" : kind === "cardio" ? "10 min · Incline walk" : kind === "hiit" ? "1 × 30 Seconds Each" : "3 × 10-15 Reps",
       })
     })
     setOpen({ k: "row", day: dayId, row: id })
@@ -2266,6 +2266,10 @@ export default function PlanEditor({
             {
               label: "+ Cardio Warm-up / Machine",
               run: () => newRow(open.day, "warmup", "cardio"),
+            },
+            {
+              label: "+ HIIT (rounds × seconds)",
+              run: () => newRow(open.day, "warmup", "hiit"),
             },
             {
               label: "+ Red Banner Line",

@@ -65,8 +65,9 @@ export async function blankData(kind: PlanKind, header: PlanHeader): Promise<Pla
               id: uid(),
               rest: false,
               title: "DAY 1: New Day",
-              leftNote: "",
-              rightNote: "",
+              // Aman 1 Nov: his red header notes were missing on new plans; start with his standard ones
+              leftNote: s.workout.days.find((x) => !x.rest)?.leftNote ?? "",
+              rightNote: s.workout.days.find((x) => !x.rest)?.rightNote ?? "",
               rows: [],
               groups: {},
             },

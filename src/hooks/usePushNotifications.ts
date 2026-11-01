@@ -35,7 +35,18 @@ export function usePushNotifications() {
 
     try {
       const reg = await navigator.serviceWorker.ready
-      const existing = await reg.pushManager.getSubscription()
+      let existing = await reg.pushManager.getSubscription()
+      // Made with an old VAPID key: every push gets 403 forever (Aman's alerts, 31 Oct). Drop it and make a new one.
+      const currentKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+      const oldKey = existing?.options.applicationServerKey
+      if (existing && currentKey && oldKey) {
+        const a = new Uint8Array(oldKey)
+        const b = urlBase64ToUint8Array(currentKey)
+        if (a.length !== b.length || a.some((v, i) => v !== b[i])) {
+          await existing.unsubscribe()
+          existing = null
+        }
+      }
       if (existing) {
         const supabase = createClient()
         const { data: { session } } = await supabase.auth.getSession()

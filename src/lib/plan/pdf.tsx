@@ -52,6 +52,17 @@ function registerFonts(assetBase: string) {
       { src: base + "DMSans-BoldItalic.ttf", fontWeight: 700, fontStyle: "italic" },
     ],
   })
+  // Aman 1 Nov: "change font, increase size". Body text of the plan; DMSans kept registered for safety.
+  Font.register({
+    family: "Jakarta",
+    fonts: [
+      { src: base + "PlusJakartaSans-Regular.ttf", fontWeight: 400 },
+      { src: base + "PlusJakartaSans-SemiBold.ttf", fontWeight: 600 },
+      { src: base + "PlusJakartaSans-Bold.ttf", fontWeight: 700 },
+      { src: base + "PlusJakartaSans-Italic.ttf", fontWeight: 400, fontStyle: "italic" },
+      { src: base + "PlusJakartaSans-BoldItalic.ttf", fontWeight: 700, fontStyle: "italic" },
+    ],
+  })
   Font.registerHyphenationCallback((w) => [w])
   fontsReady = true
 }
@@ -62,7 +73,7 @@ const s = StyleSheet.create({
     paddingTop: 34,
     paddingBottom: 52,
     paddingHorizontal: 34,
-    fontFamily: "DMSans",
+    fontFamily: "Jakarta",
     fontSize: 9.5,
     color: C.ink,
     lineHeight: 1.38,
@@ -116,17 +127,17 @@ const s = StyleSheet.create({
     backgroundColor: C.band,
     color: "#FFFFFF",
     fontWeight: 700,
-    fontSize: 8.5,
+    fontSize: 9.5,
     letterSpacing: 0.8,
-    paddingVertical: 5,
-    paddingHorizontal: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
   },
   tr: { flexDirection: "row", borderTopWidth: 0.6, borderTopColor: C.rule },
-  td: { paddingVertical: 6, paddingHorizontal: 8 },
-  dayHead: { flexDirection: "row", alignItems: "baseline", marginBottom: 9, marginTop: 6 },
-  dayNo: { color: C.orange, fontWeight: 700, fontSize: 9, letterSpacing: 1.6, marginRight: 8 },
-  dayTitle: { fontFamily: "Fraunces", fontStyle: "italic", fontWeight: 600, fontSize: 18 },
-  note: { color: C.red, fontSize: 8, fontWeight: 600, letterSpacing: 0 },
+  td: { paddingVertical: 10, paddingHorizontal: 12 },
+  dayHead: { flexDirection: "row", alignItems: "baseline", marginBottom: 10, marginTop: 10 },
+  dayNo: { color: C.orange, fontWeight: 700, fontSize: 10, letterSpacing: 1.6, marginRight: 8 },
+  dayTitle: { fontFamily: "Fraunces", fontStyle: "italic", fontWeight: 600, fontSize: 21 },
+  note: { color: C.red, fontSize: 9, fontWeight: 600, letterSpacing: 0, marginTop: 3, lineHeight: 1.4 },
   banner: {
     backgroundColor: C.tint,
     color: C.red,
@@ -137,39 +148,39 @@ const s = StyleSheet.create({
     fontSize: 9,
   },
   num: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: C.orange,
     color: "#FFFFFF",
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: 700,
     textAlign: "center",
     paddingTop: 3,
     marginRight: 7,
   },
   numGroup: {
-    width: 22,
-    height: 18,
-    borderRadius: 9,
+    width: 24,
+    height: 20,
+    borderRadius: 10,
     backgroundColor: C.orange,
     color: "#FFFFFF",
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: 700,
     textAlign: "center",
     paddingTop: 3,
     marginRight: 7,
   },
-  exName: { fontWeight: 700, fontSize: 10.5 },
+  exName: { fontWeight: 700, fontSize: 12, lineHeight: 1.3 },
   pill: {
     borderWidth: 0.8,
     borderColor: C.link,
     borderRadius: 9,
-    paddingVertical: 1.5,
-    paddingHorizontal: 6,
-    marginRight: 4,
-    marginTop: 4,
-    fontSize: 7.5,
+    paddingVertical: 2.5,
+    paddingHorizontal: 8,
+    marginRight: 5,
+    marginTop: 6,
+    fontSize: 8.5,
     color: C.link,
     fontWeight: 700,
     textDecoration: "none",
@@ -194,9 +205,9 @@ const s = StyleSheet.create({
   statUnit: { fontSize: 7.5, fontWeight: 700, letterSpacing: 1.4, color: C.soft, marginTop: 3 },
   statText: { flex: 1, paddingVertical: 9, paddingHorizontal: 11, fontSize: 10, lineHeight: 1.5, color: C.ink },
   dot: { width: 3, height: 3, borderRadius: 1.5, backgroundColor: C.orange, marginTop: 5, marginRight: 6 },
-  sets: { fontWeight: 700, textAlign: "center", fontSize: 9.5 },
+  sets: { fontWeight: 700, textAlign: "center", fontSize: 11.5, lineHeight: 1.4 },
   setMetaPill: {
-    fontSize: 7,
+    fontSize: 8.5,
     fontWeight: 700,
     color: C.soft,
     backgroundColor: "#F3EFE9",
@@ -529,9 +540,12 @@ function ExerciseRow({
   const warm = r.type === "warmup"
   const isCardio = r.kind === "cardio"
 
-  // Sets text with target heart rate if cardio
+  // Sets text with target heart rate if cardio. Custom text wins (Aman 1 Nov: his "1 × 30 - 30 - 30" was ignored)
   let setsDisplay = r.sets
-  if (isCardio && r.cardioMinutes) {
+  if (r.kind === "hiit" && !r.custom && r.cardioZone) {
+    setsDisplay = `${r.sets}
+${cardioBpm(clientAge, r.cardioRestHr, r.cardioZone)}`
+  } else if (isCardio && r.cardioMinutes && !r.custom) {
     const mach = r.cardioMachine ? ` · ${r.cardioMachine}` : ""
     const bpm = cardioBpm(clientAge, r.cardioRestHr, r.cardioZone)
     setsDisplay = `${r.cardioMinutes} min${mach}\n${bpm}`
@@ -549,7 +563,7 @@ function ExerciseRow({
       <View style={[s.td, { width: "66%" }]}>
         <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
           {warm ? (
-            <View style={[s.dot, { marginTop: 5, marginRight: 8 }]} />
+            <View style={[s.dot, { marginTop: 7, marginRight: 8 }]} />
           ) : typeof n === "string" ? (
             <Text style={s.numGroup}>{n}</Text>
           ) : (
@@ -559,11 +573,11 @@ function ExerciseRow({
             <Rich
               text={r.name}
               forceRed={changed(r.id + ":name", r.name)}
-              style={[s.exName, warm ? { fontWeight: 600, fontSize: 9.5 } : {}]}
+              style={[s.exName, warm ? { fontWeight: 600, fontSize: 11 } : {}]}
             />
             {/* Scientific Why note */}
             {showWhy !== false && r.why ? (
-              <Text style={{ fontStyle: "italic", fontSize: 7.5, color: C.soft, marginTop: 2 }}>
+              <Text style={{ fontStyle: "italic", fontSize: 9, color: C.soft, marginTop: 3, lineHeight: 1.4 }}>
                 Why: {r.why}
               </Text>
             ) : null}
@@ -572,7 +586,7 @@ function ExerciseRow({
 
         {/* Video reference pills */}
         {r.links.length > 0 && (
-          <View style={{ flexDirection: "row", flexWrap: "wrap", marginLeft: warm ? 11 : isGrouped ? 29 : 25 }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", marginLeft: warm ? 11 : isGrouped ? 31 : 27 }}>
             {r.links.map((l, i) => (
               <Link key={i} src={l.url} style={s.pill}>
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -588,7 +602,7 @@ function ExerciseRow({
 
         {/* Form cues / tips */}
         {r.cues.length > 0 && (
-          <View style={{ marginLeft: warm ? 11 : isGrouped ? 29 : 25, marginTop: 3 }}>
+          <View style={{ marginLeft: warm ? 11 : isGrouped ? 31 : 27, marginTop: 5, fontSize: 10.5, lineHeight: 1.45 }}>
             <Bullets lines={r.cues.map((c, i) => ({ text: c.text, key: r.id + ":cue" + i }))} changed={changed} />
           </View>
         )}
@@ -712,8 +726,22 @@ function Day({
             totalInGroup === 2 ? "SUPERSET" : totalInGroup === 3 ? "TRI-SET" : "GIANT SET"
           const letter = r.group ? groupLetters.get(r.group) : ""
 
+          // Each row is its own unbreakable block with side borders (no page-spanning card around rows):
+          // inside a breakable card, a row at the page bottom got squashed instead of moving (Aman 31 Oct).
+          const last = ri === day.rows.length - 1
           return (
-            <View key={r.id}>
+            <View
+              key={r.id}
+              wrap={false}
+              style={
+                ri === 0
+                  ? {}
+                  : [
+                      { borderLeftWidth: 0.8, borderRightWidth: 0.8, borderColor: C.rule },
+                      last ? { borderBottomWidth: 0.8, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, overflow: "hidden" } : {},
+                    ]
+              }
+            >
               <ExerciseRow
                 r={r}
                 n={label}
@@ -770,9 +798,7 @@ function Day({
           {rowEls[0]}
         </View>
       </View>
-      {rest.length > 0 && (
-        <View style={[s.card, { borderTopWidth: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0 }]}>{rest}</View>
-      )}
+      {rest}
     </View>
   )
 }

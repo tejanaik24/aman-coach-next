@@ -260,6 +260,32 @@ export async function sendWhatsAppFile(
 }
 
 /**
+ * Meta rejects template params with new lines, tabs or 4+ spaces (#132018),
+ * so multi-line coach messages failed outside 24h. Lines are joined with " · ".
+ */
+export function cleanTemplateText(text: string): string {
+  return text
+    .replace(/\t/g, " ")
+    .replace(/\s*[\r\n]+\s*/g, " · ")
+    .replace(/ {2,}/g, " ")
+    .replace(/^ · | · $/g, "")
+    .trim();
+}
+
+function cleanComponents(components: unknown[]): unknown[] {
+  return components.map((c) => {
+    const comp = c as { parameters?: { type?: string; text?: unknown }[] };
+    if (!Array.isArray(comp?.parameters)) return c;
+    return {
+      ...comp,
+      parameters: comp.parameters.map((p) =>
+        p?.type === "text" && typeof p.text === "string" ? { ...p, text: cleanTemplateText(p.text) } : p,
+      ),
+    };
+  });
+}
+
+/**
  * Send an approved Meta Template Message
  * Required by Meta for initiating conversations outside the 24-hour service window.
  */
@@ -301,7 +327,7 @@ export async function sendWhatsAppTemplate(
         language: {
           code: languageCode,
         },
-        components: components.length > 0 ? components : undefined,
+        components: components.length > 0 ? cleanComponents(components) : undefined,
       },
     };
 

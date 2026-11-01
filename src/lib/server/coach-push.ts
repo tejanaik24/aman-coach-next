@@ -20,7 +20,8 @@ export async function sendCoachPush(title: string, body: string, url = "/dashboa
           await webpush.sendNotification(r.subscription as webpush.PushSubscription, JSON.stringify({ title, body, url }))
         } catch (err) {
           const code = (err as { statusCode?: number })?.statusCode
-          if (code === 404 || code === 410) await sb.from("push_subscriptions").delete().eq("id", r.id)
+          // 403 = made with an old VAPID key; the phone re-registers itself next time the app opens
+          if (code === 403 || code === 404 || code === 410) await sb.from("push_subscriptions").delete().eq("id", r.id)
           else console.error("Coach push failed:", err)
         }
       }),

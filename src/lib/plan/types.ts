@@ -29,7 +29,7 @@ export interface WorkoutRow {
   links: Link[]
   cues: Line[]
   sets: string // generated scheme text or custom text for backward compat
-  kind?: "strength" | "cardio" | "stretch"
+  kind?: "strength" | "cardio" | "stretch" | "hiit"
   warmupSets?: number
   workingSets?: number
   reps?: RepsScheme
@@ -48,6 +48,8 @@ export interface WorkoutRow {
   cardioMinutes?: number
   cardioZone?: string // Z1 - Z5
   cardioRestHr?: number
+  // HIIT (Aman 1 Nov): rounds = workingSets, rest between rounds = restSec, zone = cardioZone
+  hiitWorkSec?: number
   // Stretch specific
   stretchType?: "dynamic" | "static"
   stretchHoldSec?: number
@@ -138,7 +140,7 @@ export interface LibraryItem {
     sets?: string
     why?: string
     muscle?: string
-    kind?: "strength" | "cardio" | "stretch"
+    kind?: "strength" | "cardio" | "stretch" | "hiit"
     equipment?: string
     /** How Aman prescribed it the last time he sent it, so picking it fills his sets back in */
     rx?: Partial<Pick<WorkoutRow, "warmupSets" | "workingSets" | "reps" | "restSec" | "tempo" | "rir" | "side" | "technique" | "custom" | "customSets">>
@@ -153,10 +155,23 @@ export function cloneWithNewIds<T>(v: T): T {
   return JSON.parse(JSON.stringify(v), (k, val) => (k === "id" && typeof val === "string" ? uid() : val))
 }
 
+/** Moves in a HIIT name: "HIIT: Jumping Jacks - High Knees - Butt Kicks" = 3 */
+export function hiitMoves(name: string): number {
+  const list = name.replace(/^[^:]*:/, "").split(/\s[-–]\s/).filter((x) => x.trim())
+  return Math.max(1, list.length)
+}
+
 /** Builds the legacy "sets" string from structured row fields. If custom = true, uses typed text. */
 export function schemeText(row: Partial<WorkoutRow> & { sets?: string | number; workingSets?: number }): string {
   if (row.custom) {
     return row.customSets || (typeof row.sets === "string" ? row.sets : "")
+  }
+
+  // HIIT: "1 × 30 - 30 - 30 Seconds Each", one number per move in the name (Aman's way of writing it)
+  if (row.kind === "hiit") {
+    const rounds = row.workingSets ?? 1
+    const sec = row.hiitWorkSec ?? 30
+    return `${rounds} × ${Array(hiitMoves(row.name ?? "")).fill(sec).join(" - ")} Seconds Each`
   }
 
   // Cardio scheme

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ChevronDown, Plus, Sparkles, X, Heart, Dumbbell, Activity, Check } from "lucide-react"
+import { ChevronDown, Plus, Sparkles, X, Heart, Dumbbell, Activity, Check, Zap } from "lucide-react"
 import { Sheet, Label, LineList, LibraryPicker, inputCls, byKind } from "./parts"
 import {
   cardioBpm,
@@ -205,14 +205,15 @@ export function RowSheet({
     ...row,
     kind: initialKind,
     warmupSets: row.warmupSets ?? 0,
-    workingSets: row.workingSets ?? (initialKind === "stretch" ? 2 : initialKind === "cardio" ? 1 : 3),
+    workingSets: row.workingSets ?? (initialKind === "stretch" ? 2 : initialKind === "cardio" || initialKind === "hiit" ? 1 : 3),
     reps: row.reps ?? "10-15",
     restSec: row.restSec ?? 60,
     why: row.why ?? "",
     cardioMachine: row.cardioMachine ?? "Incline walk",
     cardioMinutes: row.cardioMinutes ?? 10,
-    cardioZone: row.cardioZone ?? "Z2",
+    cardioZone: row.cardioZone ?? (initialKind === "hiit" ? "" : "Z2"),
     cardioRestHr: row.cardioRestHr ?? 60,
+    hiitWorkSec: row.hiitWorkSec ?? 30,
     stretchType: row.stretchType ?? (row.name.toLowerCase().includes("dynamic") ? "dynamic" : "static"),
     stretchHoldSec: row.stretchHoldSec ?? 30,
   })
@@ -276,24 +277,26 @@ export function RowSheet({
 
   return (
     <Sheet
-      title={r.kind === "cardio" ? "Cardio" : r.kind === "stretch" ? "Stretch" : "Exercise"}
+      title={r.kind === "cardio" ? "Cardio" : r.kind === "stretch" ? "Stretch" : r.kind === "hiit" ? "HIIT" : "Exercise"}
       onClose={save}
       footer={<Done onClick={save} />}
     >
       {/* Exercise Kind Selector */}
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-4 gap-2">
         {(
           [
             { id: "strength", label: "Strength", icon: Dumbbell },
             { id: "cardio", label: "Cardio", icon: Heart },
+            { id: "hiit", label: "HIIT", icon: Zap },
             { id: "stretch", label: "Stretch", icon: Activity },
           ] as const
         ).map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
-            onClick={() => updateState({ kind: id })}
-            className={`h-12 min-h-[48px] rounded-xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+            // HIIT has no Z1/Z2: drop the cardio default so no hidden zone prints on the PDF
+            onClick={() => updateState(id === "hiit" && ["Z1", "Z2"].includes(r.cardioZone ?? "") ? { kind: id, cardioZone: "" } : { kind: id })}
+            className={`h-12 min-h-[48px] rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
               r.kind === id
                 ? "bg-accent-orange text-black"
                 : "bg-white/5 text-white/80 border border-border-subtle"
@@ -315,6 +318,8 @@ export function RowSheet({
               ? "e.g. Incline Treadmill Walk"
               : r.kind === "stretch"
               ? "e.g. Worlds Greatest Stretch"
+              : r.kind === "hiit"
+              ? "e.g. HIIT: Jumping Jacks - High Knees - Butt Kicks"
               : "e.g. Seated Cable Row"
           }
           className={`${inputCls} h-14 font-semibold text-base`}
@@ -454,10 +459,11 @@ export function RowSheet({
       {r.kind === "cardio" && (
         <div className="space-y-4">
           <div>
-            <Label>Machine</Label>
+            <Label hint="optional">Machine</Label>
             <ChipSelect
               value={r.cardioMachine ?? "Incline walk"}
               options={[
+                { label: "None", value: "" },
                 { label: "Incline walk", value: "Incline walk" },
                 { label: "Bike", value: "Bike" },
                 { label: "Elliptical", value: "Elliptical" },
@@ -529,6 +535,51 @@ export function RowSheet({
               onChange={(e) => updateState({ why: e.target.value })}
               rows={2}
               placeholder="e.g. Zone 2 aerobic stimulus preserves muscle while promoting fat oxidation and cardiovascular health."
+              className={`${inputCls} py-3 text-sm resize-none`}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ================= HIIT SECTION (Aman 1 Nov) ================= */}
+      {r.kind === "hiit" && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-white/[0.03] border border-border-subtle">
+            <div>
+              <Label>Rounds</Label>
+              <Stepper value={r.workingSets ?? 1} min={1} max={10} onChange={(v) => updateState({ workingSets: v })} />
+            </div>
+            <div>
+              <Label hint="each move">Work</Label>
+              <Stepper value={r.hiitWorkSec ?? 30} min={10} max={120} step={5} onChange={(v) => updateState({ hiitWorkSec: v })} suffix="sec" />
+            </div>
+            <div className="col-span-2">
+              <Label hint="between rounds">Rest</Label>
+              <Stepper value={r.restSec ?? 60} min={0} max={300} step={15} onChange={(v) => updateState({ restSec: v })} suffix="sec" />
+            </div>
+          </div>
+          <p className="text-xs text-text-muted">
+            Prints as: <span className="text-white font-semibold">{r.custom ? r.customSets : schemeText(r)}</span>. Separate moves with &quot; - &quot; in the name.
+          </p>
+          <div>
+            <Label hint="optional">How hard (zone)</Label>
+            <ChipSelect
+              value={r.cardioZone ?? ""}
+              options={[
+                { label: "None", value: "" },
+                { label: "Z3 (70-80%) Aerobic", value: "Z3" },
+                { label: "Z4 (80-90%) Threshold", value: "Z4" },
+                { label: "Z5 (90-100%) Max", value: "Z5" },
+              ]}
+              onChange={(v) => updateState({ cardioZone: v })}
+            />
+          </div>
+          <div>
+            <Label>Why this HIIT</Label>
+            <textarea
+              value={r.why ?? ""}
+              onChange={(e) => updateState({ why: e.target.value })}
+              rows={2}
               className={`${inputCls} py-3 text-sm resize-none`}
             />
           </div>
