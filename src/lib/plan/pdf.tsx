@@ -109,6 +109,10 @@ const s = StyleSheet.create({
     paddingTop: 6,
     fontSize: 8,
     color: C.mute,
+    // react-pdf re-resolves lineHeight of a fixed (every-page) element on each page, multiplying it by fontSize again,
+    // so the inherited 1.38 grew page by page and crashed 12-page plans (Aman 1 Nov, Ramya's workout). "" is the
+    // only value it leaves alone; it also stops the page's lineHeight from being inherited here.
+    lineHeight: "",
   },
   h2: { fontFamily: "Fraunces", fontStyle: "italic", fontWeight: 600, fontSize: 17, color: C.orange, marginBottom: 8 },
   card: { borderWidth: 0.8, borderColor: C.rule, borderRadius: 8, marginBottom: 12, overflow: "hidden" },
@@ -333,11 +337,23 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
       sec ? (
         // Short section = one piece, so a heading never sits alone at the bottom of a page
         <View key={i} style={s.ruleCard} wrap={body.length > 12}>
-          <View style={s.ruleCardHead} minPresenceAhead={80}>
-            <Text style={s.ruleNum}>{sec[1]}</Text>
-            <Rich text={sec[2].replace(/:$/, "")} style={s.ruleCardTitle} />
-          </View>
-          <View style={{ paddingHorizontal: 12, paddingBottom: 9 }}>{ruleBody(body, variant, big)}</View>
+          {(() => {
+            // Heading + first block move as one piece: in a long (breakable) section the heading was left alone,
+            // half cut, at the bottom of a page (Aman 1 Nov, "4. VEGETABLES")
+            const parts = ruleBody(body, variant, big)
+            return (
+              <>
+                <View wrap={false}>
+                  <View style={s.ruleCardHead}>
+                    <Text style={s.ruleNum}>{sec[1]}</Text>
+                    <Rich text={sec[2].replace(/:$/, "")} style={s.ruleCardTitle} />
+                  </View>
+                  <View style={{ paddingHorizontal: 12, paddingBottom: parts.length > 1 ? 0 : 9 }}>{parts.slice(0, 1)}</View>
+                </View>
+                {parts.length > 1 && <View style={{ paddingHorizontal: 12, paddingBottom: 9 }}>{parts.slice(1)}</View>}
+              </>
+            )
+          })()}
         </View>
       ) : (
         <View key={i}>{ruleBody(body, variant, big)}</View>

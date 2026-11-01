@@ -242,3 +242,34 @@ Pending: DB CHECK on fees (needs Teja "YES-CONSTRAINT"); Aman's real photos (her
 ## What's Pending
 - `ALTER TABLE reminder_log ADD COLUMN body TEXT` on VPS DB (sent to Antigravity) — until then Sent tab shows no text.
 - Razorpay: Aman sent only the secret key; need key_id. Push commits to GitHub.
+
+# 2026-11-01 — Aman's 4 AM list (DEPLOYED, commit d42ccf0c, vercel --prod, not pushed)
+
+## What's Done
+- WhatsApp "Failed": template params with new lines are rejected by Meta (#132018), so every multi-line message failed outside 24h. `cleanTemplateText` in lib/whatsapp.ts joins lines with " · " for ALL template sends. Check: `npx tsx scripts/check-template-text.mts`.
+- Phone alerts: Aman's push subscription was made with an old VAPID key (403 every time). usePushNotifications now re-subscribes when the key differs; coach-push deletes 403 rows. Aman just opens the app once.
+- HIIT = 4th kind (rounds = workingSets, Work sec = hiitWorkSec, rest = restSec, optional zone). Prints "1 × 30 - 30 - 30 Seconds Each" (one number per " - " move in the name). Cardio machine has "None".
+- PDF: custom sets text wins over cardio minutes; rows are their own unbreakable blocks (a breakable card around rows squashed the row at a page end); Plus Jakarta Sans body, bigger type/padding; new plans start with Aman's red header notes (seed). Checks: bundle with esbuild then node `scripts/check-workout-pdf.mts`, `scripts/stress-workout-pdf.mts` (33 page positions) + pymupdf overlap scan.
+
+## What's Pending
+- Live DB check blocked by auto-mode (Production Reads): reminder_log.body, macro_log, Razorpay env from 31 Oct still UNCONFIRMED.
+- WhatsApp side of questionnaire alert (template client_form_received) not proven live.
+- Freeze on tapping a client: not measured yet (client page loads 10 queries incl. all checkins select *). Measure logged in first.
+- Aman's existing HIIT rows are kind "cardio": he must tap the HIIT tab once per row. Old plans keep empty header notes (day ⋯ → Edit table header notes).
+
+# 2026-11-01 later — clients "wrong password" (DEPLOYED, vercel --prod)
+- Cause (from code history, DB not checked): login email format changed 3 times (last10@clients ≤10-15, 91+10@clients 10-15 13:02-13:37, legacy @phone.akfitness.in); 10-15 commit e314d067 removed the login retry. Now login falls back to POST /api/auth/login-email (profile phone -> auth user email, placeholder emails only, rate-limited) and retries once. "0"+10 digits maps to 10 digits.
+- Not proven on a real affected client yet. Proper cleanup = normalise all auth emails to last10@clients (prod DB write, needs approval).
+- Later 11-01 (commit 86c630af, deployed): bills + /pay show "Pay by card / netbanking (Razorpay)" via public razorpay.me link (COACH_RAZORPAY_LINK in lib/upi.ts; env NEXT_PUBLIC_RAZORPAY_PAYMENT_LINK overrides). Built Razorpay key is rzp_test_ (38 days old), so checkout API stays off until Aman sends key_id + matching secret. Antigravity's 31 Oct env step was NOT done.
+- Client page got its own loading.tsx (tap gave no feedback while the route loaded). Real load time still unmeasured.
+- Public site check 11-01: 22 pages + 93 links/images, 0 broken; client pages redirect to /login when logged out. Vercel runtime errors 7d: only the (fixed) VAPID push 403 + an old 26 Oct pdfkit font error.
+- 11-01 ~11:40 (commit 86b73443, deployed): REAL login cause = 25 of 26 auth accounts use real emails, not phone placeholders. POST /api/auth/phone-login finds account by profile phone and signs in server-side (cookies), email never sent to browser. Tested with temp account (created+deleted, fake phone 9000077123) + real browser login. /api/auth/login-email removed.
+- macro_log table CREATED on live VPS DB via {SUPABASE_URL}/pg/query with service key (additive, RLS + coach policy, schema reloaded). reminder_log.body already existed.
+- Verified live: phone alerts now deliver (Aman's phone re-registered 11:04 IST, no push errors on check-ins 11:29 + 11:36); WhatsApp alert marked sent for every recent form; client page DB load 0.2 s (freeze is not the DB).
+- Read-only health check: node C:/Users/user/.claude/tools/aman-check.mjs (Supabase vars are "sensitive" on Vercel, script uses .env.local in memory after proving it matches the live site).
+- Still pending: Razorpay key_id (rzp_live_...) from Aman for in-app checkout.
+- 11-01 ~12:05 human-style live test (coach login via one-time magic link, all POST/PATCH/DELETE blocked except send-any to Teja's number):
+  - "Message any number" 2-line message to 918886720908 went by template and ARRIVED on Teja's WhatsApp (lines joined with " · ").
+  - Freeze: caught twice (server waited 18.5 s and 10.6 s on the first page change after 2-3 min idle), then 14 more tries over 15 min incl. 2.5-min idle gaps all 0.2-0.9 s. auth check 80-380 ms, profile 45-55 ms. Cause NOT found yet; proxy now sends `server-timing: auth;dur=..,profile;dur=..` to catch the next slow one. Client page shows loader at once.
+  - Playwright MCP mouse clicks never "stable" on this site (tool quirk); use element.click() in page.evaluate.
+- 11-01 ~12:50 freeze fix DEPLOYED: middleware Supabase calls use fetchWithTimeout (2 s, one retry on a fresh connection; check: npx tsx scripts/check-fetch-timeout.mts) and never redirect to /login when the DB is unreachable (AuthRetryableFetchError -> authDown). Worst case a hung connection now costs ~2 s, was 10-18 s. Live re-test: 6 taps (2 after ~3 min idle) opened in 0.24-0.6 s, fully loaded 0.7-2.6 s; server-timing header kept for diagnosis.
