@@ -282,3 +282,4 @@ Pending: DB CHECK on fees (needs Teja "YES-CONSTRAINT"); Aman's real photos (her
 - Verified live: test ₹1 bill on "Teja Test P2" (fee 9b31e83d…, token ced54e5f7d9e354e7b30c14c) opens Razorpay window; wrong token -> 404.
 - VERIFIED 13:08: Teja paid ₹1 via Razorpay (pay_TupbYbdvqQjXCK) -> bill auto-marked paid, balance 0.
 - Pending: Aman adds Razorpay webhook (+ RAZORPAY_WEBHOOK_SECRET in Vercel) so closed-tab payments still mark paid; Aman regenerates secret later (was sent on WhatsApp).
+- 11-01 ~13:40 (1d4e8fdb, DEPLOYED): PDF prints Aman's standard red header notes when a day has neither note (old plans: Ramya + 3 others had 0). Plan data untouched. Checked: Aman's 6 latest real plans rendered locally -> every training day has both notes, Ramya 12 p OK. Live coach PDF route not re-tested (needs coach login).
