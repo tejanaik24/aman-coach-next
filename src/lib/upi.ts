@@ -1,4 +1,6 @@
 export const COACH_UPI_ID = "9815690656@upi"
+/** Aman's public razorpay.me page (sent 31 Oct): card/netbanking until Razorpay API keys are set up */
+export const COACH_RAZORPAY_LINK = process.env.NEXT_PUBLIC_RAZORPAY_PAYMENT_LINK || "https://razorpay.me/@amankhuranafitness839"
 export const COACH_UPI_NAME = "Aman Khurana Fitness"
 export const COACH_UPI_PHONE = "9815690656"
 // UPI apps cap "pay" links to a personal UPI ID at ₹2,000 (PhonePe: "You can pay up to ₹2,000…").

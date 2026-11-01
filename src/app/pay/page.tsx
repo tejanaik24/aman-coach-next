@@ -6,7 +6,7 @@ import UpiPay from "@/components/payments/UpiPay"
 import { Suspense, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Check, Copy, MessageCircle, ShieldCheck } from "lucide-react"
-import { COACH_UPI_ID, COACH_UPI_NAME, COACH_BANK } from "@/lib/upi"
+import { COACH_UPI_ID, COACH_UPI_NAME, COACH_BANK, COACH_RAZORPAY_LINK } from "@/lib/upi"
 
 const AMAN_WA = "919815690656"
 
@@ -23,7 +23,7 @@ function PayInner() {
     setTimeout(() => setCopied(null), 2000)
   }
   const waText = `Hi Coach Aman, I have paid ₹${amount.toLocaleString("en-IN")}${pkg ? ` for ${pkg}` : ""}. Name: ${name || "-"}. Please verify.`
-  const showRazorpay = process.env.NEXT_PUBLIC_RAZORPAY_PAYMENT_LINK?.startsWith("https://")
+  const showRazorpay = COACH_RAZORPAY_LINK.startsWith("https://")
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white overflow-x-hidden">
@@ -60,7 +60,7 @@ function PayInner() {
           </button>
 
           {showRazorpay && (
-            <a href={process.env.NEXT_PUBLIC_RAZORPAY_PAYMENT_LINK} target="_blank" rel="noopener noreferrer" className="w-full min-h-[48px] rounded-2xl bg-white/10 border border-white/20 font-bold text-sm flex items-center justify-center gap-2">
+            <a href={COACH_RAZORPAY_LINK} target="_blank" rel="noopener noreferrer" className="w-full min-h-[48px] rounded-2xl bg-white/10 border border-white/20 font-bold text-sm flex items-center justify-center gap-2">
               Pay by card / netbanking (Razorpay)
             </a>
           )}

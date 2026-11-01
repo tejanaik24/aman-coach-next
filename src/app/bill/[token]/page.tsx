@@ -6,7 +6,7 @@ import { useParams } from "next/navigation"
 import { CheckCircle2, Download, Copy, Check, MessageCircle, ArrowRight, ShieldCheck } from "lucide-react"
 import { format } from "date-fns"
 import toast from "react-hot-toast"
-import { COACH_UPI_ID, COACH_UPI_NAME, COACH_BANK } from "@/lib/upi"
+import { COACH_UPI_ID, COACH_UPI_NAME, COACH_BANK, COACH_RAZORPAY_LINK } from "@/lib/upi"
 import { generatePaymentReceiptPdf, DEFAULT_UPI_ID, type Invoice } from "@/lib/payments"
 import { RazorpayCheckoutButton } from "@/components/payments/RazorpayCheckoutButton"
 
@@ -261,10 +261,10 @@ export default function PublicBillPage() {
                   setBill((prev) => (prev ? { ...prev, status: "paid" } : prev))
                 }}
               />
-            ) : process.env.NEXT_PUBLIC_RAZORPAY_PAYMENT_LINK?.startsWith("https://") ? (
+            ) : COACH_RAZORPAY_LINK.startsWith("https://") ? (
               // No API key yet: Aman's razorpay.me page (client types the amount, Aman marks the bill paid)
               <a
-                href={process.env.NEXT_PUBLIC_RAZORPAY_PAYMENT_LINK}
+                href={COACH_RAZORPAY_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full min-h-[48px] py-2.5 px-3 rounded-2xl bg-white/10 border border-white/20 text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-white/15"
