@@ -14,12 +14,15 @@ export default function CoachPushCard() {
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
 
-  // Already allowed on this phone: re-register silently so the server always has this phone
+  // Already allowed on this phone: re-register silently so the server always has this phone.
+  // If that fails, say so (3 Nov: it used to fail silently and alerts just stopped).
+  const [silentFailed, setSilentFailed] = useState(false)
   useEffect(() => {
-    if (permission === "granted") subscribe()
+    if (permission === "granted") subscribe().then((r) => setSilentFailed(!r.subscribed))
   }, [permission, subscribe])
 
-  if (!ready || subscribed || permission === "granted" || permission === "unsupported") return null
+  if (!ready || subscribed || permission === "unsupported") return null
+  if (permission === "granted" && !silentFailed) return null
 
   const blocked = permission === "denied"
   return (
@@ -28,7 +31,11 @@ export default function CoachPushCard() {
       <div className="flex-1 min-w-0">
         <p className="text-base font-semibold">Alerts on this phone</p>
         <p className="text-text-muted text-sm mt-0.5">
-          {blocked ? "Blocked. Allow notifications for this site in phone settings." : "Get a ping for every check-in, questionnaire and booking."}
+          {blocked
+            ? "Blocked. Allow notifications for this site in phone settings."
+            : silentFailed
+              ? "Alerts are not reaching this phone. Tap Turn on to fix."
+              : "Get a ping for every check-in, questionnaire and booking."}
         </p>
       </div>
       {!blocked && (

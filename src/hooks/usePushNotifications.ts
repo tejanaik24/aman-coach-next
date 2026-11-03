@@ -47,39 +47,31 @@ export function usePushNotifications() {
           existing = null
         }
       }
-      if (existing) {
+      // Only "subscribed" once the server has saved this phone (3 Nov: a failed save used to count as on)
+      const save = async (s: PushSubscription) => {
         const supabase = createClient()
         const { data: { session } } = await supabase.auth.getSession()
-        if (session?.access_token) {
-          await fetch("/api/push/subscribe", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ subscription: existing.toJSON() }),
-          })
-        }
-        setSubscribed(true)
-        return { subscribed: true }
-      }
-
-      const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-      if (!publicKey) return { subscribed: false }
-
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey) as unknown as BufferSource,
-      })
-
-      const supabase = createClient()
-      const { data: { session } } = await supabase.auth.getSession()
-      if (session?.access_token) {
-        await fetch("/api/push/subscribe", {
+        if (!session?.access_token) return false
+        const res = await fetch("/api/push/subscribe", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-          body: JSON.stringify({ subscription: sub.toJSON() }),
+          body: JSON.stringify({ subscription: s.toJSON() }),
+        })
+        if (!res.ok) console.error("Push subscribe save failed:", res.status)
+        return res.ok
+      }
+
+      if (!existing) {
+        const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+        if (!publicKey) return { subscribed: false }
+        existing = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(publicKey) as unknown as BufferSource,
         })
       }
-      setSubscribed(true)
-      return { subscribed: true }
+      const ok = await save(existing)
+      setSubscribed(ok)
+      return { subscribed: ok }
     } catch (err) {
       console.error("Push subscribe error:", err)
       return { subscribed: false }

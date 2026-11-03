@@ -531,58 +531,45 @@ export async function sendCoachFormAlert(
   const resolvedLabel = formLabels[formLabel] || formLabel || "Form Submission";
   const var1 = (resolvedLabel || "").trim() || "Form";
   const var2 = (clientName || "").trim() || "Client";
-  const var3 = `${SITE_URL}/dashboard`;
+  const path = formLabel === "checkin" ? "/checkins" : "/submissions";
 
   // Same alert on Aman's phone as a notification (WhatsApp alone was easy to miss)
   const { sendCoachPush } = await import("@/lib/server/coach-push");
-  await sendCoachPush(`New ${var1}`, `${var2} just submitted it. Tap to open.`, formLabel === "checkin" ? "/checkins" : "/submissions");
+  await sendCoachPush(`New ${var1}`, `${var2} just submitted it. Tap to open.`, path);
 
-  const components = [
-    {
-      type: "body",
-      parameters: [
-        { type: "text", text: var1 },
-        { type: "text", text: var2 },
-        { type: "text", text: var3 },
-      ],
-    },
-  ];
-
+  // 3 Nov: client_form_received is a MARKETING template, so Meta dropped every alert to Aman
+  // (error 131049 "healthy ecosystem engagement") after accepting it. akf_team_message is UTILITY.
+  const message = `New ${var1} from ${var2}. Open: ${SITE_URL}${path}`;
+  let result: WhatsAppSendResult = { success: false, error: "not sent" };
   try {
-    const templateResult = await sendWhatsAppTemplate(
-      coachPhone,
-      "client_form_received",
-      "en",
-      components,
-    );
-
-    if (templateResult.success) {
-      return templateResult;
+    result = await sendWhatsAppTemplate(coachPhone, "akf_team_message", "en", [
+      { type: "body", parameters: [{ type: "text", text: message }] },
+    ]);
+    if (!result.success) {
+      console.error("[Meta WhatsApp] Coach form alert template failed:", result.error || result.data);
+      // Free text only lands inside Aman's 24h window, still better than nothing
+      result = await sendWhatsAppText(coachPhone, message);
     }
-
-    console.error(
-      "[Meta WhatsApp] Template client_form_received failed to send. Error:",
-      templateResult.error || templateResult.data || "Unknown template error",
-    );
   } catch (err: unknown) {
-    console.error(
-      "[Meta WhatsApp] Exception sending template client_form_received:",
-      err instanceof Error ? err.message : err,
-    );
+    console.error("[Meta WhatsApp] Coach form alert exception:", err instanceof Error ? err.message : err);
   }
 
-  // Fallback to free-text send if template send fails
-  console.warn(
-    "[Meta WhatsApp] Falling back to free-text message for coach form alert",
-  );
-  const text =
-    `🚨 *NEW FORM SUBMISSION*\n\n` +
-    `👤 Client: *${var2}*\n` +
-    `📋 Form: *${var1}*\n` +
-    `📅 Time: ${new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}\n\n` +
-    `🔗 Review in Coach App:\n` +
-    `${var3}`;
-  return sendWhatsAppText(coachPhone, text);
+  // Logged so the webhook can mark it delivered/failed: "accepted by Meta" is not "reached Aman"
+  if (!result.dryRun) {
+    const { logOutbound } = await import("@/lib/server/outbound-log");
+    await logOutbound(
+      {
+        client_id: null,
+        phone: coachPhone,
+        reminder_type: `coach_alert|${formLabel || "form"}`,
+        message_id: result.messageId ?? null,
+        status: result.success ? "sent" : "failed",
+        error: result.success ? null : String(result.error || "send failed").slice(0, 500),
+      },
+      message,
+    ).catch((e) => console.error("[Meta WhatsApp] Coach alert log failed:", e));
+  }
+  return result;
 }
 
 /**

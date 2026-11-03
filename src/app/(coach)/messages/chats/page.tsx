@@ -40,7 +40,7 @@ export default function WhatsAppChatsPage() {
     const sb = createClient()
     const [inb, out, cl] = await Promise.all([
       sb.from("whatsapp_inbound").select("id, from_phone, client_id, msg_type, body, received_at").order("received_at", { ascending: false }).limit(1000),
-      sb.from("reminder_log").select("*").not("reminder_type", "like", "coach_summary%").not("phone", "is", null).order("sent_at", { ascending: false }).limit(1000),
+      sb.from("reminder_log").select("*").not("reminder_type", "like", "coach_summary%").not("reminder_type", "like", "coach_alert%").not("phone", "is", null).order("sent_at", { ascending: false }).limit(1000),
       sb.from("clients").select("id, profile:profiles!user_id(name, phone)"),
     ])
     type Prof = { name?: string; phone?: string | null }

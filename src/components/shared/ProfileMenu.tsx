@@ -3,9 +3,10 @@
 import { useState, useEffect, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "motion/react"
-import { X, Camera, Bell, MessageCircle, LogOut, Check, KeyRound } from "lucide-react"
+import { X, Camera, Bell, BellRing, MessageCircle, LogOut, Check, KeyRound } from "lucide-react"
 import toast from "react-hot-toast"
 import { createClient } from "@/lib/supabase/client"
+import { usePushNotifications } from "@/hooks/usePushNotifications"
 
 interface Props {
   isOpen: boolean
@@ -35,6 +36,8 @@ export default function ProfileMenu({ isOpen, onClose, name, email, avatarUrl, r
   // Notifications On/Off (#21)
   const [notificationsEnabled, setNotificationsEnabled] = useState(true)
   const [togglingNotif, setTogglingNotif] = useState(false)
+  const { subscribe } = usePushNotifications()
+  const [testingAlert, setTestingAlert] = useState(false)
 
   // Coach Change Admin ID & Password (#20)
   const [showCredentials, setShowCredentials] = useState(false)
@@ -101,6 +104,32 @@ export default function ProfileMenu({ isOpen, onClose, name, email, avatarUrl, r
       toast.error("Could not update notification setting")
     } finally {
       setTogglingNotif(false)
+    }
+  }
+
+  // 3 Nov: Aman's phone alerts kept stopping with no trace. This proves they reach this phone, or says why not.
+  async function handleTestAlert() {
+    if (testingAlert) return
+    setTestingAlert(true)
+    try {
+      const send = async () => {
+        const res = await fetch("/api/coach/push/test", { method: "POST" })
+        if (!res.ok) throw new Error("server " + res.status)
+        return (await res.json()) as { phones: number; delivered: number; removed: number; errors: string[] }
+      }
+      if (!(await subscribe()).subscribed) {
+        toast.error("Alerts are blocked on this phone. Allow notifications for this app in phone settings, then try again.")
+        return
+      }
+      let r = await send()
+      // a dead registration was just removed: register this phone again and retry once
+      if (!r.delivered && r.removed && (await subscribe()).subscribed) r = await send()
+      if (r.delivered) toast.success("Test alert sent ✅ It should pop up now. No pop-up? Check phone notification settings for this app.", { duration: 8000 })
+      else toast.error("Alert did not go: " + (r.errors[0] || "unknown") + ". Please tell Teja.", { duration: 8000 })
+    } catch {
+      toast.error("Could not send test alert. Check internet and try again.")
+    } finally {
+      setTestingAlert(false)
     }
   }
 
@@ -323,6 +352,28 @@ export default function ProfileMenu({ isOpen, onClose, name, email, avatarUrl, r
                     {notificationsEnabled ? "ON" : "OFF"}
                   </span>
                 </button>
+
+                {role === "coach" && (
+                  <button
+                    type="button"
+                    disabled={testingAlert}
+                    onClick={handleTestAlert}
+                    className="w-full bg-bg-elevated border border-border-subtle rounded-2xl p-4 flex items-center justify-between gap-3 text-left cursor-pointer hover:border-accent-orange/40 transition-colors disabled:opacity-60"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-bg-primary flex items-center justify-center flex-shrink-0">
+                        <BellRing className="size-4 text-accent-orange" />
+                      </div>
+                      <div>
+                        <span className="text-xs font-bold text-text-primary block">Send test alert</span>
+                        <span className="text-[11px] text-text-muted block">Check new-form pop-ups reach this phone</span>
+                      </div>
+                    </div>
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white/10 text-text-primary">
+                      {testingAlert ? "…" : "Test"}
+                    </span>
+                  </button>
+                )}
 
                 {/* Change Admin ID / Password (#20 - Coach only) */}
                 {role === "coach" && (
