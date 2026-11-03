@@ -1,4 +1,5 @@
 import { createBrowserClient } from "@supabase/ssr"
+import { resilientFetch } from "@/lib/resilient-fetch"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -35,7 +36,8 @@ export function createClient() {
     } as any
   }
   if (!client) {
-    client = createBrowserClient(supabaseUrl, supabaseAnonKey)
+    // resilientFetch: a read stuck on a dead new connection is retried after 4 s (Aman's freeze, 3 Nov)
+    client = createBrowserClient(supabaseUrl, supabaseAnonKey, { global: { fetch: resilientFetch } })
   }
   return client
 }
