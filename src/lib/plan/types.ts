@@ -342,7 +342,8 @@ export function tokenize(src: string): Token[] {
     if (m[1] !== undefined) {
       // a link may itself contain red marks
       for (const t of tokenize(m[1])) out.push({ ...t, url: m[2] })
-    } else out.push({ text: m[3], red: true })
+      // red text may itself hold links (3 Nov: red lines are *...* and Aman links words inside them)
+    } else for (const t of tokenize(m[3])) out.push({ ...t, red: true })
     last = m.index + m[0].length
   }
   if (last < src.length) out.push({ text: src.slice(last) })
@@ -359,4 +360,40 @@ export function setLineLink(s: string, url: string) {
   if (!url) return text
   if (!/^https?:\/\//i.test(url)) url = "https://" + url
   return `[${text}](${url})`
+}
+
+/** Aman 2 Nov: several links inside one red line ("1 Tab Magnesium" -> buy link). */
+export function textLinks(s: string): Link[] {
+  return [...s.matchAll(LINK_RE)].map((m) => ({ label: m[1], url: m[2] }))
+}
+/** First bare pasted link in the text, e.g. "Magnesium (https://amzn.in/d/x)" */
+export const bareUrl = (s: string) => /(?<!\]\()\bhttps?:\/\/[^\s)]+/i.exec(s.replace(LINK_RE, ""))?.[0] ?? ""
+/** Links `words` (first unlinked match, else added at the end). A bare copy of the same url is removed. */
+export function addTextLink(s: string, words: string, url: string) {
+  words = words.trim()
+  url = url.trim()
+  if (!words || !url) return s
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url
+  const esc = url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  // drop "(https://...)" or a plain pasted copy of this url, but never one inside an existing [..](..)
+  let out = s.replace(new RegExp(`\\s*\\(\\s*${esc}\\s*\\)|(?<!\\]\\()\\s*${esc}`), "")
+  // find `words` outside existing links; spaces and capitals don't matter (Aman's real line: "1  Tab Magnesium")
+  const find = new RegExp(words.split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"), "i")
+  const parts = out.split(/(\[[^\]]*\]\([^)\s]+\))/)
+  for (let i = 0; i < parts.length; i += 2) {
+    const m = find.exec(parts[i])
+    if (m) {
+      parts[i] = parts[i].slice(0, m.index) + `[${m[0]}](${url})` + parts[i].slice(m.index + m[0].length)
+      return parts.join("")
+    }
+  }
+  const linked = `[${words}](${url})`
+  // not found: add at the end, inside the closing red star if the line is red
+  out = out.trimEnd()
+  return out.endsWith("*") && out.startsWith("*") ? `${out.slice(0, -1)} ${linked}*` : `${out} ${linked}`
+}
+/** Removes the n-th link, keeping its words. */
+export function removeTextLink(s: string, n: number) {
+  let i = 0
+  return s.replace(LINK_RE, (m, label) => (i++ === n ? label : m))
 }

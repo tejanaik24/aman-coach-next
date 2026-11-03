@@ -1,9 +1,13 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { ChevronDown, Plus, Sparkles, X, Heart, Dumbbell, Activity, Check, Zap } from "lucide-react"
+import { ChevronDown, Plus, Sparkles, X, Heart, Dumbbell, Activity, Check, Zap, Link2 } from "lucide-react"
 import { Sheet, Label, LineList, LibraryPicker, inputCls, byKind } from "./parts"
 import {
+  addTextLink,
+  bareUrl,
+  removeTextLink,
+  textLinks,
   cardioBpm,
   plain,
   schemeText,
@@ -1026,6 +1030,70 @@ export function SupersetPickerSheet({
   )
 }
 
+/** Aman 2 Nov: buy links on words inside a red line, as many as he wants ("1 Tab Magnesium" -> shop link). */
+function LineLinks({ text, onChange }: { text: string; onChange: (t: string) => void }) {
+  const pasted = bareUrl(text)
+  const [words, setWords] = useState("")
+  const [url, setUrl] = useState(pasted)
+  const links = textLinks(text)
+  const add = () => {
+    if (!words.trim() || !url.trim()) return
+    onChange(addTextLink(text, words, url))
+    setWords("")
+    setUrl("")
+  }
+  return (
+    <div className="space-y-2">
+      <Label>Links in this line</Label>
+      {links.map((l, i) => (
+        <div key={i} className="flex items-center gap-2 rounded-xl bg-success/10 border border-success/30 px-3 py-2">
+          <Link2 className="size-4 text-success shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold truncate">{plain(l.label)}</p>
+            <p className="text-xs text-text-muted truncate">{l.url}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onChange(removeTextLink(text, i))}
+            aria-label={`Remove link on ${plain(l.label)}`}
+            className="size-10 min-h-[40px] grid place-items-center rounded-lg bg-danger/10 text-danger cursor-pointer shrink-0"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      ))}
+      {pasted && !url && (
+        <button type="button" onClick={() => setUrl(pasted)} className="text-xs text-accent-orange font-semibold cursor-pointer">
+          A link is pasted in the text. Tap to use it below.
+        </button>
+      )}
+      <input
+        value={words}
+        onChange={(e) => setWords(e.target.value)}
+        placeholder="Words to link, e.g. 1 Tab Magnesium"
+        className={`${inputCls} h-11 text-sm`}
+      />
+      <div className="flex gap-2">
+        <input
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          inputMode="url"
+          placeholder="Paste the shop link"
+          className={`${inputCls} h-11 text-sm flex-1 min-w-0`}
+        />
+        <button
+          type="button"
+          onClick={add}
+          disabled={!words.trim() || !url.trim()}
+          className="h-11 min-h-[44px] px-4 rounded-xl bg-accent-orange/15 text-accent-orange border border-accent-orange/40 text-sm font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-40 shrink-0"
+        >
+          <Plus className="size-4" /> Add link
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /** Red full-width line (OR / walk / drop set). */
 export function BannerSheet({
   text,
@@ -1063,6 +1131,7 @@ export function BannerSheet({
         placeholder="*OR (Either Complete Option 1 OR Complete Option 2)*"
       />
       <Hint />
+      <LineLinks text={t} onChange={setT} />
       <Label>Common lines</Label>
       <div className="flex flex-wrap gap-2">
         {uniq([...byKind(library, "banner").map((i) => i.name), ...defaultBanners])
@@ -1204,10 +1273,12 @@ export function HeaderSheet({
               onChange={(e) => setRow(i, { label: e.target.value })}
               className={`${inputCls} h-11 text-sm text-text-muted`}
             />
-            <input
+            {/* Aman 2 Nov: free text, one line or Enter for a new line ("28/12/2026 (Present Pending)") */}
+            <textarea
               value={r.value}
               onChange={(e) => setRow(i, { value: e.target.value })}
-              className={`${inputCls} h-11 text-sm font-semibold`}
+              rows={Math.max(1, r.value.split("\n").length)}
+              className={`${inputCls} min-h-11 py-2.5 text-sm font-semibold resize-none`}
             />
             <button
               type="button"

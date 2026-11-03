@@ -129,8 +129,9 @@ const s = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 8,
   },
-  infoLabel: { width: "52%", color: C.mute, fontSize: 8.5 },
-  infoValue: { width: "48%", fontWeight: 700 },
+  // 3 Nov: value got 48% and "28/12/2026 (Present Pending)" broke mid-phrase; labels fit in 40%
+  infoLabel: { width: "40%", color: C.mute, fontSize: 8.5, paddingRight: 6 },
+  infoValue: { width: "60%", fontWeight: 700 },
   th: {
     backgroundColor: C.band,
     color: "#FFFFFF",
@@ -142,6 +143,8 @@ const s = StyleSheet.create({
   },
   tr: { flexDirection: "row", borderTopWidth: 0.6, borderTopColor: C.rule },
   td: { paddingVertical: 10, paddingHorizontal: 12 },
+  // 3 Nov: diet rows were "too empty" after the 1 Nov bigger type; tighter than workout rows, still airy
+  mealTd: { paddingVertical: 7 },
   dayHead: { flexDirection: "row", alignItems: "baseline", marginBottom: 10, marginTop: 10 },
   dayNo: { color: C.orange, fontWeight: 700, fontSize: 10, letterSpacing: 1.6, marginRight: 8 },
   dayTitle: { fontFamily: "Fraunces", fontStyle: "italic", fontWeight: 600, fontSize: 21 },
@@ -273,7 +276,7 @@ function Bullets({
 /** "*CARDIO, STEPS & BREATHING*" = page title band. */
 function RulesBand({ text }: { text: string }) {
   return (
-    <View style={s.rulesBand} wrap={false}>
+    <View style={s.rulesBand} wrap={false} minPresenceAhead={90}>
       <Text style={s.rulesBandTitle}>{text}</Text>
       <View style={s.rulesBandBar} />
     </View>
@@ -484,12 +487,20 @@ function Cover({ doc, logo }: { doc: PlanDoc; logo: string }) {
       {h.show && filled.length > 0 && (
         <View style={s.card} wrap={false}>
           <View style={s.infoGrid}>
-            {filled.map((r, i) => (
-              <View key={i} style={s.infoCell}>
-                <Text style={s.infoLabel}>{r.label}</Text>
-                <Text style={s.infoValue}>{r.value}</Text>
-              </View>
-            ))}
+            {filled.map((r, i) => {
+              // odd count: last row spans the full width instead of leaving an empty half cell
+              const full = i === filled.length - 1 && filled.length % 2 === 1
+              return (
+                <View key={i} style={full ? [s.infoCell, { width: "100%" }] : s.infoCell}>
+                  {/* 19.4% of the full row = 40% of a half cell after padding, so values line up */}
+                  <Text style={full ? [s.infoLabel, { width: "19.4%" }] : s.infoLabel}>{r.label}</Text>
+                  {/* Aman typed runs of spaces to push words to a 2nd line (no Enter before 3 Nov) */}
+                  <Text style={full ? [s.infoValue, { width: "80.6%" }] : s.infoValue}>
+                    {r.value.replace(/[ \t]{2,}/g, " ").trim()}
+                  </Text>
+                </View>
+              )
+            })}
           </View>
         </View>
       )}
@@ -837,15 +848,15 @@ function MealRow({ r, changed }: { r: DietRow; changed: (k: string, t: string) =
     )
   return (
     <View style={s.tr} wrap={false}>
-      <View style={[s.td, { width: "21%" }]}>
+      <View style={[s.td, s.mealTd, { width: "21%" }]}>
         <Rich text={r.label} forceRed={changed(r.id + ":label", r.label)} style={{ fontWeight: 700, fontSize: 10 }} />
         {r.sub ? <Text style={{ color: C.mute, fontStyle: "italic", fontSize: 8.5 }}>{r.sub}</Text> : null}
         {r.option ? <Text style={{ color: C.red, fontWeight: 700, fontSize: 8.5, marginTop: 2 }}>{r.option}</Text> : null}
       </View>
-      <View style={[s.td, { width: "55%", borderLeftWidth: 0.6, borderLeftColor: C.rule }]}>
+      <View style={[s.td, s.mealTd, { width: "55%", borderLeftWidth: 0.6, borderLeftColor: C.rule }]}>
         <Bullets lines={r.items.map((c, i) => ({ text: c.text, key: r.id + ":item" + i }))} changed={changed} />
       </View>
-      <View style={[s.td, { width: "24%", borderLeftWidth: 0.6, borderLeftColor: C.rule }]}>
+      <View style={[s.td, s.mealTd, { width: "24%", borderLeftWidth: 0.6, borderLeftColor: C.rule }]}>
         {r.supplements.map((c, i) => (
           <Rich
             key={i}
@@ -999,54 +1010,78 @@ export function PlanPdf({ doc, assetBase }: { doc: PlanDoc; assetBase: string })
   const dobRow = d.header.rows.find((r) => r.label.toLowerCase().includes("birth") || r.label.toLowerCase().includes("dob"))
   const clientAge = calcAge(dobRow?.value)
 
+  const intro = (
+    <>
+      <Cover doc={doc} logo={logo} />
+      {d.showRules && d.workout?.rules ? (
+        // Aman 26 Oct: highlight these points and make the text bigger
+        <View style={{ backgroundColor: C.tint, borderLeftWidth: 3, borderLeftColor: C.orange, borderRadius: 6, padding: 12, marginBottom: 12 }}>
+          <Text style={[s.h2, { fontSize: 20 }]}>Important Points</Text>
+          <RulesText md={d.workout.rules} big />
+        </View>
+      ) : null}
+      {d.showRules && d.diet?.rules ? (
+        <View>
+          <RulesText md={d.diet.rules} />
+        </View>
+      ) : null}
+    </>
+  )
+  const body = (
+    <>
+      {/* Technique Guide Box before Day 1 */}
+      {d.workout && <TechniqueGuide doc={doc} />}
+
+      {d.workout?.days.map((day, i) => (
+        <Day
+          key={day.id}
+          day={day}
+          idx={i}
+          changed={changed}
+          showWhy={d.showWhy !== false}
+          clientAge={clientAge}
+        />
+      ))}
+      {d.diet?.plans.map((p) => (
+        <Diet key={p.id} plan={p} changed={changed} />
+      ))}
+      {d.diet?.cardio ? (
+        // its title band jumps to a new page by itself when there is no room (minPresenceAhead)
+        <View style={{ marginTop: 6 }}>
+          <RulesText md={d.diet.cardio} variant="cardio" />
+        </View>
+      ) : null}
+      {d.workout?.note ? (
+        <Text style={{ color: C.red, fontWeight: 700, textAlign: "center", marginTop: 12 }}>
+          {d.workout.note}
+        </Text>
+      ) : null}
+      <Closing text={d.workout?.closing ?? d.diet?.closing ?? ""} />
+    </>
+  )
+
   return (
     <Document title={doc.title} author="Aman Khurana Fitness">
-      <Page size="A4" style={s.page}>
-        <Cover doc={doc} logo={logo} />
-        {d.showRules && d.workout?.rules ? (
-          // Aman 26 Oct: highlight these points and make the text bigger
-          <View style={{ backgroundColor: C.tint, borderLeftWidth: 3, borderLeftColor: C.orange, borderRadius: 6, padding: 12, marginBottom: 12 }}>
-            <Text style={[s.h2, { fontSize: 20 }]}>Important Points</Text>
-            <RulesText md={d.workout.rules} big />
-          </View>
-        ) : null}
-        {d.showRules && d.diet?.rules ? (
-          <View>
-            <RulesText md={d.diet.rules} />
-          </View>
-        ) : null}
-        <Footer />
-      </Page>
-      <Page size="A4" style={s.page}>
-        {/* Technique Guide Box before Day 1 */}
-        {d.workout && <TechniqueGuide doc={doc} />}
-
-        {d.workout?.days.map((day, i) => (
-          <Day
-            key={day.id}
-            day={day}
-            idx={i}
-            changed={changed}
-            showWhy={d.showWhy !== false}
-            clientAge={clientAge}
-          />
-        ))}
-        {d.diet?.plans.map((p) => (
-          <Diet key={p.id} plan={p} changed={changed} />
-        ))}
-        {d.diet?.cardio ? (
-          <View break>
-            <RulesText md={d.diet.cardio} variant="cardio" />
-          </View>
-        ) : null}
-        {d.workout?.note ? (
-          <Text style={{ color: C.red, fontWeight: 700, textAlign: "center", marginTop: 12 }}>
-            {d.workout.note}
-          </Text>
-        ) : null}
-        <Closing text={d.workout?.closing ?? d.diet?.closing ?? ""} />
-        <Footer />
-      </Page>
+      {d.workout ? (
+        <>
+          <Page size="A4" style={s.page}>
+            {intro}
+            <Footer />
+          </Page>
+          <Page size="A4" style={s.page}>
+            {body}
+            <Footer />
+          </Page>
+        </>
+      ) : (
+        // 3 Nov: diet plans flow straight on after the rules. The forced new page left half-empty pages
+        // ("too much negative space"); Aman can still force one with --- or Enter x3 in the rules.
+        <Page size="A4" style={s.page}>
+          {intro}
+          {body}
+          <Footer />
+        </Page>
+      )}
     </Document>
   )
 }
