@@ -711,7 +711,7 @@ export function feeReminderText(fullName: string, packageName: string, dueDate: 
     return `Dear ${name}, this is a reminder that the fee for your "${pkg}" package with Aman Khurana Fitness is due on ${dueDate}. Please renew on time to continue your coaching. For any questions about your package, please talk to Coach Aman Khurana. Thank you.\n\nView your bill and pay here: ${link}\n\nThanks & Regards\n#teamAKF`
   // Aman's own fee template (his old app), with the stage wording he asked for. No UPI/bank text: link only.
   const when =
-    stage === "before" ? `will be due on ${dueDate}` : stage === "due" ? `is due on ${dueDate}` : `has been overdue since ${dueDate}`
+    stage === "before" ? `will be due on ${dueDate}` : `has been overdue since ${dueDate}`
   return `Dear ${name}, this is to Remind you that, Fee For your "${pkg}" package with Aman Khurana Fitness ${when}, kindly Timely Renew it, if you wish to continue with our services or if you wish to upgrade or change your package, kindly discuss with your Coach Aman Khurana for the same. Thank you.\n\nView your bill and pay here: ${link}\n\nThanks & Regards\n#teamAKF`
 }
 
