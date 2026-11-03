@@ -691,7 +691,7 @@ export async function sendFeeReminder(
     stage === "before"
       ? ["fee_due_before_u", "fee_reminder_before"]
       : stage === "due"
-        ? ["fee_due_today_u", "fee_reminder_due"]
+        ? ["fee_due_today_v2", "fee_reminder_due"] // fee_due_today_u was re-filed MARKETING by Meta
         : ["fee_due_overdue_u", "fee_reminder_overdue"]
   const components = [{ type: "body", parameters: [name, pkg, dueDate, link].map((text) => ({ type: "text", text })) }]
   for (const templateName of names) {
@@ -706,6 +706,9 @@ export async function sendFeeReminder(
 export function feeReminderText(fullName: string, packageName: string, dueDate: string, stage: FeeReminderStage, link: string) {
   const name = (fullName || "").trim() || "there"
   const pkg = (packageName || "").trim() || "your coaching"
+  // "Due today" reworded 3 Nov (Teja OK): Meta filed the upgrade/change wording as MARKETING
+  if (stage === "due")
+    return `Dear ${name}, this is a reminder that the fee for your "${pkg}" package with Aman Khurana Fitness is due on ${dueDate}. Please renew on time to continue your coaching. For any questions about your package, please talk to Coach Aman Khurana. Thank you.\n\nView your bill and pay here: ${link}\n\nThanks & Regards\n#teamAKF`
   // Aman's own fee template (his old app), with the stage wording he asked for. No UPI/bank text: link only.
   const when =
     stage === "before" ? `will be due on ${dueDate}` : stage === "due" ? `is due on ${dueDate}` : `has been overdue since ${dueDate}`
