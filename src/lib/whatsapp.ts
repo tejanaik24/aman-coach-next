@@ -685,16 +685,19 @@ export async function sendFeeReminder(
   const name = (fullName || "").trim() || "there"
   const pkg = (packageName || "").trim() || "your coaching"
   const link = payLink || `${SITE_URL}/payments`
-  const templateName =
-    stage === "before" ? "fee_reminder_before" : stage === "due" ? "fee_reminder_due" : "fee_reminder_overdue"
-
-  const t = await sendWhatsAppTemplate(phone, templateName, "en", [
-    {
-      type: "body",
-      parameters: [name, pkg, dueDate, link].map((text) => ({ type: "text", text })),
-    },
-  ])
-  if (t.success && !t.dryRun) return t
+  // 3 Nov: fee_reminder_* are MARKETING templates, which Meta may drop (131049, like Aman's form alerts).
+  // The *_u copies are the same words as UTILITY; the old ones stay as backup until those are approved.
+  const names =
+    stage === "before"
+      ? ["fee_due_before_u", "fee_reminder_before"]
+      : stage === "due"
+        ? ["fee_due_today_u", "fee_reminder_due"]
+        : ["fee_due_overdue_u", "fee_reminder_overdue"]
+  const components = [{ type: "body", parameters: [name, pkg, dueDate, link].map((text) => ({ type: "text", text })) }]
+  for (const templateName of names) {
+    const t = await sendWhatsAppTemplate(phone, templateName, "en", components)
+    if (t.success && !t.dryRun) return t
+  }
 
   return sendWhatsAppText(phone, feeReminderText(fullName, packageName, dueDate, stage, link))
 }

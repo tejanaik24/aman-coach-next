@@ -4,6 +4,7 @@ import { createClient as createAdminClient } from "@supabase/supabase-js"
 import { SITE_URL } from "@/lib/site"
 import { amountDue } from "@/lib/fee-math"
 import { feeReminderText, sendFeeReminder, type FeeReminderStage } from "@/lib/whatsapp"
+import { logOutbound } from "@/lib/server/outbound-log"
 
 // Coach taps "Remind" on a bill: the fee reminder goes from the business WhatsApp number
 // (approved fee_reminder_* templates, bill link inside), not from Aman's own number (Aman 26 Oct).
@@ -54,6 +55,10 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const res = await sendFeeReminder(phone, profile?.name ?? "", client.package_name || "", dueText, stage, link)
   if (!res.success || res.dryRun) return NextResponse.json({ error: "WhatsApp did not send. Try again." }, { status: 502 })
 
-  await admin.from("reminder_log").insert({ client_id: fee.client_id, reminder_type: `fee_${fee.id}_manual|wa:ok` })
+  // message_id + phone let the webhook mark it delivered/failed (3 Nov: "accepted" was all we knew)
+  await logOutbound(
+    { client_id: fee.client_id, phone, reminder_type: `fee_${fee.id}_manual|wa:ok`, message_id: res.messageId ?? null, status: "sent", error: null },
+    feeReminderText(profile?.name ?? "", client.package_name || "", dueText, stage, link),
+  )
   return NextResponse.json({ ok: true })
 }

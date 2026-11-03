@@ -6,8 +6,9 @@ import {
   daysBetween,
 } from "@/lib/automation"
 import { amountDue } from "@/lib/fee-math"
-import { sendFeeReminder, type FeeReminderStage } from "@/lib/whatsapp"
+import { feeReminderText, sendFeeReminder, type FeeReminderStage } from "@/lib/whatsapp"
 import { SITE_URL } from "@/lib/site"
+import { logOutbound } from "@/lib/server/outbound-log"
 
 // Daily job (Vercel cron): fee reminders before, on and after the due date.
 //  Aman's rule (WhatsApp 2026-10-14 23:44): before = 3 days before ("will be due"), due = due day ("is due"),
@@ -110,7 +111,12 @@ async function run(request: Request) {
     )
     const ok = res.success && !res.dryRun
     if (ok) {
-      await db.from("reminder_log").insert({ client_id: fee.client_id, reminder_type: `${key}|wa:ok` })
+      // message_id + phone let the webhook mark it delivered/failed (3 Nov: "accepted" was all we knew)
+      const link = fee.token ? `${SITE_URL}/bill/${fee.token}` : `${SITE_URL}/payments`
+      await logOutbound(
+        { client_id: fee.client_id, phone, reminder_type: `${key}|wa:ok`, message_id: res.messageId ?? null, status: "sent", error: null },
+        feeReminderText(profile?.name ?? "", client?.package_name || "", prettyDate(fee.due_date), stage, link),
+      )
       sent.add(key)
     }
     results.push({ feeId: fee.id, stage, status: ok ? "sent" : "failed" })
