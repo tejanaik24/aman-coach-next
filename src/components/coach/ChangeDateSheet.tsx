@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { SheetTop, useEscapeClose } from "@/components/coach/HomeSheet"
 
 interface Props {
   title: string
@@ -15,6 +16,7 @@ interface Props {
 export default function ChangeDateSheet({ title, subtitle, current, type, onSave, onClose }: Props) {
   const [date, setDate] = useState(current)
   const [saving, setSaving] = useState(false)
+  useEscapeClose(true, onClose)
 
   const isClose = (() => {
     if (type !== "checkin" || !date) return false
@@ -32,18 +34,20 @@ export default function ChangeDateSheet({ title, subtitle, current, type, onSave
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end bg-black/70" onClick={onClose}>
-      <div className="w-full max-w-lg mx-auto rounded-t-3xl bg-bg-card border-t border-border-subtle p-5 pb-8" onClick={(e) => e.stopPropagation()}>
-        {subtitle && <p className="text-text-muted text-sm">{subtitle}</p>}
-        <h3 className="font-heading italic text-2xl mb-4">{title}</h3>
+    <div className="fixed inset-0 z-[60] flex items-end bg-black/75" onClick={onClose}>
+      <div className="w-full max-w-lg mx-auto rounded-t-[28px] bg-[#171412] text-white p-5 pb-8 max-h-[85vh] overflow-y-auto shadow-[0_-10px_40px_rgba(0,0,0,0.8)]" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+        <SheetTop onClose={onClose} />
+        {subtitle && <p className="text-[#9A918A] text-sm">{subtitle}</p>}
+        <h3 className="text-xl font-semibold mb-4">{title}</h3>
         <input
           type="date"
+          aria-label="New date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="w-full h-14 rounded-2xl bg-[#1A1A1A] border border-[#333333] px-4 text-white text-base outline-none focus:border-[#C9A84C] mb-4"
+          className="w-full h-14 rounded-[14px] bg-[#201C19] px-4 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A] mb-4"
         />
         {isClose && (
-          <p className="text-accent-orange text-xs mb-3">
+          <p className="text-[#FF6A1A] text-xs mb-3">
             Reminder goes to the client 2 days before. This date is close, so it was sent now.
           </p>
         )}
@@ -51,7 +55,7 @@ export default function ChangeDateSheet({ title, subtitle, current, type, onSave
           type="button"
           disabled={!date || saving}
           onClick={save}
-          className="w-full h-14 rounded-2xl bg-[#C9A84C] text-black font-bold text-lg disabled:opacity-60 cursor-pointer"
+          className="w-full h-14 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-lg disabled:opacity-60 cursor-pointer"
         >
           {saving ? "Saving…" : "Save date"}
         </button>

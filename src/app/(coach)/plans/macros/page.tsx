@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
+import HomeSheet from "@/components/coach/HomeSheet"
 import { format } from "date-fns"
 import toast from "react-hot-toast"
-import { ArrowLeft, Plus, Trash2, X } from "lucide-react"
+import { ArrowLeft, Plus, Trash2 } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { MACRO_FIELDS, type MacroKey, type PlanDocData } from "@/lib/plan/types"
 
@@ -140,14 +141,14 @@ export default function MacrosTrackerPage() {
   const selectedId = clients.find((c) => c.name === client)?.id ?? ""
 
   return (
-    <main className="px-4 pt-6 pb-32 max-w-lg mx-auto space-y-4">
+    <main className="min-h-screen bg-[#0E0C0B] text-white overflow-x-hidden"><div className="px-5 pt-8 pb-44 max-w-lg mx-auto space-y-5">
       <div className="flex items-center gap-3">
-        <Link href="/plans" aria-label="Back" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
+        <Link href="/plans" aria-label="Back" className="size-11 rounded-full bg-[#171412] flex items-center justify-center shrink-0">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="font-heading italic text-3xl leading-none">Macros tracker</h1>
-          <p className="text-text-muted text-sm mt-1">Sent diet plans add themselves. Tap any row to change it.</p>
+          <h1 className="text-2xl font-semibold leading-tight leading-none">Macros tracker</h1>
+          <p className="text-[#9A918A] text-sm mt-1">Sent diet plans add themselves. Tap any row to change it.</p>
         </div>
       </div>
 
@@ -155,7 +156,7 @@ export default function MacrosTrackerPage() {
         <select
           value={client}
           onChange={(e) => setClient(e.target.value)}
-          className="flex-1 min-w-0 h-12 rounded-xl bg-bg-card border border-border-subtle px-3 text-base"
+          className="flex-1 min-w-0 h-12 rounded-[14px] bg-[#171412] text-white px-3 text-base"
         >
           <option value="">All clients</option>
           {names.map((c) => (
@@ -165,20 +166,20 @@ export default function MacrosTrackerPage() {
         <button
           type="button"
           onClick={() => setEdit({ clientId: selectedId, date: today, m: {} })}
-          className="h-12 px-4 rounded-xl bg-accent-orange text-black font-bold text-sm flex items-center gap-1.5 cursor-pointer shrink-0"
+          className="h-12 px-4 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center gap-1.5 cursor-pointer shrink-0"
         >
           <Plus className="size-4" /> Add
         </button>
       </div>
 
       {rows === null ? (
-        <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="animate-pulse rounded-2xl bg-white/10 h-20" />)}</div>
+        <div className="space-y-2">{[0, 1, 2].map((i) => <div key={i} className="animate-pulse rounded-[22px] bg-[#171412] h-20" />)}</div>
       ) : shown.length === 0 ? (
-        <p className="text-text-muted text-base py-8">Nothing yet. Send a diet plan or tap Add.</p>
+        <p className="text-[#9A918A] text-base py-8">Nothing yet. Send a diet plan or tap Add.</p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl border border-border-subtle">
+        <div className="overflow-x-auto rounded-[22px] bg-[#171412]">
           <table className="w-full text-sm tabular-nums">
-            <thead className="bg-white/5 text-text-muted text-xs">
+            <thead className="bg-[#201C19] text-[#9A918A] text-xs">
               <tr>
                 <th className="text-left p-2.5 font-semibold">Date</th>
                 <th className="text-left p-2.5 font-semibold">Client</th>
@@ -192,15 +193,15 @@ export default function MacrosTrackerPage() {
                 <tr
                   key={r.id}
                   onClick={() => setEdit({ row: r, clientId: r.clientId, date: r.date.slice(0, 10), m: { ...r.m } })}
-                  className="border-t border-border-subtle cursor-pointer active:bg-white/5"
+                  className="border-t border-white/5 cursor-pointer active:bg-white/5"
                 >
                   <td className="p-2.5 whitespace-nowrap">{format(new Date(r.date), "d MMM yy")}</td>
                   <td className="p-2.5">
                     <span className="font-semibold">{r.client}</span>
-                    {r.title ? <span className="block text-xs text-text-muted">{r.title}</span> : null}
+                    {r.title ? <span className="block text-xs text-[#9A918A]">{r.title}</span> : null}
                   </td>
                   {MACRO_FIELDS.map((f) => (
-                    <td key={f.k} className="p-2.5 text-right">{r.m[f.k] || <span className="text-text-muted">–</span>}</td>
+                    <td key={f.k} className="p-2.5 text-right">{r.m[f.k] || <span className="text-[#9A918A]">–</span>}</td>
                   ))}
                 </tr>
               ))}
@@ -208,28 +209,27 @@ export default function MacrosTrackerPage() {
           </table>
         </div>
       )}
-      <p className="text-text-muted text-xs">Grams, except Kcal.</p>
+      <p className="text-[#9A918A] text-xs">Grams, except Kcal.</p>
 
-      {edit && (
-        <div className="fixed inset-0 z-[60] flex items-end bg-black/70" onClick={() => !busy && setEdit(null)}>
-          <div className="w-full max-w-lg mx-auto rounded-t-3xl bg-bg-card border-t border-border-subtle p-5 pb-8 space-y-4" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between">
-              <p className="text-lg font-semibold">{edit.row ? edit.row.client : "Add a row"}</p>
-              <button type="button" onClick={() => setEdit(null)} aria-label="Close" className="size-10 grid place-items-center rounded-full bg-white/5 cursor-pointer">
-                <X className="size-5" />
-              </button>
-            </div>
+      <HomeSheet
+        open={!!edit}
+        onClose={() => { if (!busy) setEdit(null) }}
+        title={edit ? (edit.row ? edit.row.client : "Add a row") : ""}
+      >
+        {edit && (
+          <div className="space-y-4">
             {edit.row?.src === "plan" ? (
-              <p className="text-text-muted text-sm">
+              <p className="text-[#9A918A] text-sm">
                 From the diet plan sent {format(new Date(edit.row.date), "d MMM yyyy")}. Changes here also change that plan.{" "}
-                <Link href={`/plans/maker/${edit.row.docId}`} className="text-accent-orange underline">Open plan</Link>
+                <Link href={`/plans/maker/${edit.row.docId}`} className="text-[#FF6A1A] underline">Open plan</Link>
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={edit.clientId}
                   onChange={(e) => setEdit({ ...edit, clientId: e.target.value })}
-                  className="h-12 min-w-0 rounded-xl bg-white/5 border border-border-subtle px-3 text-base"
+                  aria-label="Client"
+                  className="h-12 min-w-0 rounded-[14px] bg-[#201C19] text-white px-3 text-base"
                 >
                   <option value="">Pick client…</option>
                   {clients.map((c) => (
@@ -240,36 +240,37 @@ export default function MacrosTrackerPage() {
                   type="date"
                   value={edit.date}
                   onChange={(e) => setEdit({ ...edit, date: e.target.value })}
-                  className="h-12 min-w-0 rounded-xl bg-white/5 border border-border-subtle px-3 text-base"
+                  aria-label="Date"
+                  className="h-12 min-w-0 rounded-[14px] bg-[#201C19] text-white px-3 text-base"
                 />
               </div>
             )}
             <div className="grid grid-cols-5 gap-2">
               {MACRO_FIELDS.map((f) => (
-                <label key={f.k} className="text-xs text-text-muted space-y-1 min-w-0">
+                <label key={f.k} className="text-xs text-[#9A918A] space-y-1 min-w-0">
                   <span className="block">{SHORT[f.k]}</span>
                   <input
                     inputMode="decimal"
                     value={edit.m[f.k] ?? ""}
                     onChange={(e) => setEdit({ ...edit, m: { ...edit.m, [f.k]: e.target.value } })}
-                    className="w-full h-12 rounded-xl bg-white/5 border border-border-subtle px-2 text-base text-white text-center"
+                    className="w-full h-12 rounded-[14px] bg-[#201C19] px-1 text-base text-white text-center tabular-nums"
                   />
                 </label>
               ))}
             </div>
             <div className="flex gap-2">
               {edit.row?.src === "manual" && (
-                <button type="button" onClick={() => remove(edit.row!)} aria-label="Delete row" className="size-12 grid place-items-center rounded-xl bg-danger/10 text-danger cursor-pointer">
+                <button type="button" onClick={() => remove(edit.row!)} aria-label="Delete row" className="size-12 grid place-items-center rounded-[14px] bg-[#FF5A4E]/15 text-[#FF5A4E] cursor-pointer">
                   <Trash2 className="size-5" />
                 </button>
               )}
-              <button type="button" disabled={busy} onClick={save} className="flex-1 h-12 rounded-xl bg-accent-orange text-black font-bold cursor-pointer disabled:opacity-50">
+              <button type="button" disabled={busy} onClick={save} className="flex-1 h-12 rounded-[14px] bg-[#FF6A1A] text-black font-bold cursor-pointer disabled:opacity-50">
                 {busy ? "Saving…" : "Save"}
               </button>
             </div>
           </div>
-        </div>
-      )}
-    </main>
+        )}
+      </HomeSheet>
+    </div></main>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useEscapeClose } from "@/components/coach/HomeSheet"
 import { Send, MessageCircle, X, ExternalLink, AlertCircle, CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { openUrl } from "@/lib/utils"
@@ -26,6 +27,7 @@ export default function MessageAnyNumberModal({
   const [fallbackUrl, setFallbackUrl] = useState<string | null>(null)
   const [fallbackReason, setFallbackReason] = useState<string | null>(null)
   const [sentSuccess, setSentSuccess] = useState(false)
+  useEscapeClose(isOpen && !busy, onClose)
 
   if (!isOpen) return null
 
@@ -91,23 +93,26 @@ export default function MessageAnyNumberModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/75"
       onClick={resetAndClose}
     >
       <div
-        className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-bg-card border-t sm:border border-border-subtle p-5 pb-8 space-y-4 max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg rounded-t-[28px] bg-[#171412] text-white p-5 pb-8 space-y-4 max-h-[85vh] overflow-y-auto shadow-[0_-10px_40px_rgba(0,0,0,0.8)]"
+        role="dialog"
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="w-10 h-1 rounded-full bg-white/20 mx-auto" />
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-heading italic text-2xl">Message any number</h3>
-            <p className="text-text-muted text-xs mt-0.5">Sends from your official business WhatsApp number</p>
+            <h3 className="text-xl font-semibold">Message any number</h3>
+            <p className="text-[#9A918A] text-xs mt-0.5">Sends from your official business WhatsApp number</p>
           </div>
           <button
             type="button"
             onClick={resetAndClose}
             aria-label="Close"
-            className="size-10 rounded-full bg-white/5 flex items-center justify-center text-text-muted hover:text-white cursor-pointer"
+            className="size-11 rounded-full bg-[#201C19] flex items-center justify-center text-[#9A918A] hover:text-white cursor-pointer"
           >
             <X className="size-5" />
           </button>
@@ -116,13 +121,13 @@ export default function MessageAnyNumberModal({
         {sentSuccess ? (
           <div className="py-8 text-center space-y-2">
             <CheckCircle2 className="size-12 text-[#25D366] mx-auto animate-bounce" />
-            <p className="text-lg font-bold text-white">Sent!</p>
-            <p className="text-sm text-text-muted">Message delivered to recipient</p>
+            <p className="text-lg font-semibold text-white">Sent!</p>
+            <p className="text-sm text-[#9A918A]">Message delivered to recipient</p>
           </div>
         ) : (
           <>
             <div>
-              <label className="block text-xs font-semibold text-text-muted mb-1.5">
+              <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">
                 Phone Number (10 digits or with country code)
               </label>
               <input
@@ -131,32 +136,32 @@ export default function MessageAnyNumberModal({
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="e.g. 9815690656 or 919815690656"
                 disabled={busy}
-                className="w-full h-14 rounded-2xl bg-[#1A1A1A] border border-[#333333] px-4 text-white text-base outline-none focus:border-[#C9A84C]"
+                className="w-full h-14 rounded-[14px] bg-[#201C19] px-4 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-text-muted mb-1.5">Message</label>
+              <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">Message</label>
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={4}
                 placeholder="Write your message here..."
                 disabled={busy}
-                className="w-full rounded-2xl bg-[#1A1A1A] border border-[#333333] p-4 text-white text-base outline-none focus:border-[#C9A84C] resize-none"
+                className="w-full rounded-[16px] bg-[#201C19] p-4 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A] resize-none"
               />
             </div>
 
             {fallbackUrl && (
-              <div className="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 space-y-3">
-                <div className="flex items-start gap-2 text-amber-400 text-xs">
+              <div className="rounded-[18px] bg-[#F5B544]/10 p-4 space-y-3">
+                <div className="flex items-start gap-2 text-[#F5B544] text-xs">
                   <AlertCircle className="size-4 shrink-0 mt-0.5" />
                   <p>{fallbackReason}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => openUrl(fallbackUrl)}
-                  className="w-full h-12 rounded-xl bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                  className="w-full h-12 rounded-[14px] bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <MessageCircle className="size-4" /> Open in my WhatsApp
                 </button>
@@ -167,7 +172,7 @@ export default function MessageAnyNumberModal({
               type="button"
               disabled={busy}
               onClick={handleSend}
-              className="w-full h-14 rounded-2xl bg-accent-orange text-black font-bold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-lg shadow-accent-orange/20"
+              className="w-full h-14 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               {busy ? (
                 "Sending…"

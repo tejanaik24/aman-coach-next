@@ -93,16 +93,16 @@ export default function PlanLibraryPage() {
   const blank = (k: LibraryKind): LibraryItem => ({ id: "", kind: k, name: "", data: {}, use_count: 0 })
 
   return (
-    <div className="max-w-2xl mx-auto px-4 pb-32">
-      <div className="sticky top-0 z-30 -mx-4 px-4 py-3 bg-bg-primary/90 backdrop-blur flex items-center gap-3 border-b border-border-subtle">
-        <button type="button" onClick={() => router.push("/plans")} aria-label="Back" className="size-11 grid place-items-center rounded-full bg-white/5 cursor-pointer"><ArrowLeft className="size-5" /></button>
-        <h1 className="font-heading italic text-2xl">My plan library</h1>
+    <div className="min-h-screen bg-[#0E0C0B] text-white overflow-x-hidden"><div className="max-w-lg mx-auto px-5 pb-44">
+      <div className="sticky top-0 z-30 -mx-5 px-5 py-3 bg-[#0E0C0B] flex items-center gap-3">
+        <button type="button" onClick={() => router.push("/plans")} aria-label="Back" className="size-11 grid place-items-center rounded-full bg-[#171412] cursor-pointer"><ArrowLeft className="size-5" /></button>
+        <h1 className="text-2xl font-semibold leading-tight">My plan library</h1>
       </div>
-      <p className="text-text-muted text-sm mt-4">Everything you write in a plan is saved here, so next time it is one tap. Edit or delete anything.</p>
+      <p className="text-[#9A918A] text-sm mt-4">Everything you write in a plan is saved here, so next time it is one tap. Edit or delete anything.</p>
 
-      <div className="flex gap-2 overflow-x-auto mt-4 pb-1 -mx-4 px-4">
+      <div className="flex gap-2 overflow-x-auto mt-4 pb-1 -mx-5 px-5">
         {TABS.map((t) => (
-          <button key={t.k} type="button" onClick={() => { setTab(t.k); setQ("") }} className={`h-11 px-4 rounded-full whitespace-nowrap text-sm font-bold cursor-pointer ${tab === t.k ? "bg-accent-orange text-black" : "bg-white/5"}`}>
+          <button key={t.k} type="button" onClick={() => { setTab(t.k); setQ("") }} className={`h-11 px-4 rounded-full whitespace-nowrap text-sm font-bold cursor-pointer ${tab === t.k ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"}`}>
             {t.label}
             {t.k !== "templates" && <span className="ml-1.5 opacity-60">{items.filter((i) => i.kind === t.k).length}</span>}
           </button>
@@ -112,23 +112,23 @@ export default function PlanLibraryPage() {
       {tab === "templates" ? (
         <div className="mt-4 space-y-3">
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => newTemplate("workout")} className="h-12 rounded-xl bg-accent-orange/15 text-accent-orange border border-accent-orange/40 font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"><Plus className="size-4" /> Workout template</button>
-            <button type="button" onClick={() => newTemplate("diet")} className="h-12 rounded-xl bg-accent-orange/15 text-accent-orange border border-accent-orange/40 font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"><Plus className="size-4" /> Diet template</button>
+            <button type="button" onClick={() => newTemplate("workout")} className="h-12 rounded-[14px] bg-[#FF6A1A]/15 text-[#FF6A1A] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"><Plus className="size-4" /> Workout template</button>
+            <button type="button" onClick={() => newTemplate("diet")} className="h-12 rounded-[14px] bg-[#FF6A1A]/15 text-[#FF6A1A] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"><Plus className="size-4" /> Diet template</button>
           </div>
           {tpls.map((t) => (
-            <div key={t.id} className="rounded-2xl bg-bg-card border border-border-subtle p-4">
-              <p className="text-xs uppercase tracking-widest text-accent-orange font-bold">{t.kind}</p>
-              <p className="text-lg font-semibold leading-tight mt-0.5">{t.title}</p>
-              <p className="text-text-muted text-xs mt-0.5">Edited {format(new Date(t.updated_at), "d MMM yyyy")}</p>
+            <div key={t.id} className="rounded-[22px] bg-[#171412] p-4">
+              <p className="text-xs capitalize text-[#FF6A1A] font-semibold">{t.kind}</p>
+              <p className="text-base font-semibold leading-tight mt-0.5 break-words">{t.title}</p>
+              <p className="text-[#9A918A] text-xs mt-0.5">Edited {format(new Date(t.updated_at), "d MMM yyyy")}</p>
               <div className="grid grid-cols-3 gap-2 mt-3">
-                <button type="button" onClick={() => router.push(`/plans/maker/${t.id}`)} className="h-11 rounded-xl bg-white/10 font-bold text-sm cursor-pointer">Edit</button>
-                <button type="button" onClick={() => renameTpl(t)} className="h-11 rounded-xl bg-white/10 font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"><Pencil className="size-4" /> Rename</button>
-                <button type="button" onClick={() => removeTpl(t)} className="h-11 rounded-xl bg-danger/10 text-danger font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"><Trash2 className="size-4" /> Delete</button>
+                <button type="button" onClick={() => router.push(`/plans/maker/${t.id}`)} className="h-11 rounded-[14px] bg-[#201C19] font-bold text-sm cursor-pointer">Edit</button>
+                <button type="button" onClick={() => renameTpl(t)} className="h-11 rounded-[14px] bg-[#201C19] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"><Pencil className="size-4" /> Rename</button>
+                <button type="button" onClick={() => removeTpl(t)} className="h-11 rounded-[14px] bg-[#FF5A4E]/15 text-[#FF5A4E] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"><Trash2 className="size-4" /> Delete</button>
               </div>
               <button
                 type="button"
                 onClick={() => setGiveTarget(t)}
-                className="w-full h-11 mt-2 rounded-xl bg-accent-orange/15 border border-accent-orange/40 text-accent-orange font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full h-11 mt-2 rounded-[14px] bg-[#FF6A1A]/15 text-[#FF6A1A] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Users className="size-4" /> Give to clients
               </button>
@@ -139,24 +139,24 @@ export default function PlanLibraryPage() {
         <div className="mt-4 space-y-3">
           <div className="flex gap-2">
             <div className="relative flex-1">
-              <Search className="size-5 absolute left-3.5 top-3.5 text-text-muted" />
+              <Search className="size-5 absolute left-3.5 top-3.5 text-[#9A918A]" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" className={`${inputCls} h-12 pl-11`} />
             </div>
-            <button type="button" onClick={() => setEditing(blank(tab))} className="h-12 px-4 rounded-xl bg-accent-orange text-black font-bold flex items-center gap-1.5 cursor-pointer"><Plus className="size-4" /> Add</button>
+            <button type="button" onClick={() => setEditing(blank(tab))} className="h-12 px-4 rounded-[14px] bg-[#FF6A1A] text-black font-bold flex items-center gap-1.5 cursor-pointer"><Plus className="size-4" /> Add</button>
           </div>
-          {list.length === 0 && <p className="text-text-muted">Nothing here yet. It fills up as you make plans.</p>}
+          {list.length === 0 && <p className="text-[#9A918A]">Nothing here yet. It fills up as you make plans.</p>}
           {list.map((i) => (
-            <div key={i.id} className="flex items-stretch rounded-2xl bg-bg-card border border-border-subtle overflow-hidden">
+            <div key={i.id} className="flex items-stretch rounded-[22px] bg-[#171412] overflow-hidden">
               <button type="button" onClick={() => setEditing(i)} className="flex-1 min-w-0 text-left px-4 py-3 cursor-pointer">
                 <p className="leading-snug whitespace-pre-line">{plain(i.name)}</p>
                 {Boolean(i.data.sets || i.data.links?.length) && (
-                  <p className="text-xs text-text-muted mt-1">{[i.data.sets?.replace(/\s*\n\s*/g, " "), i.data.links?.length ? `${i.data.links.length} video` : ""].filter(Boolean).join(" · ")}</p>
+                  <p className="text-xs text-[#9A918A] mt-1">{[i.data.sets?.replace(/\s*\n\s*/g, " "), i.data.links?.length ? `${i.data.links.length} video` : ""].filter(Boolean).join(" · ")}</p>
                 )}
                 {Boolean((i.data as { deadLinks?: unknown[] }).deadLinks?.length) && (
-                  <p className="text-xs text-danger mt-1">Old video link not working · tap to add a new one</p>
+                  <p className="text-xs text-[#FF5A4E] mt-1">Old video link not working · tap to add a new one</p>
                 )}
               </button>
-              <button type="button" onClick={() => removeItem(i)} aria-label="Delete" className="w-12 grid place-items-center text-danger/80 cursor-pointer"><Trash2 className="size-5" /></button>
+              <button type="button" onClick={() => removeItem(i)} aria-label="Delete" className="w-12 grid place-items-center text-[#FF5A4E]/80 cursor-pointer"><Trash2 className="size-5" /></button>
             </div>
           ))}
         </div>
@@ -184,14 +184,14 @@ export default function PlanLibraryPage() {
           kind={giveTarget.kind}
         />
       )}
-    </div>
+    </div></div>
   )
 }
 
 function TextItemSheet({ item, onSave, onClose }: { item: LibraryItem; onSave: (n: string) => void; onClose: () => void }) {
   const [name, setName] = useState(item.name)
   return (
-    <Sheet title={item.id ? "Edit item" : "New item"} onClose={onClose} footer={<button type="button" onClick={() => onSave(name)} className="w-full h-12 rounded-xl bg-accent-orange text-black font-bold text-sm cursor-pointer">Save</button>}>
+    <Sheet title={item.id ? "Edit item" : "New item"} onClose={onClose} footer={<button type="button" onClick={() => onSave(name)} className="w-full h-12 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm cursor-pointer">Save</button>}>
       <Label>Name</Label>
       <input value={name} onChange={(e) => setName(e.target.value)} autoFocus className={`${inputCls} h-12`} />
     </Sheet>

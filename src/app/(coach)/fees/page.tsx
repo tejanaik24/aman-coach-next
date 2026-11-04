@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { motion, AnimatePresence } from "motion/react"
-import { IndianRupee, Download, QrCode, X, MessageCircle, Check, ChevronDown, Edit, Trash2, Plus, Settings2, Send } from "lucide-react"
+import HomeSheet from "@/components/coach/HomeSheet"
+import { IndianRupee, Download, QrCode, MessageCircle, Check, ChevronDown, Edit, Trash2, Plus, Settings2, Send } from "lucide-react"
 import { format, differenceInCalendarDays } from "date-fns"
 import toast from "react-hot-toast"
 import { createClient } from "@/lib/supabase/client"
@@ -40,17 +40,17 @@ function isLate(f: FeeWithClient): boolean {
   return amountDue(f) > 0 && differenceInCalendarDays(new Date(f.dueDate + "T00:00:00"), new Date()) < 0
 }
 
-function Stat({ label, value, count, tone }: { label: string; value: number; count?: number; tone: "danger" | "gold" | "muted" }) {
-  const toneClass = tone === "danger" ? "text-red-600" : tone === "gold" ? "text-accent-orange" : "text-[#181310]"
+function Stat({ label, value, count, tone }: { label: string; value: number; count?: number; tone: "green" | "red" | "white" | "amber" }) {
+  const toneClass = tone === "green" ? "text-[#3DD68C]" : tone === "red" ? "text-[#FF5A4E]" : tone === "amber" ? "text-[#F5B544]" : "text-white"
   return (
-    <div className="p-4 rounded-2xl bg-[#F3EDE2] min-h-[92px] flex flex-col justify-between">
+    <div className="p-4 rounded-[22px] bg-[#171412] min-h-[96px] min-w-0 flex flex-col justify-between">
       <div className="flex items-center justify-between gap-1">
-        <span className="text-sm font-semibold text-[#8A7F70]">{label}</span>
+        <span className="text-xs font-medium text-[#9A918A] truncate">{label}</span>
         {count !== undefined && (
-          <span className="text-xs font-bold text-[#181310] tabular-nums">{count}</span>
+          <span className="text-xs font-semibold text-[#B8B0A9] tabular-nums shrink-0">{count}</span>
         )}
       </div>
-      <span className={`font-heading font-bold text-xl tabular-nums ${toneClass}`}>₹{value.toLocaleString("en-IN")}</span>
+      <span className={`font-heading font-bold text-xl tabular-nums truncate ${toneClass}`}>₹{value.toLocaleString("en-IN")}</span>
     </div>
   )
 }
@@ -310,48 +310,48 @@ export default function FeesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white">
-      <div className="px-5 pt-8 pb-32 max-w-lg mx-auto space-y-5">
-        <div className="flex items-center justify-between gap-2">
-          <h1 className="font-heading italic text-4xl">Money</h1>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPackageFeesModalOpen(true)}
-              className="h-11 px-3.5 rounded-full bg-white/10 hover:bg-white/15 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
-            >
-              <Settings2 className="size-4 text-accent-orange" /> Package fees
-            </button>
+    <div className="min-h-screen bg-[#0E0C0B] text-white overflow-x-hidden">
+      <div className="px-5 pt-8 pb-44 max-w-lg mx-auto space-y-5">
+        <div className="space-y-3">
+          <h1 className="text-2xl font-semibold text-white leading-tight">Money</h1>
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => { setEditingFee(null); setPaymentModalOpen(true) }}
-              className="h-11 px-4 rounded-full bg-accent-orange text-black font-bold text-sm flex items-center gap-1.5 cursor-pointer shadow-sm"
+              className="h-11 px-4 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
             >
               <Plus className="size-4" /> Add payment
+            </button>
+            <button
+              type="button"
+              onClick={() => setPackageFeesModalOpen(true)}
+              className="h-11 px-4 rounded-[14px] bg-[#201C19] hover:bg-white/10 text-white font-semibold text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Settings2 className="size-4 text-[#FF6A1A]" /> Package fees
             </button>
           </div>
         </div>
 
         {isLoading ? (
           <div className="grid grid-cols-2 gap-3">
-            {Array.from({ length: 4 }).map((_, i) => <div key={i} className="rounded-2xl h-24 animate-pulse bg-white/10" />)}
+            {Array.from({ length: 4 }).map((_, i) => <div key={i} className="rounded-[22px] h-24 animate-pulse bg-[#171412]" />)}
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">
-            <Stat label="Pending payments" value={pendingTotal} count={pendingCount} tone="gold" />
-            <Stat label="Overdue" value={lateTotal} count={lateCount} tone="danger" />
-            <Stat label="Coming up" value={soonTotal} count={soonCount} tone="muted" />
-            <Stat label="Collected" value={collected} tone="gold" />
+            <Stat label="Collected" value={collected} tone="green" />
+            <Stat label="Overdue" value={lateTotal} count={lateCount} tone="red" />
+            <Stat label="Pending payments" value={pendingTotal} count={pendingCount} tone="white" />
+            <Stat label="Coming up" value={soonTotal} count={soonCount} tone="amber" />
           </div>
         )}
 
-        <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-5 px-5 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {filters.map((t) => (
             <button
               key={t.key}
               onClick={() => setFilter(t.key)}
-              className={`h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap cursor-pointer ${
-                filter === t.key ? "bg-accent-orange text-black" : "bg-white/10 text-white"
+              className={`h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                filter === t.key ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"
               }`}
             >
               {t.label}
@@ -361,12 +361,19 @@ export default function FeesPage() {
 
         {isLoading ? (
           <div className="space-y-3">
-            {Array.from({ length: 3 }).map((_, i) => <div key={i} className="rounded-2xl h-32 animate-pulse bg-white/10" />)}
+            {Array.from({ length: 3 }).map((_, i) => <div key={i} className="rounded-[22px] h-32 animate-pulse bg-[#171412]" />)}
           </div>
         ) : shown.length === 0 ? (
-          <div className="rounded-2xl bg-white/5 py-14 flex flex-col items-center gap-3 text-center px-4">
-            <IndianRupee className="size-12 text-white/25" />
-            <p className="text-lg font-semibold">{filter === "late" ? "No overdue payments 🎉" : "Nothing here"}</p>
+          <div className="rounded-[22px] bg-[#171412] py-12 flex flex-col items-center gap-3 text-center px-4">
+            <IndianRupee className="size-10 text-[#9A918A]" />
+            <p className="text-base font-semibold text-white">{filter === "late" ? "No overdue payments 🎉" : "Nothing here"}</p>
+            <button
+              type="button"
+              onClick={() => { setEditingFee(null); setPaymentModalOpen(true) }}
+              className="h-11 px-5 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm cursor-pointer"
+            >
+              Add payment
+            </button>
           </div>
         ) : (
           <div className="space-y-3">
@@ -378,113 +385,109 @@ export default function FeesPage() {
               const dueAmt = f.status === "paid" ? f.amount : amountDue(f)
               const paidAmt = paidSoFar(f)
               return (
-                <div key={f.id} className={`rounded-2xl bg-bg-card border p-4 ${late ? "border-red-500/60" : "border-border-subtle"}`}>
+                <div key={f.id} className="rounded-[22px] bg-[#171412] p-4 min-w-0">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="text-lg font-semibold leading-tight">{f.clientName}</p>
-                        {f.emiNo && f.emiTotal && (
-                          <span className="px-2 py-0.5 rounded-md bg-[#C9A84C]/15 text-[#C9A84C] border border-[#C9A84C]/30 text-[10px] font-bold uppercase tracking-wider">
-                            EMI {f.emiNo} of {f.emiTotal}
-                          </span>
-                        )}
-                      </div>
-                      {f.packageName && (
-                        <p className="text-xs text-text-muted mt-0.5 truncate">{f.packageName}</p>
-                      )}
-                      <p className={`text-sm mt-1 ${late ? "text-red-400 font-semibold" : "text-text-muted"}`}>
-                        {f.status === "paid"
-                          ? "Paid"
-                          : late
-                            ? `Late by ${-days} day${-days === 1 ? "" : "s"} · was due ${format(new Date(f.dueDate + "T00:00:00"), "d MMM")}`
-                            : `Due ${format(new Date(f.dueDate + "T00:00:00"), "d MMM")}`}
-                      </p>
-                      {(f.discount > 0 || f.packageFee !== f.amount) && (
-                        <p className="text-xs text-emerald-400 mt-1">
-                          Package ₹{f.packageFee.toLocaleString("en-IN")} − Discount ₹{f.discount.toLocaleString("en-IN")} = Final ₹{f.amount.toLocaleString("en-IN")}
-                        </p>
-                      )}
-                    </div>
-                    <div className="text-right shrink-0">
-                      <p className="font-heading text-2xl text-accent-orange">₹{dueAmt.toLocaleString("en-IN")}</p>
-                      {paidAmt > 0 && f.status !== "paid" && (
-                        <p className="text-[11px] text-text-muted">Paid ₹{paidAmt.toLocaleString("en-IN")}</p>
-                      )}
-                    </div>
+                    <p className="text-base font-semibold leading-tight text-white min-w-0 break-words">{f.clientName}</p>
+                    <p className="font-heading font-bold text-xl text-white tabular-nums shrink-0 leading-tight">₹{dueAmt.toLocaleString("en-IN")}</p>
                   </div>
+                  <div className="flex items-start justify-between gap-3 mt-1">
+                    <p className={`text-sm min-w-0 ${late ? "text-[#FF5A4E] font-semibold" : f.status === "paid" ? "text-[#3DD68C] font-medium" : "text-[#B8B0A9]"}`}>
+                      {f.status === "paid"
+                        ? "Paid"
+                        : late
+                          ? `Late by ${-days} day${-days === 1 ? "" : "s"} · was due ${format(new Date(f.dueDate + "T00:00:00"), "d MMM")}`
+                          : `Due ${format(new Date(f.dueDate + "T00:00:00"), "d MMM")}`}
+                    </p>
+                    {paidAmt > 0 && f.status !== "paid" && (
+                      <p className="text-xs text-[#9A918A] tabular-nums shrink-0">Paid ₹{paidAmt.toLocaleString("en-IN")}</p>
+                    )}
+                  </div>
+                  {f.packageName && (
+                    <p className="text-xs text-[#9A918A] mt-1 truncate">{f.packageName}</p>
+                  )}
+                  {f.emiNo && f.emiTotal && (
+                    <span className="inline-block mt-2 px-2.5 py-1 rounded-full bg-[#F5B544]/15 text-[#F5B544] text-[11px] font-semibold">
+                      EMI {f.emiNo} of {f.emiTotal}
+                    </span>
+                  )}
+                  {(f.discount > 0 || f.packageFee !== f.amount) && (
+                    <p className="text-xs text-[#3DD68C] mt-2 tabular-nums">
+                      Package ₹{f.packageFee.toLocaleString("en-IN")} − Discount ₹{f.discount.toLocaleString("en-IN")} = Final ₹{f.amount.toLocaleString("en-IN")}
+                    </p>
+                  )}
 
                   {f.status !== "paid" && (
-                    <div className="grid grid-cols-2 gap-2 mt-3">
+                    <div className="grid grid-cols-2 gap-2 mt-3.5">
                       {f.clientPhone ? (
                         <button
                           type="button"
                           disabled={remindingId === f.id}
                           onClick={() => previewReminder(f)}
-                          className="h-11 rounded-xl bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          className="h-12 rounded-[14px] bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                         >
                           <MessageCircle className="size-4" /> {remindingId === f.id && !reminderPreview ? "Loading…" : "Remind"}
                         </button>
                       ) : (
-                        <span className="h-11 rounded-xl bg-white/5 text-text-muted text-xs flex items-center justify-center">No number</span>
+                        <span className="h-12 rounded-[14px] bg-white/5 text-[#9A918A] text-xs flex items-center justify-center">No number</span>
                       )}
-                      <button onClick={() => handleMarkPaid(f)} className="h-11 rounded-xl bg-accent-orange text-black font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+                      <button onClick={() => handleMarkPaid(f)} className="h-12 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
                         <Check className="size-4" /> Paid
                       </button>
                     </div>
                   )}
 
                   {/* Send bill on WhatsApp button right on the bill card (#7) */}
-                  <div className="flex items-center gap-2 mt-2">
+                  <div className="grid grid-cols-2 gap-2 mt-2">
                     {waBill ? (
                       <a
                         href={waBill}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 h-10 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center justify-center gap-1.5"
+                        className="min-h-[44px] px-2 rounded-[14px] bg-[#201C19] hover:bg-white/10 text-xs font-semibold text-white flex items-center justify-center gap-1.5 text-center"
                       >
-                        <Send className="size-3.5 text-[#25D366]" /> Send bill on WhatsApp
+                        <Send className="size-3.5 text-[#25D366] shrink-0" /> Send bill on WhatsApp
                       </a>
                     ) : null}
                     <button
                       onClick={() => handleDownloadReceipt(f)}
-                      className="h-10 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                      className={`min-h-[44px] px-2 rounded-[14px] bg-[#201C19] hover:bg-white/10 text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer ${waBill ? "" : "col-span-2"}`}
                     >
-                      <Download className="size-3.5 text-accent-orange" /> Bill / receipt
+                      <Download className="size-3.5 text-[#FF6A1A] shrink-0" /> Bill / receipt
                     </button>
                   </div>
 
-                  <button onClick={() => setExpanded(open ? null : f.id)} className="mt-3 text-text-muted text-sm flex items-center gap-1 cursor-pointer">
+                  <button onClick={() => setExpanded(open ? null : f.id)} className="mt-1 min-h-[44px] text-[#B8B0A9] text-sm font-medium flex items-center gap-1 cursor-pointer">
                     More <ChevronDown className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} />
                   </button>
 
                   {open && (
-                    <div className="mt-3 pt-3 border-t border-border-subtle flex flex-wrap gap-2">
-                      <button onClick={() => setUpiModalFee(f)} className="h-11 px-4 rounded-xl bg-white/10 text-sm font-semibold flex items-center gap-2 cursor-pointer">
-                        <QrCode className="size-4 text-accent-orange" /> UPI link
+                    <div className="mt-1 flex flex-wrap gap-2">
+                      <button onClick={() => setUpiModalFee(f)} className="min-h-[44px] px-4 rounded-[14px] bg-[#201C19] text-sm font-semibold flex items-center gap-2 cursor-pointer">
+                        <QrCode className="size-4 text-[#FF6A1A]" /> UPI link
                       </button>
-                      <button onClick={() => handleDownloadReceipt(f)} className="h-11 px-4 rounded-xl bg-white/10 text-sm font-semibold flex items-center gap-2 cursor-pointer">
-                        <Download className="size-4 text-accent-orange" /> Bill / receipt
+                      <button onClick={() => handleDownloadReceipt(f)} className="min-h-[44px] px-4 rounded-[14px] bg-[#201C19] text-sm font-semibold flex items-center gap-2 cursor-pointer">
+                        <Download className="size-4 text-[#FF6A1A]" /> Bill / receipt
                       </button>
                       {waBill && (
                         <a
                           href={waBill}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="h-11 px-4 rounded-xl bg-white/10 text-sm font-semibold flex items-center gap-2"
+                          className="min-h-[44px] px-4 rounded-[14px] bg-[#201C19] text-sm font-semibold flex items-center gap-2"
                         >
                           <Send className="size-4 text-[#25D366]" /> Send bill on WhatsApp
                         </a>
                       )}
-                      <button onClick={() => { setEditingFee(f); setPaymentModalOpen(true) }} className="h-11 px-4 rounded-xl bg-white/10 text-sm font-semibold flex items-center gap-2 cursor-pointer">
-                        <Edit className="size-4 text-accent-orange" /> Edit bill
+                      <button onClick={() => { setEditingFee(f); setPaymentModalOpen(true) }} className="min-h-[44px] px-4 rounded-[14px] bg-[#201C19] text-sm font-semibold flex items-center gap-2 cursor-pointer">
+                        <Edit className="size-4 text-[#FF6A1A]" /> Edit bill
                       </button>
                       {(f.status === "paid" || paidAmt > 0) && (
-                        <button onClick={() => handleUndoPaid(f)} className="h-11 px-4 rounded-xl bg-white/10 text-sm font-semibold flex items-center gap-2 cursor-pointer">
+                        <button onClick={() => handleUndoPaid(f)} className="min-h-[44px] px-4 rounded-[14px] bg-[#201C19] text-sm font-semibold flex items-center gap-2 cursor-pointer">
                           Undo payment
                         </button>
                       )}
-                      <button onClick={() => handleDeleteFee(f)} className="h-11 px-4 rounded-xl bg-red-500/20 text-red-400 text-sm font-semibold flex items-center gap-2 cursor-pointer">
-                        <Trash2 className="size-4 text-red-400" /> Delete
+                      <button onClick={() => handleDeleteFee(f)} className="min-h-[44px] px-4 rounded-[14px] bg-[#FF5A4E]/15 text-[#FF5A4E] text-sm font-semibold flex items-center gap-2 cursor-pointer">
+                        <Trash2 className="size-4 text-[#FF5A4E]" /> Delete
                       </button>
                     </div>
                   )}
@@ -496,150 +499,116 @@ export default function FeesPage() {
       </div>
 
       {/* Package Fixed Fees Modal (#3) */}
-      <AnimatePresence>
-        {packageFeesModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <motion.div
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              className="w-full max-w-md bg-[#111111] border border-[#222222] rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden text-white"
-            >
-              <div className="flex items-center justify-between p-5 border-b border-[#222222] shrink-0">
-                <div>
-                  <h2 className="text-lg font-bold font-heading">Fixed Fee per Package</h2>
-                  <p className="text-xs text-text-muted mt-0.5">Auto-fills when you add a client or payment (you can still override it).</p>
-                </div>
-                <button onClick={() => setPackageFeesModalOpen(false)} className="p-2 text-text-muted hover:text-white rounded-xl cursor-pointer">
-                  <X className="size-5" />
-                </button>
+      <HomeSheet
+        open={packageFeesModalOpen}
+        onClose={() => setPackageFeesModalOpen(false)}
+        title="Fixed Fee per Package"
+        subtitle="Auto-fills when you add a client or payment (you can still override it)."
+        footer={
+          <button
+            type="button"
+            onClick={handleSavePackageFees}
+            disabled={isSavingPackageFees}
+            className="w-full h-12 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm cursor-pointer disabled:opacity-50"
+          >
+            {isSavingPackageFees ? "Saving…" : "Save Package Fees"}
+          </button>
+        }
+      >
+        <div className="space-y-2.5">
+          {PACKAGES.map((pkg) => (
+            <div key={pkg.name} className="flex items-center justify-between gap-3 bg-[#201C19] rounded-[16px] px-3.5 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-white break-words">{pkg.name}</p>
+                <p className="text-[11px] text-[#9A918A]">{pkg.days} day{pkg.days === 1 ? "" : "s"}</p>
               </div>
-
-              <div className="p-5 space-y-3 overflow-y-auto flex-1">
-                {PACKAGES.map((pkg) => (
-                  <div key={pkg.name} className="flex items-center justify-between gap-3 bg-[#1A1A1A] border border-[#2A2A2A] rounded-xl px-3.5 py-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium text-white truncate">{pkg.name}</p>
-                      <p className="text-[11px] text-text-muted">{pkg.days} day{pkg.days === 1 ? "" : "s"}</p>
-                    </div>
-                    <div className="flex items-center bg-[#111111] border border-[#333333] rounded-lg px-2.5 h-10 w-32 focus-within:border-accent-orange">
-                      <span className="text-accent-orange text-xs font-bold mr-1">₹</span>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        placeholder="Not set"
-                        value={packageFeesDraft[pkg.name] ?? ""}
-                        onChange={(e) => setPackageFeesDraft((prev) => ({ ...prev, [pkg.name]: e.target.value }))}
-                        className="w-full bg-transparent text-sm text-white outline-none"
-                      />
-                    </div>
-                  </div>
-                ))}
+              <div className="flex items-center bg-[#0E0C0B] rounded-[12px] px-2.5 h-11 w-28 shrink-0 focus-within:ring-1 focus-within:ring-[#FF6A1A]">
+                <span className="text-[#FF6A1A] text-xs font-bold mr-1">₹</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  placeholder="Not set"
+                  aria-label={`Fee for ${pkg.name}`}
+                  value={packageFeesDraft[pkg.name] ?? ""}
+                  onChange={(e) => setPackageFeesDraft((prev) => ({ ...prev, [pkg.name]: e.target.value }))}
+                  className="w-full min-w-0 bg-transparent text-sm text-white outline-none tabular-nums"
+                />
               </div>
-
-              <div className="p-4 border-t border-[#222222] shrink-0">
-                <button
-                  type="button"
-                  onClick={handleSavePackageFees}
-                  disabled={isSavingPackageFees}
-                  className="w-full h-12 rounded-2xl bg-accent-orange text-black font-bold text-sm cursor-pointer disabled:opacity-50"
-                >
-                  {isSavingPackageFees ? "Saving…" : "Save Package Fees"}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+          ))}
+        </div>
+      </HomeSheet>
 
       {/* UPI Link Modal */}
-      <AnimatePresence>
-        {upiModalFee && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              className="w-full max-w-sm rounded-2xl p-6 text-center space-y-4 relative"
-              style={{ background: "#F3EDE2", boxShadow: "0 24px 50px -20px rgba(0,0,0,0.5)" }}
-            >
-              <button onClick={() => setUpiModalFee(null)} className="absolute top-4 right-4 size-8 rounded-full bg-[#181310]/5 flex items-center justify-center text-[#8A7F70] hover:text-[#181310]">
-                <X className="size-4" />
+      <HomeSheet
+        open={!!upiModalFee}
+        onClose={() => setUpiModalFee(null)}
+        title="Bill & Payment Link"
+        subtitle={
+          upiModalFee ? (
+            <>
+              Client: {upiModalFee.clientName} | Due: ₹{amountDue(upiModalFee).toLocaleString("en-IN")}
+              <br />
+              <span className="font-mono text-white">UPI ID: {COACH_UPI_ID}</span>
+            </>
+          ) : null
+        }
+      >
+        {upiModalFee && (() => {
+          const billUrl = upiModalFee.token
+            ? `${typeof window !== "undefined" ? window.location.origin : "https://www.amankhuranafitness.com"}/bill/${upiModalFee.token}`
+            : `${typeof window !== "undefined" ? window.location.origin : "https://www.amankhuranafitness.com"}/payments`
+          return (
+            <div className="space-y-3">
+              <div className="p-3 bg-[#201C19] rounded-[16px] text-xs font-mono text-[#FF6A1A] break-all select-all">
+                {billUrl}
+              </div>
+
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(billUrl)
+                  toast.success("Bill link copied!")
+                }}
+                className="w-full h-12 rounded-[14px] bg-[#FF6A1A] text-black text-sm font-bold cursor-pointer"
+              >
+                Copy Bill Link
               </button>
+            </div>
+          )
+        })()}
+      </HomeSheet>
 
-              <div className="size-14 mx-auto rounded-full bg-accent-orange/15 border border-accent-orange/30 flex items-center justify-center text-accent-orange">
-                <QrCode className="size-7" />
-              </div>
-
-              <div>
-                <h3 className="font-heading text-xl text-[#181310]">Bill & Payment Link</h3>
-                <p className="text-xs text-[#8A7F70] mt-1">
-                  Client: {upiModalFee.clientName} | Due: ₹{amountDue(upiModalFee).toLocaleString("en-IN")}
-                </p>
-                <p className="text-xs text-[#181310] font-mono font-bold mt-1">UPI ID: {COACH_UPI_ID}</p>
-              </div>
-
-              {(() => {
-                const billUrl = upiModalFee.token
-                  ? `${typeof window !== "undefined" ? window.location.origin : "https://www.amankhuranafitness.com"}/bill/${upiModalFee.token}`
-                  : `${typeof window !== "undefined" ? window.location.origin : "https://www.amankhuranafitness.com"}/payments`
-                return (
-                  <>
-                    <div className="p-3 bg-[#181310]/5 rounded-xl border border-[#181310]/10 text-xs font-mono text-accent-orange break-all select-all">
-                      {billUrl}
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        navigator.clipboard.writeText(billUrl)
-                        toast.success("Bill link copied!")
-                      }}
-                      className="w-full py-3 rounded-full bg-accent-orange text-bg-primary text-xs font-bold uppercase tracking-wider cursor-pointer"
-                    >
-                      Copy Bill Link
-                    </button>
-                  </>
-                )
-              })()}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
+      <HomeSheet
+        open={!!reminderPreview}
+        onClose={() => setReminderPreview(null)}
+        title={reminderPreview ? `Send this to ${reminderPreview.fee.clientName}?` : ""}
+        subtitle={reminderPreview ? `From the business WhatsApp number to +${reminderPreview.phone}` : null}
+        footer={
+          reminderPreview ? (
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setReminderPreview(null)}
+                className="h-12 rounded-[14px] bg-[#201C19] text-white font-bold text-sm cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={remindingId === reminderPreview.fee.id}
+                onClick={() => sendReminder(reminderPreview.fee)}
+                className="h-12 rounded-[14px] bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Send className="size-4" /> {remindingId === reminderPreview.fee.id ? "Sending…" : "Send"}
+              </button>
+            </div>
+          ) : null
+        }
+      >
         {reminderPreview && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <motion.div
-              initial={{ y: 40, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 40, opacity: 0 }}
-              className="w-full max-w-md bg-[#111111] border border-[#222222] rounded-t-3xl sm:rounded-3xl max-h-[88vh] flex flex-col overflow-hidden text-white"
-            >
-              <div className="p-5 border-b border-[#222222] shrink-0">
-                <h2 className="text-lg font-bold font-heading">Send this to {reminderPreview.fee.clientName}?</h2>
-                <p className="text-xs text-text-muted mt-0.5">From the business WhatsApp number to +{reminderPreview.phone}</p>
-              </div>
-              <p className="p-5 overflow-y-auto whitespace-pre-wrap text-sm leading-relaxed bg-[#0B141A] m-4 rounded-2xl">{reminderPreview.text}</p>
-              <div className="grid grid-cols-2 gap-2 p-4 pt-0 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setReminderPreview(null)}
-                  className="h-12 rounded-xl bg-white/10 font-bold text-sm cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  disabled={remindingId === reminderPreview.fee.id}
-                  onClick={() => sendReminder(reminderPreview.fee)}
-                  className="h-12 rounded-xl bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  <Send className="size-4" /> {remindingId === reminderPreview.fee.id ? "Sending…" : "Send"}
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
+          <p className="whitespace-pre-wrap text-sm leading-relaxed bg-[#201C19] p-4 rounded-[18px] break-words">{reminderPreview.text}</p>
         )}
-      </AnimatePresence>
+      </HomeSheet>
 
       <PaymentModal
         isOpen={paymentModalOpen}

@@ -283,3 +283,44 @@ Pending: DB CHECK on fees (needs Teja "YES-CONSTRAINT"); Aman's real photos (her
 - VERIFIED 13:08: Teja paid ₹1 via Razorpay (pay_TupbYbdvqQjXCK) -> bill auto-marked paid, balance 0.
 - Pending: Aman adds Razorpay webhook (+ RAZORPAY_WEBHOOK_SECRET in Vercel) so closed-tab payments still mark paid; Aman regenerates secret later (was sent on WhatsApp).
 - 11-01 ~13:40 (1d4e8fdb, DEPLOYED): PDF prints Aman's standard red header notes when a day has neither note (old plans: Ramya + 3 others had 0). Plan data untouched. Checked: Aman's 6 latest real plans rendered locally -> every training day has both notes, Ramya 12 p OK. Live coach PDF route not re-tested (needs coach login).
+
+# 2026-11-03 — Missed form alerts: root cause + fix (DEPLOYED 48e06adb, dpl_8n6LMRYzquMQwEBF1P6huLp2UL2i, not pushed)
+- ROOT CAUSE (WhatsApp): template client_form_received is MARKETING -> Meta accepted, then dropped every alert to Aman (131049 "healthy ecosystem engagement"). All 4 alerts 11-01..11-02 failed while form_submissions.coach_alert_sent_at said sent. Seen in Vercel logs (webhook "Delivery failed").
+- Fix: sendCoachFormAlert uses akf_team_message (UTILITY): "New <form> from <name>. Open: <url>". Test to Teja's number ARRIVED 11-03 18:47. Every coach alert now logged in reminder_log (reminder_type coach_alert|<form>, client_id null) so the webhook marks delivered/failed; chats page hides coach_alert rows.
+- Phone push: sendCoachPush now logs every result + returns {phones, delivered, removed, errors}; dead (403/404/410) registrations logged when removed. Hook only says subscribed after the server saved it; dashboard card warns "Alerts are not reaching this phone" if silent re-register fails.
+- New: coach profile menu -> "Send test alert" (POST /api/coach/push/test, coach only, live 401 when logged out).
+- Pending: push ROOT CAUSE still unproven -> Aman taps Send test alert (auto-mode blocked me sending a push to his phone). Watch next real form: Aman gets both alerts + reminder_log says delivered.
+- Pending: fee_reminder_* + coach_broadcast_update are MARKETING too -> need UTILITY copies (Meta approval).
+
+# 2026-11-03 — Phase 2 diet asks (DEPLOYED dd057661, dpl_4TdYrJjDkgu15tVcLLinGdyFDqYT, not pushed)
+- Red line sheet: "Links in this line" (many links, remove, picks up a pasted raw link). addTextLink matches words ignoring spaces/case (Shrishti's real line has "1  Tab"). tokenize: links inside *red* now render (were printed raw). Check: npx tsx scripts/check-text-links.mts
+- Client details: value = textarea (Enter ok). PDF value 60%, runs of spaces collapsed (Aman typed spaces to fake a new line), odd last row full width.
+- Diet PDF: diet docs are ONE flowing page set (no forced page after rules, cardio not forced); rules band minPresenceAhead 90; meal rows paddingVertical 7. Shrishti 6->5 pages. Real-plan render: bundle scripts/render-real-diets.mts with esbuild, feed plan_docs JSON.
+- Verified: 3 real diets + 33 workout stress PDFs, 154 pages, 0 overlaps/spills; check-diet-pdf + check-workout-pdf OK; tsc/lint/build OK.
+- NOT verified by eye: the new Red line sheet UI on a phone (needs coach login).
+- OPEN: water intake "fixed column" - ambiguous (row in diet table vs client details row; "consult call too"?). Aman already adds it by hand as a meal row "Water Intake / Per Day". Ask Aman.
+
+# 2026-11-03 — Phase 3 fee reminders (DEPLOYED 5d5b70a8, dpl_ANR17rV7JyW6H5Z23uz2ijxigJU2, not pushed)
+- Submitted UTILITY copies, same words: fee_due_before_u (1817300432919572), fee_due_today_u (1625588005876312), fee_due_overdue_u (1828543575016030).
+  Within minutes Meta re-filed fee_due_today_u as MARKETING; before/overdue still UTILITY PENDING.
+- sendFeeReminder tries *_u first, then old fee_reminder_*, then free text. Daily job + Remind button log phone+message_id+text (logOutbound) -> webhook ticks.
+- FINDING: FEE_REMINDERS_ENABLED is NOT set in prod -> the daily cron only lists "would_send"; only Aman's manual Remind sends. Not switched on (needs Teja/Aman OK).
+- Pending: approval result; plainer "due today" wording (shown to Teja first); test reminder to Teja's number once approved.
+- 11-03 later: fee_due_today_u approved as MARKETING (useless). Teja OK'd rewording -> fee_due_today_v2 (982977561549743, UTILITY PENDING), drops "upgrade or change your package". feeReminderText "due" matches v2. LIVE 3e9c3cdf (d0533f18 failed build on Vercel, prod untouched).
+- Check approvals: list message_templates (name,category,status). Once before/today_v2/overdue are UTILITY APPROVED -> test reminder to Teja's number 918886720908.
+
+# 2026-11-03 — Phase 4 freeze: ROOT CAUSE + fix (DEPLOYED 8639f559, dpl_9km9zJcWDMSVza4FtXiHLsqYgoTK, not pushed)
+- ROOT CAUSE: ~1 in 20 NEW TCP connections to the VPS 36.50.82.174 (coach-api) never open -> undici UND_ERR_CONNECT_TIMEOUT after ~10.7 s;
+  ~1 in 5 take +1 s (SYN retransmit). Ping loss to VPS 5% (2/40), Google 0/40 from same network; Vercel bom1 saw the same 1 Nov
+  -> VPS / Webyne network side, not the app. Affects every site on that VPS (NIFS, GPR, VV...). Webyne ticket = Teja.
+- Fix: src/lib/resilient-fetch.ts - read with no answer in 4 s is dropped and retried on a new connection (timer stops at first byte,
+  downloads not cut); writes only retried when the socket never opened. Browser: lib/supabase/client.ts + lib/supabase.ts.
+  Server: src/instrumentation.ts wraps global fetch for the Supabase host (covers all ~50 route clients).
+- Proof: scripts/check-resilient-fetch.mts (4 checks). Live A/B, 120 new-connection reads each: without 6 errors / 10.7 s max; with 0 errors / 4.1 s max.
+- Logs: "[db] no answer in 4000 ms, retrying" = the fix kicked in.
+
+# 2026-11-04 — Coach side redesign (new Home look on all coach pages) + Aman's "Edit plan & resend"
+- Home by Antigravity; Money, Clients, Client profile, Plans (+builder/library/macros), Check-ins, Submissions, Messages, Schedule, coach modals by Sonnet worker. LOOK ONLY: DB calls verified identical (only StartPlan SELECT +period_start/period_end/updated_at, SendPlanPanel plan_docs lookup).
+- Aman 4 Nov ask: sent plan card has "Edit plan & resend" -> plan maker; re-send UPDATES the same client_documents row (note prefilled), old PDF stays in storage.
+- Coach photo: profiles.avatar_url is empty and there's no upload -> Home falls back to /images/aman/aman-avatar.jpg (crop of aman-11.jpeg).
+- NOT done: client-side pages (home, workout, diet, checkin, payments, progress, schedule, more, onboarding), plan editor screens, CoachPushCard style.

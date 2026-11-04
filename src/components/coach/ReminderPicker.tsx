@@ -8,19 +8,19 @@ export const inWeeks = (w: number) => format(new Date(Date.now() + w * 7 * 86400
 export function ReminderPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
     <div>
-      <p className="text-text-muted text-xs font-semibold mb-2">Remind me (only you) to update on</p>
+      <p className="text-[#9A918A] text-xs font-semibold mb-2">Remind me (only you) to update on</p>
       <div className="flex gap-2">
         <input
           type="date"
           value={value}
           min={format(new Date(), "yyyy-MM-dd")}
           onChange={(e) => onChange(e.target.value)}
-          className="flex-1 h-12 rounded-xl bg-[#1A1A1A] border border-[#333333] px-3 text-white text-base outline-none focus:border-[#C9A84C] [color-scheme:dark]"
+          className="flex-1 h-12 rounded-[14px] bg-[#201C19] px-3 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A] [color-scheme:dark]"
         />
         <button
           type="button"
           onClick={() => onChange("")}
-          className={`h-12 px-3.5 rounded-xl text-xs font-bold cursor-pointer ${value ? "bg-white/10 text-white" : "bg-accent-orange text-black"}`}
+          className={`h-12 px-3.5 rounded-[14px] text-xs font-bold cursor-pointer ${value ? "bg-[#201C19] text-white" : "bg-[#FF6A1A] text-black"}`}
         >
           No reminder
         </button>

@@ -16,7 +16,13 @@ type FilterTab = "active" | "ending" | "late" | "all"
 const ENDING_SOON_DAYS = 14
 
 function CardSkeleton() {
-  return <div className="rounded-2xl h-32 animate-pulse bg-white/10" />
+  return <div className="rounded-[22px] h-32 animate-pulse bg-[#171412]" />
+}
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return "?"
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase()
 }
 
 export default function ClientsPage() {
@@ -84,20 +90,20 @@ export default function ClientsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white">
-      <div className="px-5 pt-8 pb-36 max-w-lg mx-auto flex flex-col gap-5">
+    <div className="min-h-screen bg-[#0E0C0B] text-white overflow-x-hidden">
+      <div className="px-5 pt-8 pb-44 max-w-lg mx-auto flex flex-col gap-5">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <h1 className="font-heading italic text-4xl">Clients</h1>
+          <div className="flex items-center gap-3 min-w-0">
+            <h1 className="text-2xl font-semibold text-white leading-tight">Clients</h1>
             {!isLoading && (
-              <span className="text-sm font-bold text-black bg-accent-orange px-2.5 py-0.5 rounded-full">{clients.length}</span>
+              <span className="text-xs font-bold text-[#B8B0A9] bg-[#171412] px-2.5 py-1 rounded-full tabular-nums">{clients.length}</span>
             )}
           </div>
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
             aria-label="Add client"
-            className="h-11 px-4 rounded-full bg-accent-orange text-black font-bold text-sm flex items-center gap-1.5 shadow-[0_8px_30px_rgba(255,106,26,0.35)] cursor-pointer shrink-0"
+            className="h-11 px-4 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center gap-1.5 cursor-pointer shrink-0 active:scale-95 transition-transform"
           >
             <Plus className="w-4 h-4" /> Add client
           </button>
@@ -110,19 +116,20 @@ export default function ClientsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or plan"
-            className="w-full h-14 bg-bg-elevated border border-border-subtle focus:border-accent-orange rounded-full pl-12 pr-5 text-base text-white placeholder:text-text-muted outline-none transition-colors"
+            aria-label="Search clients"
+            className="w-full h-12 bg-[#171412] focus:ring-1 focus:ring-[#FF6A1A] rounded-[16px] pl-12 pr-5 text-base text-white placeholder:text-[#9A918A] outline-none"
           />
-          <Search className="w-5 h-5 text-text-muted absolute left-4 top-1/2 -translate-y-1/2" />
+          <Search className="w-5 h-5 text-[#9A918A] absolute left-4 top-1/2 -translate-y-1/2" />
         </div>
 
         {/* Filters */}
-        <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-1 px-1">
+        <div className="-mx-5 px-5 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((t) => (
             <button
               key={t.key}
               onClick={() => setFilterTab(t.key)}
-              className={`h-11 px-4 rounded-full text-base font-semibold whitespace-nowrap cursor-pointer ${
-                filterTab === t.key ? "bg-accent-orange text-black" : "bg-white/10 text-white"
+              className={`h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                filterTab === t.key ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"
               }`}
             >
               {t.label}
@@ -136,12 +143,21 @@ export default function ClientsPage() {
             {Array.from({ length: 4 }).map((_, i) => <CardSkeleton key={i} />)}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-2xl bg-white/5 py-14 flex flex-col items-center gap-3 text-center px-4">
-            <Users className="size-12 text-white/25" />
-            <p className="text-lg font-semibold">{search || filterTab !== "all" ? "No clients here" : "No clients yet"}</p>
-            <p className="text-text-muted text-base">
+          <div className="rounded-[22px] bg-[#171412] py-12 flex flex-col items-center gap-3 text-center px-4">
+            <Users className="size-10 text-[#9A918A]" />
+            <p className="text-base font-semibold text-white">{search || filterTab !== "all" ? "No clients here" : "No clients yet"}</p>
+            <p className="text-[#9A918A] text-sm">
               {search || filterTab !== "all" ? "Try another filter" : "Tap Add client to start"}
             </p>
+            {!search && filterTab === "all" && (
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className="h-11 px-5 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm cursor-pointer"
+              >
+                Add client
+              </button>
+            )}
           </div>
         ) : (
           <div className="flex flex-col gap-3">
@@ -150,26 +166,42 @@ export default function ClientsPage() {
               const d = endsInDays(c)
               const wa = waLink(c.profile?.phone ?? null, `Dear ${name.trim()}, `)
               const late = lateIds.has(c.id)
+              const statusChip =
+                c.status === "active"
+                  ? { label: "Active", cls: "bg-[#3DD68C]/15 text-[#3DD68C]" }
+                  : c.status === "paused"
+                    ? { label: "Paused", cls: "bg-[#F5B544]/15 text-[#F5B544]" }
+                    : { label: "Stopped", cls: "bg-white/10 text-[#B8B0A9]" }
               return (
-                <div key={c.id} className="rounded-2xl bg-bg-card border border-border-subtle p-4">
+                <div key={c.id} className="rounded-[22px] bg-[#171412] p-4 min-w-0">
                   <button
                     type="button"
                     onClick={() => router.push(`/clients/${c.id}`)}
-                    className="text-left w-full cursor-pointer"
+                    className="text-left w-full cursor-pointer flex items-start gap-3"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-lg font-semibold leading-tight">{name}</p>
+                    {c.profile?.avatar_url ? (
+                      <img src={c.profile.avatar_url} alt={name} className="size-11 rounded-full object-cover shrink-0" />
+                    ) : (
+                      <div className="size-11 rounded-full bg-[#201C19] flex items-center justify-center text-sm font-semibold text-[#B8B0A9] shrink-0">
+                        {initialsOf(name)}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-base font-semibold leading-tight text-white break-words min-w-0">{name}</p>
+                        <span className={`shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full ${statusChip.cls}`}>{statusChip.label}</span>
+                      </div>
+                      <p className="text-[#B8B0A9] text-sm mt-1 break-words">{c.package_name ?? "No package"}</p>
+                      {c.end_date && (
+                        <p className={`text-sm mt-0.5 ${d !== null && d <= ENDING_SOON_DAYS ? "text-[#F5B544] font-semibold" : "text-[#9A918A]"}`}>
+                          Ends {format(new Date(c.end_date + "T00:00:00"), "d MMM yyyy")}
+                          {d !== null && d <= ENDING_SOON_DAYS ? (d < 0 ? ` (ended ${-d} days ago)` : d === 0 ? " (today)" : ` (in ${d} days)`) : ""}
+                        </p>
+                      )}
                       {late && (
-                        <span className="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full bg-red-500/20 text-red-300">Payment late</span>
+                        <span className="inline-block mt-2 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FF5A4E]/15 text-[#FF5A4E]">Payment late</span>
                       )}
                     </div>
-                    <p className="text-text-muted text-base mt-1">{c.package_name ?? "No package"}</p>
-                    {c.end_date && (
-                      <p className={`text-base mt-1 ${d !== null && d <= ENDING_SOON_DAYS ? "text-accent-orange font-semibold" : "text-text-muted"}`}>
-                        Ends {format(new Date(c.end_date + "T00:00:00"), "d MMM yyyy")}
-                        {d !== null && d <= ENDING_SOON_DAYS ? (d < 0 ? ` (ended ${-d} days ago)` : d === 0 ? " (today)" : ` (in ${d} days)`) : ""}
-                      </p>
-                    )}
                   </button>
                   <div className="grid grid-cols-2 gap-2 mt-3">
                     {wa ? (
@@ -177,17 +209,17 @@ export default function ClientsPage() {
                         href={wa}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="h-12 rounded-xl bg-[#25D366] text-black font-bold text-base flex items-center justify-center gap-2"
+                        className="h-12 rounded-[14px] bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-2"
                       >
                         <MessageCircle className="w-5 h-5" /> WhatsApp
                       </a>
                     ) : (
-                      <span className="h-12 rounded-xl bg-white/5 text-text-muted text-sm flex items-center justify-center">No number</span>
+                      <span className="h-12 rounded-[14px] bg-white/5 text-[#9A918A] text-sm flex items-center justify-center">No number</span>
                     )}
                     <button
                       type="button"
                       onClick={() => setFollowupFor({ id: c.id, name, phone: c.profile?.phone ?? null })}
-                      className="h-12 rounded-xl bg-white/10 text-white font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
+                      className="h-12 rounded-[14px] bg-[#201C19] text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <CalendarPlus className="w-5 h-5" /> Follow-up
                     </button>
@@ -199,10 +231,10 @@ export default function ClientsPage() {
         )}
 
         {/* Lead questionnaire link — kept, moved to the bottom */}
-        <div className="rounded-2xl p-4 flex items-center justify-between gap-3 bg-[#F3EDE2] text-[#181310]">
+        <div className="rounded-[22px] p-4 flex items-center justify-between gap-3 bg-[#171412] text-white">
           <div className="min-w-0">
-            <p className="text-sm font-bold">Questionnaire for new leads</p>
-            <p className="text-sm text-[#8A7F70] mt-0.5">Send before payment, before they are a client</p>
+            <p className="text-sm font-semibold">Questionnaire for new leads</p>
+            <p className="text-xs text-[#9A918A] mt-0.5">Send before payment, before they are a client</p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
@@ -210,7 +242,7 @@ export default function ClientsPage() {
                 navigator.clipboard.writeText("https://amankhuranafitness.com/questionnaire")
                 toast.success("Link copied")
               }}
-              className="size-12 rounded-full bg-[#181310]/10 flex items-center justify-center cursor-pointer"
+              className="size-12 rounded-full bg-[#201C19] text-white flex items-center justify-center cursor-pointer"
               aria-label="Copy link"
             >
               <LinkIcon className="size-5" />
@@ -219,7 +251,7 @@ export default function ClientsPage() {
               href={`https://wa.me/?text=${encodeURIComponent("Please fill this quick lifestyle & health questionnaire before we begin: https://amankhuranafitness.com/questionnaire")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="size-12 rounded-full bg-accent-orange flex items-center justify-center text-black"
+              className="size-12 rounded-full bg-[#FF6A1A] flex items-center justify-center text-black"
               aria-label="Share on WhatsApp"
             >
               <Send className="size-5" />

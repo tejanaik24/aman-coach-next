@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import { format } from "date-fns"
 import toast from "react-hot-toast"
 import { Dumbbell, Salad, FileText, MessageCircle, Upload, Bookmark, Trash2, RefreshCw, Pencil, Users } from "lucide-react"
@@ -54,6 +55,8 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
   const [templateKind, setTemplateKind] = useState<Kind | null>(null)
   const [selectedTemplate, setSelectedTemplate] = useState<Doc | null>(null)
   const [giveTarget, setGiveTarget] = useState<Doc | null>(null)
+  const [editable, setEditable] = useState<Record<string, string>>({}) // client_documents.id -> plan_docs.id
+  const router = useRouter()
 
   const load = useCallback(async () => {
     const supabase = createClient()
@@ -61,11 +64,33 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
       supabase.from("client_documents").select("id, kind, title, note, file_path, is_template, created_at").eq("client_id", clientId).order("created_at", { ascending: false }),
       supabase.from("client_documents").select("id, kind, title, note, file_path, is_template, created_at").eq("is_template", true).order("created_at", { ascending: false }),
     ])
-    setDocs((d.data ?? []) as Doc[])
+    const list = (d.data ?? []) as Doc[]
+    setDocs(list)
     setTemplates((t.data ?? []) as Doc[])
+    // Plans made in the app keep their data in plan_docs, so Aman can reopen and edit them
+    const ids = list.map((x) => x.id)
+    if (ids.length) {
+      const { data: pd } = await supabase.from("plan_docs").select("id, document_id").in("document_id", ids)
+      setEditable(Object.fromEntries(((pd ?? []) as { id: string; document_id: string }[]).map((p) => [p.document_id, p.id])))
+    } else {
+      setEditable({})
+    }
   }, [clientId])
 
   useEffect(() => { load() }, [load])
+
+  // Escape closes the two sheets (same as tapping the dark backdrop)
+  useEffect(() => {
+    if (!pending && !templateKind) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "Escape" || busy) return
+      setPending(null)
+      setTemplateKind(null)
+      setSelectedTemplate(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [pending, templateKind, busy])
 
   function choose(kind: Kind) {
     setPickKind(kind)
@@ -178,34 +203,34 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
       <input ref={fileRef} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
 
       <StartPlan clientId={clientId} />
-      <p className="text-text-muted text-sm pt-1">Or send a PDF you already have:</p>
+      <p className="text-[#9A918A] text-sm pt-1">Or send a PDF you already have:</p>
 
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => choose("workout")} className="h-16 rounded-2xl bg-white/10 text-white font-semibold text-base flex items-center justify-center gap-2 cursor-pointer">
+        <button type="button" onClick={() => choose("workout")} className="min-h-[56px] rounded-[16px] bg-[#171412] text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer px-2 text-center">
           <Dumbbell className="size-5" /> Upload workout PDF
         </button>
-        <button type="button" onClick={() => choose("diet")} className="h-16 rounded-2xl bg-white/10 text-white font-semibold text-base flex items-center justify-center gap-2 cursor-pointer">
+        <button type="button" onClick={() => choose("diet")} className="min-h-[56px] rounded-[16px] bg-[#171412] text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer px-2 text-center">
           <Salad className="size-5" /> Upload diet PDF
         </button>
         {showCycle && (
-          <button type="button" onClick={() => choose("cycle")} className="col-span-2 h-16 rounded-2xl bg-white/10 border border-accent-orange/40 text-white font-bold text-base flex items-center justify-center gap-2 cursor-pointer">
-            <RefreshCw className="size-5 text-accent-orange" /> Send cycle PDF
+          <button type="button" onClick={() => choose("cycle")} className="col-span-2 min-h-[56px] rounded-[16px] bg-[#171412] text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
+            <RefreshCw className="size-5 text-[#FF6A1A]" /> Send cycle PDF
           </button>
         )}
         <button
           type="button"
           onClick={() => choose("other")}
-          className="col-span-2 h-16 rounded-2xl bg-white/10 border border-white/20 text-white font-semibold text-base flex items-center justify-center gap-2 cursor-pointer hover:bg-white/15"
+          className="col-span-2 min-h-[56px] rounded-[16px] bg-[#171412] text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer hover:bg-white/10"
         >
-          <FileText className="size-5 text-[#C9A84C]" /> Attach other PDF
+          <FileText className="size-5 text-[#F5B544]" /> Attach other PDF
         </button>
       </div>
-      <p className="text-text-muted text-sm">Pick a PDF (or a photo of the plan or guide) from your phone.</p>
+      <p className="text-[#9A918A] text-sm">Pick a PDF (or a photo of the plan or guide) from your phone.</p>
 
       {templates.length > 0 && (
         <div className="grid grid-cols-2 gap-3">
           {(["workout", "diet"] as Kind[]).map((k) => (
-            <button key={k} type="button" onClick={() => setTemplateKind(k)} className="h-12 rounded-xl bg-white/10 text-white font-semibold text-base flex items-center justify-center gap-2 cursor-pointer">
+            <button key={k} type="button" onClick={() => setTemplateKind(k)} className="min-h-12 rounded-[16px] bg-[#171412] text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer">
               <Bookmark className="size-4" /> Saved {k} plans
             </button>
           ))}
@@ -215,42 +240,51 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
       {/* Plans already sent to this client */}
       <div className="space-y-3">
         {docs.length === 0 ? (
-          <p className="text-text-muted text-base">No plans or documents sent yet.</p>
+          <p className="text-[#9A918A] text-base">No plans or documents sent yet.</p>
         ) : (
           docs.map((d) => {
             const wa = waLink(phone ?? null, msg(d))
             return (
-              <div key={d.id} className="rounded-2xl bg-bg-card border border-border-subtle p-4">
+              <div key={d.id} className="rounded-[22px] bg-[#171412] p-4">
                 <div className="flex items-start gap-3">
-                  <FileText className="size-6 text-accent-orange shrink-0 mt-0.5" />
+                  <FileText className="size-6 text-[#FF6A1A] shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-lg font-semibold leading-tight">{d.title}</p>
-                    <p className="text-text-muted text-sm mt-0.5">{KIND_LABEL[d.kind]} · {format(new Date(d.created_at), "d MMM yyyy")}</p>
-                    {d.note && <p className="text-text-muted text-base mt-1 whitespace-pre-line">{d.note}</p>}
+                    <p className="text-base font-semibold leading-tight text-white break-words">{d.title}</p>
+                    <p className="text-[#9A918A] text-sm mt-0.5">{KIND_LABEL[d.kind]} · {format(new Date(d.created_at), "d MMM yyyy")}</p>
+                    {d.note && <p className="text-[#B8B0A9] text-sm mt-1 whitespace-pre-line line-clamp-3">{d.note}</p>}
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 mt-3">
                   {wa ? (
-                    <a href={wa} target="_blank" rel="noopener noreferrer" className="h-12 rounded-xl bg-[#25D366] text-black font-bold text-base flex items-center justify-center gap-2">
+                    <a href={wa} target="_blank" rel="noopener noreferrer" className="h-12 rounded-[14px] bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-2">
                       <MessageCircle className="size-5" /> WhatsApp
                     </a>
                   ) : (
-                    <span className="h-12 rounded-xl bg-white/5 text-text-muted text-sm flex items-center justify-center">No number</span>
+                    <span className="h-12 rounded-[14px] bg-white/5 text-[#9A918A] text-sm flex items-center justify-center">No number</span>
                   )}
-                  <button type="button" onClick={() => open(d.id)} className="h-12 rounded-xl bg-white/10 text-white font-bold text-base cursor-pointer">Open</button>
+                  <button type="button" onClick={() => open(d.id)} className="h-12 rounded-[14px] bg-[#201C19] text-white font-bold text-sm cursor-pointer">Open</button>
                 </div>
+                {editable[d.id] && (
+                  <button
+                    type="button"
+                    onClick={() => router.push(`/plans/maker/${editable[d.id]}`)}
+                    className="w-full h-12 mt-2 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Pencil className="size-4" /> Edit plan &amp; resend
+                  </button>
+                )}
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   <button
                     type="button"
                     onClick={() => renameDoc(d)}
-                    className="h-11 rounded-xl bg-white/10 text-white font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] rounded-[14px] bg-[#201C19] text-white font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Pencil className="size-3.5" /> Edit heading
                   </button>
                   <button
                     type="button"
                     onClick={() => remove(d)}
-                    className="h-11 rounded-xl border border-danger/40 text-danger font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="min-h-[44px] rounded-[14px] bg-[#FF5A4E]/15 text-[#FF5A4E] font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 className="size-3.5" /> Delete
                   </button>
@@ -258,7 +292,7 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
                 <button
                   type="button"
                   onClick={() => setGiveTarget(d)}
-                  className="w-full h-11 mt-2 rounded-xl bg-accent-orange/15 border border-accent-orange/40 text-accent-orange font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full min-h-[44px] mt-2 rounded-[14px] bg-[#FF6A1A]/15 text-[#FF6A1A] font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Users className="size-4" /> Give to other clients
                 </button>
@@ -270,23 +304,24 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
 
       {/* Confirm upload */}
       {pending && (
-        <div className="fixed inset-0 z-[60] flex items-end bg-black/70" onClick={() => !busy && setPending(null)}>
-          <div className="w-full max-w-lg mx-auto rounded-t-3xl bg-bg-card border-t border-border-subtle p-5 pb-8" onClick={(e) => e.stopPropagation()}>
-            <p className="text-text-muted text-sm">{clientName}</p>
-            <h3 className="font-heading italic text-2xl mb-4">{KIND_LABEL[pending.kind]}</h3>
-            <p className="text-sm text-text-muted mb-1">File: {pending.file.name}</p>
+        <div className="fixed inset-0 z-[60] flex items-end bg-black/75" onClick={() => !busy && setPending(null)}>
+          <div className="w-full max-w-lg mx-auto rounded-t-[28px] bg-[#171412] text-white p-5 pb-8 max-h-[85vh] overflow-y-auto shadow-[0_-10px_40px_rgba(0,0,0,0.8)]" onClick={(e) => e.stopPropagation()}>
+            <div className="w-10 h-1 rounded-full bg-white/20 mx-auto -mt-2 mb-4" />
+            <p className="text-[#9A918A] text-sm">{clientName}</p>
+            <h3 className="text-lg font-semibold mb-4">{KIND_LABEL[pending.kind]}</h3>
+            <p className="text-sm text-[#9A918A] mb-1">File: {pending.file.name}</p>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={pending.kind === "other" ? "Heading (e.g. Blood test guide, Posing routine)" : "Name of the plan"}
-              className="w-full h-14 rounded-2xl bg-[#1A1A1A] border border-[#333333] px-4 text-white text-base outline-none focus:border-[#C9A84C] mt-2 mb-3"
+              className="w-full h-14 rounded-[16px] bg-[#201C19] px-4 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A] mt-2 mb-3"
             />
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
               placeholder="Note for the client (optional)"
-              className="w-full rounded-2xl bg-[#1A1A1A] border border-[#333333] px-4 py-3 text-white text-base outline-none focus:border-[#C9A84C] mb-4 resize-none"
+              className="w-full rounded-[16px] bg-[#201C19] px-4 py-3 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A] mb-4 resize-none"
             />
 
             <div className="mb-4">
@@ -299,7 +334,7 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
                 Also save to reuse for other clients
               </label>
             ) : <div className="mb-5" />}
-            <button type="button" disabled={busy} onClick={upload} className="w-full h-14 rounded-2xl bg-[#C9A84C] text-black font-bold text-lg flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer">
+            <button type="button" disabled={busy} onClick={upload} className="w-full h-14 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-base flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer">
               <Upload className="size-5" /> {busy ? "Uploading…" : "Upload"}
             </button>
           </div>
@@ -308,9 +343,10 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
 
       {/* Saved templates */}
       {templateKind && (
-        <div className="fixed inset-0 z-[60] flex items-end bg-black/70" onClick={() => { if (!busy) { setTemplateKind(null); setSelectedTemplate(null) } }}>
-          <div className="w-full max-w-lg mx-auto rounded-t-3xl bg-bg-card border-t border-border-subtle p-5 pb-8 max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-heading italic text-2xl mb-4">Saved {templateKind} plans</h3>
+        <div className="fixed inset-0 z-[60] flex items-end bg-black/75" onClick={() => { if (!busy) { setTemplateKind(null); setSelectedTemplate(null) } }}>
+          <div className="w-full max-w-lg mx-auto rounded-t-[28px] bg-[#171412] text-white p-5 pb-8 max-h-[85vh] overflow-y-auto shadow-[0_-10px_40px_rgba(0,0,0,0.8)]" onClick={(e) => e.stopPropagation()}>
+            <div className="w-10 h-1 rounded-full bg-white/20 mx-auto -mt-2 mb-4" />
+            <h3 className="text-lg font-semibold mb-4">Saved {templateKind} plans</h3>
             {selectedTemplate ? (
               <div className="space-y-4">
                 <p className="text-white text-lg font-semibold">{selectedTemplate.title}</p>
@@ -320,7 +356,7 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
                     type="button"
                     disabled={busy}
                     onClick={() => setSelectedTemplate(null)}
-                    className="h-12 rounded-xl bg-white/10 text-white font-bold text-base cursor-pointer disabled:opacity-50"
+                    className="h-12 rounded-[14px] bg-[#201C19] text-white font-bold text-sm cursor-pointer disabled:opacity-50"
                   >
                     Back
                   </button>
@@ -328,7 +364,7 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
                     type="button"
                     disabled={busy}
                     onClick={() => applyTemplate(selectedTemplate, reminderDate)}
-                    className="h-12 rounded-xl bg-accent-orange text-black font-bold text-base cursor-pointer disabled:opacity-50"
+                    className="h-12 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm cursor-pointer disabled:opacity-50"
                   >
                     {busy ? "Adding…" : "Add plan"}
                   </button>
@@ -337,7 +373,7 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
             ) : (
               <div className="grid gap-2">
                 {templates.filter((t) => t.kind === templateKind).length === 0 ? (
-                  <p className="text-text-muted text-base">None saved yet.</p>
+                  <p className="text-[#9A918A] text-base">None saved yet.</p>
                 ) : (
                   templates.filter((t) => t.kind === templateKind).map((t) => (
                     <button
@@ -348,7 +384,7 @@ export default function SendPlanPanel({ clientId, clientName, phone, showCycle =
                         setSelectedTemplate(t)
                         setReminderDate(inWeeks(4))
                       }}
-                      className="h-14 rounded-xl bg-[#F3EDE2] text-[#181310] font-bold text-lg px-4 text-left cursor-pointer disabled:opacity-50"
+                      className="min-h-14 rounded-[16px] bg-[#201C19] text-white font-semibold text-base px-4 py-2 text-left cursor-pointer disabled:opacity-50"
                     >
                       {t.title}
                     </button>

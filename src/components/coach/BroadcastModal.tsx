@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from "react"
 import { X, MessageCircle, Check, Eye, Send, Users } from "lucide-react"
 import toast from "react-hot-toast"
+import { useEscapeClose } from "@/components/coach/HomeSheet"
 import { createClient } from "@/lib/supabase/client"
 import { waLink } from "@/lib/quick-manage"
 
@@ -79,6 +80,8 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
     return clients.filter((c) => selectedIds.has(c.id) && c.notificationsEnabled)
   }, [clients, mode, selectedIds])
 
+  useEscapeClose(isOpen && !sending, onClose)
+
   if (!isOpen) return null
 
   const toggleClient = (id: string) => {
@@ -138,20 +141,24 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
   const sampleClient = targetClients[0] ?? { name: "Rahul", phone: null }
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/75" onClick={onClose}>
       <div
-        className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#111111] border border-border-subtle p-5 pb-8 max-h-[92vh] overflow-y-auto space-y-4 text-white"
+        className="w-full max-w-lg rounded-t-[28px] bg-[#171412] p-5 pb-8 max-h-[85vh] overflow-y-auto space-y-4 text-white shadow-[0_-10px_40px_rgba(0,0,0,0.8)]"
+        role="dialog"
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-border-subtle pb-3">
+        <div className="w-10 h-1 rounded-full bg-white/20 mx-auto" />
+        <div className="flex items-center justify-between pb-1">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-accent-orange">WhatsApp Broadcast</p>
-            <h3 className="font-heading text-2xl">Broadcast Message</h3>
+            <p className="text-xs font-semibold text-[#25D366]">WhatsApp Broadcast</p>
+            <h3 className="text-lg font-semibold">Broadcast Message</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="size-9 rounded-full bg-white/10 flex items-center justify-center text-text-muted hover:text-white cursor-pointer"
+            aria-label="Close"
+            className="size-11 rounded-full bg-[#201C19] flex items-center justify-center text-[#9A918A] hover:text-white cursor-pointer"
           >
             <X className="size-5" />
           </button>
@@ -159,19 +166,19 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
 
         {/* Step Indicator */}
         <div className="grid grid-cols-3 gap-2 text-center text-xs font-bold">
-          <div className={`py-1.5 rounded-lg ${step === "compose" ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
+          <div className={`py-2 rounded-full ${step === "compose" ? "bg-[#FF6A1A] text-black" : "bg-[#201C19] text-[#9A918A]"}`}>
             1. Write &amp; Pick
           </div>
-          <div className={`py-1.5 rounded-lg ${step === "preview" ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
+          <div className={`py-2 rounded-full ${step === "preview" ? "bg-[#FF6A1A] text-black" : "bg-[#201C19] text-[#9A918A]"}`}>
             2. Preview
           </div>
-          <div className={`py-1.5 rounded-lg ${step === "confirm" ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
+          <div className={`py-2 rounded-full ${step === "confirm" ? "bg-[#FF6A1A] text-black" : "bg-[#201C19] text-[#9A918A]"}`}>
             3. Confirm
           </div>
         </div>
 
         {apiNotice && (
-          <div className="rounded-2xl bg-amber-500/15 border border-amber-500/40 p-3.5 text-xs font-semibold text-amber-200">
+          <div className="rounded-[18px] bg-[#F5B544]/15 p-3.5 text-xs font-semibold text-[#F5B544]">
             {apiNotice}
           </div>
         )}
@@ -179,13 +186,13 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
         {step === "compose" && (
           <div className="space-y-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-text-muted mb-2">Send to</p>
+              <p className="text-xs font-bold text-[#9A918A] mb-2">Send to</p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setMode("all")}
-                  className={`h-11 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer ${
-                    mode === "all" ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted border border-border-subtle"
+                  className={`h-11 rounded-[14px] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer ${
+                    mode === "all" ? "bg-[#FF6A1A] text-black" : "bg-[#201C19] text-[#9A918A] "
                   }`}
                 >
                   <Users className="size-4" /> All active clients ({clients.filter((c) => c.notificationsEnabled).length})
@@ -193,8 +200,8 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
                 <button
                   type="button"
                   onClick={() => setMode("selected")}
-                  className={`h-11 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer ${
-                    mode === "selected" ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted border border-border-subtle"
+                  className={`h-11 rounded-[14px] font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer ${
+                    mode === "selected" ? "bg-[#FF6A1A] text-black" : "bg-[#201C19] text-[#9A918A] "
                   }`}
                 >
                   <Check className="size-4" /> Choose clients ({selectedIds.size})
@@ -203,17 +210,17 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
             </div>
 
             {mode === "selected" && (
-              <div className="max-h-44 overflow-y-auto rounded-xl bg-black/50 border border-border-subtle p-2.5 space-y-1.5">
+              <div className="max-h-44 overflow-y-auto rounded-[16px] bg-[#201C19] p-2.5 space-y-1.5">
                 {loading ? (
-                  <p className="text-xs text-text-muted p-2">Loading clients…</p>
+                  <p className="text-xs text-[#9A918A] p-2">Loading clients…</p>
                 ) : clients.length === 0 ? (
-                  <p className="text-xs text-text-muted p-2">No active clients found.</p>
+                  <p className="text-xs text-[#9A918A] p-2">No active clients found.</p>
                 ) : (
                   clients.map((c) => (
                     <label
                       key={c.id}
-                      className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs cursor-pointer ${
-                        selectedIds.has(c.id) ? "bg-accent-orange/15 border border-accent-orange/30" : "bg-white/5"
+                      className={`flex items-center justify-between px-3 min-h-[44px] py-2 rounded-[12px] text-xs cursor-pointer ${
+                        selectedIds.has(c.id) ? "bg-[#FF6A1A]/15" : "bg-[#171412]"
                       } ${!c.notificationsEnabled ? "opacity-50" : ""}`}
                     >
                       <div className="flex items-center gap-2">
@@ -222,11 +229,11 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
                           disabled={!c.notificationsEnabled}
                           checked={selectedIds.has(c.id) && c.notificationsEnabled}
                           onChange={() => toggleClient(c.id)}
-                          className="accent-[#C9A84C]"
+                          className="accent-[#FF6A1A] size-4"
                         />
                         <span className="font-semibold text-white">{c.name}</span>
                       </div>
-                      <span className="text-[11px] text-text-muted">
+                      <span className="text-[11px] text-[#9A918A]">
                         {!c.notificationsEnabled ? "Notifications off" : c.phone || "No phone"}
                       </span>
                     </label>
@@ -237,11 +244,11 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold uppercase tracking-wider text-text-muted">Message</label>
+                <label className="text-xs font-bold text-[#9A918A]">Message</label>
                 <button
                   type="button"
                   onClick={() => setMessage((m) => (m ? `${m} {{name}}` : "Please submit your check-in and measurements today."))}
-                  className="text-[11px] text-accent-orange font-semibold hover:underline cursor-pointer"
+                  className="text-xs text-[#FF6A1A] font-semibold hover:underline cursor-pointer min-h-[44px] px-1"
                 >
                   + Insert sample text
                 </button>
@@ -251,9 +258,9 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
                 onChange={(e) => setMessage(e.target.value)}
                 rows={4}
                 placeholder="Write the message to send to your clients on WhatsApp..."
-                className="w-full rounded-2xl bg-[#1A1A1A] border border-[#333333] p-3.5 text-sm text-white outline-none focus:border-accent-orange resize-none"
+                className="w-full rounded-[16px] bg-[#201C19] p-3.5 text-sm text-white outline-none focus:ring-1 focus:ring-[#FF6A1A] resize-none"
               />
-              <p className="text-[11px] text-text-muted mt-1">
+              <p className="text-[11px] text-[#9A918A] mt-1">
                 Each client automatically receives &ldquo;Hi [First Name],&rdquo; at the top and &ldquo;— Coach Aman Khurana&rdquo; at the bottom.
               </p>
             </div>
@@ -262,7 +269,7 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
               type="button"
               disabled={!message.trim() || targetClients.length === 0}
               onClick={() => setStep("preview")}
-              className="w-full h-12 rounded-2xl bg-accent-orange text-black font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="w-full h-12 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               <Eye className="size-4" /> Preview Broadcast ({targetClients.length} client{targetClients.length === 1 ? "" : "s"}) →
             </button>
@@ -271,8 +278,8 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
 
         {step === "preview" && (
           <div className="space-y-4">
-            <div className="rounded-2xl bg-[#1A2E1A]/40 border border-[#25D366]/40 p-4 space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#25D366]">
+            <div className="rounded-[18px] bg-[#25D366]/10 p-4 space-y-2">
+              <p className="text-[11px] font-bold text-[#25D366]">
                 WhatsApp Message Preview (Example: {sampleClient.name})
               </p>
               <p className="text-sm text-white whitespace-pre-wrap leading-relaxed font-medium">
@@ -280,27 +287,27 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white/5 border border-border-subtle p-3.5 space-y-2">
-              <p className="text-xs font-bold text-text-muted uppercase tracking-wider">
+            <div className="rounded-[18px] bg-[#201C19] p-3.5 space-y-2">
+              <p className="text-xs font-bold text-[#9A918A]">
                 Recipients ({targetClients.length}) — or tap WhatsApp to send directly
               </p>
               <div className="max-h-40 overflow-y-auto space-y-1.5">
                 {targetClients.map((c) => {
                   const wa = waLink(c.phone, formatForClient(c.name))
                   return (
-                    <div key={c.id} className="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-black/40 text-xs">
+                    <div key={c.id} className="flex items-center justify-between py-1.5 px-2.5 rounded-[12px] bg-[#171412] text-xs gap-2">
                       <span className="font-semibold text-white">{c.name}</span>
                       {wa ? (
                         <a
                           href={wa}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-2.5 py-1 rounded-md bg-[#25D366] text-black font-bold flex items-center gap-1"
+                          className="px-3 min-h-[44px] rounded-[12px] bg-[#25D366] text-black font-bold flex items-center gap-1 shrink-0"
                         >
                           <MessageCircle className="size-3" /> Send on WhatsApp
                         </a>
                       ) : (
-                        <span className="text-text-muted">No phone</span>
+                        <span className="text-[#9A918A]">No phone</span>
                       )}
                     </div>
                   )
@@ -312,14 +319,14 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
               <button
                 type="button"
                 onClick={() => setStep("compose")}
-                className="h-12 rounded-2xl bg-white/10 text-white font-bold text-sm cursor-pointer"
+                className="h-12 rounded-[14px] bg-[#201C19] text-white font-bold text-sm cursor-pointer"
               >
                 ← Edit Message
               </button>
               <button
                 type="button"
                 onClick={() => setStep("confirm")}
-                className="h-12 rounded-2xl bg-accent-orange text-black font-bold text-sm cursor-pointer"
+                className="h-12 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm cursor-pointer"
               >
                 Next: Confirm →
               </button>
@@ -329,19 +336,19 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
 
         {step === "confirm" && (
           <div className="space-y-4">
-            <div className="rounded-2xl bg-white/5 border border-border-subtle p-4 space-y-3">
+            <div className="rounded-[18px] bg-[#201C19] p-4 space-y-3">
               <p className="text-sm font-bold text-white">
                 Ready to send to {targetClients.length} active client{targetClients.length === 1 ? "" : "s"}
               </p>
-              <p className="text-xs text-text-muted">
-                Uses Meta WhatsApp template <code className="text-accent-orange">coach_broadcast_update</code> (or direct WhatsApp message for clients within the 24-hour window). Clients with notifications turned off are automatically skipped.
+              <p className="text-xs text-[#9A918A]">
+                Uses Meta WhatsApp template <code className="text-[#FF6A1A]">coach_broadcast_update</code> (or direct WhatsApp message for clients within the 24-hour window). Clients with notifications turned off are automatically skipped.
               </p>
               <label className="flex items-start gap-2.5 pt-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={confirmed}
                   onChange={(e) => setConfirmed(e.target.checked)}
-                  className="mt-0.5 accent-[#C9A84C] size-4"
+                  className="mt-0.5 accent-[#FF6A1A] size-5"
                 />
                 <span className="text-xs font-semibold text-white">
                   I confirm I have reviewed the message preview and want to send this broadcast to {targetClients.length} client{targetClients.length === 1 ? "" : "s"}.
@@ -353,7 +360,7 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
               <button
                 type="button"
                 onClick={() => setStep("preview")}
-                className="h-12 rounded-2xl bg-white/10 text-white font-bold text-sm cursor-pointer"
+                className="h-12 rounded-[14px] bg-[#201C19] text-white font-bold text-sm cursor-pointer"
               >
                 ← Back to Preview
               </button>
@@ -361,7 +368,7 @@ export default function BroadcastModal({ isOpen, onClose }: Props) {
                 type="button"
                 disabled={!confirmed || sending}
                 onClick={() => handleSendBroadcast(false)}
-                className="h-12 rounded-2xl bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="h-12 rounded-[14px] bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Send className="size-4" />
                 {sending ? "Sending…" : "Confirm & Send"}

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import toast from "react-hot-toast"
 import { CheckCircle2, MessageCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
@@ -29,6 +29,15 @@ export default function SendSheet({ doc, client, onClose, onSent }: {
     `Hi ${first}, here is your updated ${doc.title ? `"${doc.title}" ` : ""}${doc.kind} plan, go through it thoroughly, let me know if you have any doubts. GOOD LUCK 💪\n\nOpen it in your app: ${typeof window !== "undefined" ? window.location.origin : ""}/${page}`,
   )
 
+  // Editing a plan that was sent before: start from the note Aman wrote last time
+  useEffect(() => {
+    if (!doc.document_id) return
+    let live = true
+    createClient().from("client_documents").select("note").eq("id", doc.document_id).maybeSingle()
+      .then(({ data }: { data: { note: string | null } | null }) => { if (live && data?.note) setMsg(data.note) })
+    return () => { live = false }
+  }, [doc.document_id])
+
   async function send() {
     if (!doc.client_id) return
     setBusy(true)
@@ -43,11 +52,25 @@ export default function SendSheet({ doc, client, onClose, onSent }: {
       const safe = `${first} ${doc.kind} ${doc.period_start ?? ""}`.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") || "plan"
       const path = await uploadPlanFile(new File([blob], `${safe}.pdf`, { type: "application/pdf" }), `${safe}.pdf`)
 
-      const { data: cd, error } = await sb.from("client_documents").insert({
-        coach_id: user.id, client_id: doc.client_id, kind: doc.kind, title: doc.title || (doc.kind === "workout" ? "Workout plan" : "Diet plan"),
-        file_path: path, note: null, is_template: false,
-      }).select("id").single()
-      if (error) throw error
+      const docTitle = doc.title || (doc.kind === "workout" ? "Workout plan" : "Diet plan")
+      // Re-sending an edited plan updates the same card the client already has (old PDF file stays in storage)
+      let cd: { id: string } | null = null
+      if (doc.document_id) {
+        const { data: upd, error: updErr } = await sb.from("client_documents")
+          .update({ title: docTitle, file_path: path, note: msg, created_at: new Date().toISOString() })
+          .eq("id", doc.document_id).select("id")
+        if (updErr) throw updErr
+        cd = upd?.[0] ?? null
+      }
+      if (!cd) {
+        const { data: ins, error } = await sb.from("client_documents").insert({
+          coach_id: user.id, client_id: doc.client_id, kind: doc.kind, title: docTitle,
+          file_path: path, note: msg, is_template: false,
+        }).select("id").single()
+        if (error) throw error
+        cd = ins
+      }
+      if (!cd) throw new Error("Could not save the plan. Try again.")
 
       await schedulePlanUpdateReminder(user.id, doc.client_id, doc.kind, reminder)
       const sentAt = new Date().toISOString()

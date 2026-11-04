@@ -27,11 +27,11 @@ type Row = {
 type SentRow = { id: string; phone: string | null; client_id: string | null; body?: string | null; status: string | null; error: string | null; sent_at: string }
 
 const STATUS: Record<Row["forward_status"], { label: string; cls: string }> = {
-  pending: { label: "Sending…", cls: "bg-white/10 text-text-muted" },
-  sent: { label: "Sent to your WhatsApp", cls: "bg-white/10 text-text-muted" },
+  pending: { label: "Sending…", cls: "bg-white/10 text-[#9A918A]" },
+  sent: { label: "Sent to your WhatsApp", cls: "bg-white/10 text-[#9A918A]" },
   delivered: { label: "Delivered to your WhatsApp ✓✓", cls: "bg-[#25D366]/15 text-[#25D366]" },
   read: { label: "You read it ✓✓", cls: "bg-[#25D366]/15 text-[#25D366]" },
-  failed: { label: "Did NOT reach your WhatsApp", cls: "bg-red-500/15 text-red-400" },
+  failed: { label: "Did NOT reach your WhatsApp", cls: "bg-[#FF5A4E]/15 text-[#FF5A4E]" },
 }
 
 export default function CoachMessagesPage() {
@@ -103,84 +103,84 @@ export default function CoachMessagesPage() {
   const failedCount = (rows ?? []).filter((r) => r.forward_status === "failed").length
 
   return (
-    <main className="px-4 pt-6 pb-8 max-w-[430px] mx-auto space-y-4">
+    <main className="min-h-screen bg-[#0E0C0B] text-white overflow-x-hidden"><div className="px-5 pt-8 pb-44 max-w-lg mx-auto space-y-5">
       <div className="flex items-center gap-3">
-        <Link href="/dashboard" aria-label="Back" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center">
+        <Link href="/dashboard" aria-label="Back" className="size-11 rounded-full bg-[#171412] flex items-center justify-center shrink-0">
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
-          <h1 className="font-heading italic text-3xl leading-none">Messages</h1>
-          <p className="text-text-muted text-sm mt-1">Everything clients sent to the business WhatsApp</p>
+          <h1 className="text-2xl font-semibold leading-tight">Messages</h1>
+          <p className="text-[#9A918A] text-sm mt-1">Everything clients sent to the business WhatsApp</p>
         </div>
       </div>
 
       <button
         type="button"
         onClick={() => setIsMessageAnyOpen(true)}
-        className="w-full h-13 rounded-2xl bg-accent-orange text-black font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-accent-orange/20"
+        className="w-full min-h-[52px] rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
       >
         <Send className="size-4" /> Message any number
       </button>
 
-      <Link href="/messages/chats" className="w-full h-13 rounded-2xl bg-white/5 border border-border-subtle font-bold text-sm flex items-center justify-center gap-2">
+      <Link href="/messages/chats" className="w-full min-h-[52px] rounded-[14px] bg-[#201C19] text-white font-semibold text-sm flex items-center justify-center gap-2">
         <MessageCircle className="size-4" /> All chats by client (sent + received)
       </Link>
 
-      <div className="flex gap-2">
-        <button type="button" onClick={() => { setOnlyFailed(false); setShowSent(false) }} className={`h-10 px-4 rounded-full text-sm font-semibold cursor-pointer ${!onlyFailed && !showSent ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
+      <div className="-mx-5 px-5 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button type="button" onClick={() => { setOnlyFailed(false); setShowSent(false) }} className={`h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${!onlyFailed && !showSent ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"}`}>
           All
         </button>
-        <button type="button" onClick={() => { setOnlyFailed(true); setShowSent(false) }} className={`h-10 px-4 rounded-full text-sm font-semibold cursor-pointer ${onlyFailed && !showSent ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
+        <button type="button" onClick={() => { setOnlyFailed(true); setShowSent(false) }} className={`h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${onlyFailed && !showSent ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"}`}>
           Not delivered{failedCount ? ` (${failedCount})` : ""}
         </button>
-        <button type="button" onClick={() => setShowSent(true)} className={`h-10 px-4 rounded-full text-sm font-semibold cursor-pointer ${showSent ? "bg-accent-orange text-black" : "bg-white/5 text-text-muted"}`}>
+        <button type="button" onClick={() => setShowSent(true)} className={`h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer ${showSent ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"}`}>
           Sent by you
         </button>
       </div>
 
       {showSent ? (
         sent === null ? (
-          <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="animate-pulse rounded-2xl bg-white/10 h-24" />)}</div>
+          <div className="space-y-3">{[0, 1].map((i) => <div key={i} className="animate-pulse rounded-[22px] bg-[#171412] h-24" />)}</div>
         ) : sent.length === 0 ? (
-          <p className="text-text-muted text-base py-8">Nothing sent yet. Messages you send with “Message any number” show here.</p>
+          <p className="text-[#9A918A] text-base py-8">Nothing sent yet. Messages you send with “Message any number” show here.</p>
         ) : (
           sent.map((m) => (
-            <div key={m.id} className="rounded-2xl bg-bg-card border border-border-subtle p-4">
+            <div key={m.id} className="rounded-[22px] bg-[#171412] p-4">
               <div className="flex items-start justify-between gap-3">
                 {m.client_id ? (
                   <Link href={`/clients/${m.client_id}`} className="text-base font-semibold break-all">+{m.phone}</Link>
                 ) : (
                   <p className="text-base font-semibold">+{m.phone}</p>
                 )}
-                <p className="text-text-muted text-xs shrink-0 tabular-nums">{format(new Date(m.sent_at), "d MMM, h:mm a")}</p>
+                <p className="text-[#9A918A] text-xs shrink-0 tabular-nums">{format(new Date(m.sent_at), "d MMM, h:mm a")}</p>
               </div>
-              <p className="text-base mt-2 whitespace-pre-wrap break-words">{m.body || <span className="text-text-muted">(sent before 1 Nov, text not saved)</span>}</p>
+              <p className="text-base mt-2 whitespace-pre-wrap break-words">{m.body || <span className="text-[#9A918A]">(sent before 1 Nov, text not saved)</span>}</p>
               <DeliveryTick status={m.status} error={m.error} className="mt-3" />
             </div>
           ))
         )
       ) : rows === null ? (
-        <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="animate-pulse rounded-2xl bg-white/10 h-28" />)}</div>
+        <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="animate-pulse rounded-[22px] bg-[#171412] h-28" />)}</div>
       ) : shown.length === 0 ? (
-        <p className="text-text-muted text-base py-8">{onlyFailed ? "Every message reached you ✅" : "No messages yet."}</p>
+        <p className="text-[#9A918A] text-base py-8">{onlyFailed ? "Every message reached you ✅" : "No messages yet."}</p>
       ) : (
         shown.map((r) => {
           const st = STATUS[r.forward_status]
           const unread = !r.read_by_coach_at
           return (
-            <div key={r.id} className={`rounded-2xl bg-bg-card border p-4 ${unread ? "border-accent-orange/60" : "border-border-subtle"}`}>
+            <div key={r.id} className="rounded-[22px] bg-[#171412] p-4 min-w-0">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   {r.client_id ? (
-                    <Link href={`/clients/${r.client_id}`} className="text-lg font-semibold leading-tight block truncate">
-                      {r.clientName || "Client"}
+                    <Link href={`/clients/${r.client_id}`} className="text-base font-semibold leading-tight block truncate">
+                      {unread && <span className="inline-block size-2 rounded-full bg-[#FF6A1A] mr-2 align-middle" aria-label="New" />}{r.clientName || "Client"}
                     </Link>
                   ) : (
-                    <p className="text-lg font-semibold leading-tight">Not a client yet</p>
+                    <p className="text-base font-semibold leading-tight">{unread && <span className="inline-block size-2 rounded-full bg-[#FF6A1A] mr-2 align-middle" aria-label="New" />}Not a client yet</p>
                   )}
-                  <p className="text-text-muted text-sm">+{r.from_phone}</p>
+                  <p className="text-[#9A918A] text-sm">+{r.from_phone}</p>
                 </div>
-                <p className="text-text-muted text-xs shrink-0 tabular-nums">{format(new Date(r.received_at), "d MMM, h:mm a")}</p>
+                <p className="text-[#9A918A] text-xs shrink-0 tabular-nums">{format(new Date(r.received_at), "d MMM, h:mm a")}</p>
               </div>
 
               <p className="text-base mt-3 whitespace-pre-wrap break-words">
@@ -189,7 +189,7 @@ export default function CoachMessagesPage() {
 
               <p className={`inline-block text-xs font-semibold rounded-full px-3 py-1 mt-3 ${st.cls}`}>{st.label}</p>
               {r.forward_status === "failed" && r.forward_error && (
-                <p className="text-text-muted text-xs mt-2 break-words">Why: {r.forward_error}</p>
+                <p className="text-[#9A918A] text-xs mt-2 break-words">Why: {r.forward_error}</p>
               )}
 
               <div className="grid grid-cols-2 gap-2 mt-3">
@@ -197,7 +197,7 @@ export default function CoachMessagesPage() {
                   href={`https://wa.me/${r.from_phone}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-12 rounded-xl bg-[#25D366] text-black font-bold text-base flex items-center justify-center gap-2"
+                  className="h-12 rounded-[14px] bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-5 h-5" /> Reply
                 </a>
@@ -206,12 +206,12 @@ export default function CoachMessagesPage() {
                     type="button"
                     disabled={busyId === r.id}
                     onClick={() => retry(r.id)}
-                    className="h-12 rounded-xl bg-accent-orange text-black font-bold text-base flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                    className="h-12 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     <RefreshCw className="w-5 h-5" /> Send again
                   </button>
                 ) : (
-                  <span className="h-12 rounded-xl bg-white/5 text-text-muted text-sm flex items-center justify-center">Saved ✅</span>
+                  <span className="h-12 rounded-[14px] bg-white/5 text-[#9A918A] text-sm flex items-center justify-center">Saved ✅</span>
                 )}
               </div>
             </div>
@@ -219,6 +219,6 @@ export default function CoachMessagesPage() {
         })
       )}
       <MessageAnyNumberModal isOpen={isMessageAnyOpen} onClose={() => setIsMessageAnyOpen(false)} onSent={load} />
-    </main>
+    </div></main>
   )
 }

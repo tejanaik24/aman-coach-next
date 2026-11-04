@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { SheetTop, useEscapeClose } from "@/components/coach/HomeSheet"
 import { format } from "date-fns"
 import { MessageCircle } from "lucide-react"
 import toast from "react-hot-toast"
@@ -40,6 +41,7 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
   const [date, setDate] = useState(dayStr(7))
   const [note, setNote] = useState("")
   const [saving, setSaving] = useState(false)
+  useEscapeClose(isOpen, onClose)
 
   if (!isOpen) return null
 
@@ -102,15 +104,18 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
   const canWhatsApp = Boolean(waLink(clientPhone ?? null, "hi"))
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end bg-black/70" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-end bg-black/75" onClick={onClose}>
       <div
-        className="w-full max-w-lg mx-auto rounded-t-3xl bg-bg-card border-t border-border-subtle p-5 pb-8 max-h-[92vh] overflow-y-auto"
+        className="w-full max-w-lg mx-auto rounded-t-[28px] bg-[#171412] text-white p-5 pb-8 max-h-[85vh] overflow-y-auto shadow-[0_-10px_40px_rgba(0,0,0,0.8)]"
+        role="dialog"
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <p className="text-text-muted text-sm">{clientName}</p>
-        <h3 className="font-heading italic text-2xl mb-4">Add follow-up</h3>
+        <SheetTop onClose={onClose} />
+        <p className="text-[#9A918A] text-sm">{clientName}</p>
+        <h3 className="text-xl font-semibold mb-4">Add follow-up</h3>
 
-        <p className="text-sm text-text-muted mb-2">What for?</p>
+        <p className="text-sm text-[#9A918A] mb-2">What for?</p>
         <div className="flex flex-wrap gap-2 mb-5">
           {TYPES.map((t) => (
             <button
@@ -118,7 +123,7 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
               type="button"
               onClick={() => setType(t.key)}
               className={`h-11 px-4 rounded-full font-semibold text-base cursor-pointer ${
-                type === t.key ? "bg-accent-orange text-black" : "bg-white/10 text-white"
+                type === t.key ? "bg-[#FF6A1A] text-black" : "bg-[#201C19] text-white"
               }`}
             >
               {t.label}
@@ -126,7 +131,7 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
           ))}
         </div>
 
-        <p className="text-sm text-text-muted mb-2">When?</p>
+        <p className="text-sm text-[#9A918A] mb-2">When?</p>
         <div className="flex flex-wrap gap-2 mb-3">
           {WHEN.map((w) => (
             <button
@@ -134,7 +139,7 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
               type="button"
               onClick={() => setDate(dayStr(w.days))}
               className={`h-11 px-4 rounded-full font-semibold text-base cursor-pointer ${
-                date === dayStr(w.days) ? "bg-accent-orange text-black" : "bg-white/10 text-white"
+                date === dayStr(w.days) ? "bg-[#FF6A1A] text-black" : "bg-[#201C19] text-white"
               }`}
             >
               {w.label}
@@ -146,7 +151,7 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
           value={date}
           min={dayStr(0)}
           onChange={(e) => setDate(e.target.value)}
-          className="w-full h-14 rounded-2xl bg-[#1A1A1A] border border-[#333333] px-4 text-white text-base outline-none focus:border-[#C9A84C] mb-4"
+          className="w-full h-14 rounded-[14px] bg-[#201C19] px-4 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A] mb-4"
         />
 
         <input
@@ -154,11 +159,11 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Note (optional)"
-          className="w-full h-14 rounded-2xl bg-[#1A1A1A] border border-[#333333] px-4 text-white text-base outline-none focus:border-[#C9A84C] placeholder:text-[#555555] mb-5"
+          className="w-full h-14 rounded-[14px] bg-[#201C19] px-4 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A] placeholder:text-[#9A918A] mb-5"
         />
 
         {isClose && (
-          <p className="text-accent-orange text-xs mb-3">
+          <p className="text-[#FF6A1A] text-xs mb-3">
             Reminder goes to the client 2 days before. This date is close, so it was sent now.
           </p>
         )}
@@ -168,7 +173,7 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
             type="button"
             disabled={saving || !date}
             onClick={() => save(false)}
-            className="w-full h-14 rounded-2xl bg-[#C9A84C] text-black font-bold text-lg disabled:opacity-60 cursor-pointer"
+            className="w-full h-14 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-base disabled:opacity-60 cursor-pointer"
           >
             {saving ? "Saving…" : "Save follow-up"}
           </button>
@@ -177,14 +182,14 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
               type="button"
               disabled={saving || !date}
               onClick={() => save(true)}
-              className="w-full h-14 rounded-2xl bg-[#25D366] text-black font-bold text-base flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+              className="w-full h-14 rounded-[14px] bg-[#25D366] text-black font-bold text-base flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
             >
               <MessageCircle className="size-5" />
               Save &amp; Send on WhatsApp now
             </button>
           )}
         </div>
-        <p className="text-text-muted text-xs mt-3 text-center">
+        <p className="text-[#9A918A] text-xs mt-3 text-center">
           Follow-ups show in Quick Manage and you can send the WhatsApp message anytime with one tap.
         </p>
       </div>

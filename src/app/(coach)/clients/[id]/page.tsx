@@ -132,14 +132,15 @@ function getInitials(name: string): string {
 }
 
 function statusBadge(status: string): string {
-  if (status === "active") return "bg-accent-orange text-bg-primary"
-  return "bg-bg-elevated text-text-muted"
+  if (status === "active") return "bg-[#3DD68C]/20 text-[#3DD68C]"
+  if (status === "paused") return "bg-[#F5B544]/20 text-[#F5B544]"
+  return "bg-white/10 text-[#B8B0A9]"
 }
 
 function feeStatusBadge(status: string): string {
-  if (status === "paid") return "bg-accent-orange/15 border border-accent-orange/30 text-accent-orange"
-  if (status === "overdue") return "bg-danger/10 border border-danger/30 text-danger"
-  return "bg-bg-elevated text-text-muted"
+  if (status === "paid") return "bg-[#3DD68C]/15 text-[#3DD68C]"
+  if (status === "overdue") return "bg-[#FF5A4E]/15 text-[#FF5A4E]"
+  return "bg-[#201C19] text-[#B8B0A9]"
 }
 
 function ScoreBar({ label, value }: { label: string; value: number | null }) {
@@ -148,18 +149,18 @@ function ScoreBar({ label, value }: { label: string; value: number | null }) {
   return (
     <div>
       <div className="flex justify-between text-xs mb-1">
-        <span className="text-text-muted">{label}</span>
-        <span className="text-text-primary font-bold">{value}/10</span>
+        <span className="text-[#9A918A]">{label}</span>
+        <span className="text-white font-bold">{value}/10</span>
       </div>
-      <div className="h-1.5 bg-bg-elevated rounded-full overflow-hidden">
-        <div className="h-full rounded-full bg-accent-orange transition-all" style={{ width: `${pct}%` }} />
+      <div className="h-1.5 bg-[#201C19] rounded-full overflow-hidden">
+        <div className="h-full rounded-full bg-[#FF6A1A] transition-all" style={{ width: `${pct}%` }} />
       </div>
     </div>
   )
 }
 
 function Skeleton({ className }: { className?: string }) {
-  return <div className={`skeleton-pulse rounded ${className ?? ""}`} />
+  return <div className={`animate-pulse rounded-lg bg-[#201C19] ${className ?? ""}`} />
 }
 
 export default function ClientDetailPage() {
@@ -537,21 +538,22 @@ export default function ClientDetailPage() {
   ]
 
   return (
-    <div className="bg-bg-primary min-h-full pb-24">
-      {/* Hero header */}
-      <div className="relative w-full h-[220px] overflow-hidden bg-bg-elevated">
+    <div className="bg-[#0E0C0B] text-white min-h-screen overflow-x-hidden pb-44">
+      {/* Hero header (photo kept, shorter, dark gradient for readable name) */}
+      <div className="relative w-full h-[200px] overflow-hidden bg-[#171412]">
         {avatarUrl ? (
           <img src={avatarUrl} alt={name} className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-accent-orange font-heading font-bold text-6xl">{name !== "Unknown" ? getInitials(name) : ""}</span>
+            <span className="text-[#FF6A1A] font-heading font-bold text-6xl">{name !== "Unknown" ? getInitials(name) : ""}</span>
           </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-bg-primary via-black/30 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0E0C0B] via-black/40 to-transparent" />
 
         <button
           onClick={() => router.push("/clients")}
-          className="absolute top-4 left-4 w-9 h-9 rounded-full bg-black/50 backdrop-blur-md border border-white/10 flex items-center justify-center text-text-primary cursor-pointer"
+          aria-label="Back to clients"
+          className="absolute top-3 left-4 size-11 rounded-full bg-black/70 flex items-center justify-center text-white cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
         </button>
@@ -562,49 +564,49 @@ export default function ClientDetailPage() {
           ) : (
             <>
               {client && (
-                <span className={`text-[9px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider ${statusBadge(client.status)}`}>
-                  {client.status} Client
+                <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full capitalize ${statusBadge(client.status)}`}>
+                  {client.status === "inactive" ? "Stopped" : client.status}
                 </span>
               )}
-              <h2 className="font-heading font-bold text-xl text-text-primary tracking-tight mt-2.5 leading-none">{name}</h2>
-              {client?.goal && <p className="text-[10px] text-text-muted font-bold mt-1">Goal: {client.goal}</p>}
+              <h2 className="text-2xl font-semibold text-white mt-2 leading-tight break-words">{name}</h2>
+              {client?.goal && <p className="text-xs text-[#B8B0A9] font-medium mt-1">Goal: {client.goal}</p>}
             </>
           )}
         </div>
       </div>
 
-      <div className="px-5 pt-5 flex flex-col gap-5">
+      <div className="px-5 pt-5 flex flex-col gap-5 max-w-lg mx-auto">
         {/* Quick actions: talk, call, follow-up */}
         {!isLoading && (
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-2">
             {waHref ? (
-              <a href={waHref} target="_blank" rel="noopener noreferrer" className="h-14 rounded-2xl bg-[#25D366] text-black font-bold text-sm flex items-center justify-center gap-1.5">
-                <MessageCircle className="size-5" /> WhatsApp
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="h-14 rounded-[14px] bg-[#25D366] text-black font-bold text-[13px] px-1 flex items-center justify-center gap-1">
+                <MessageCircle className="size-4" /> WhatsApp
               </a>
             ) : (
-              <span className="h-14 rounded-2xl bg-white/5 text-text-muted text-sm flex items-center justify-center">No number</span>
+              <span className="h-14 rounded-[14px] bg-white/5 text-[#9A918A] text-sm flex items-center justify-center">No number</span>
             )}
             {phone ? (
-              <a href={`tel:${phone}`} className="h-14 rounded-2xl bg-white/10 text-white font-bold text-sm flex items-center justify-center gap-1.5">
-                <Phone className="size-5" /> Call
+              <a href={`tel:${phone}`} className="h-14 rounded-[14px] bg-[#201C19] text-white font-bold text-[13px] px-1 flex items-center justify-center gap-1">
+                <Phone className="size-4" /> Call
               </a>
             ) : (
-              <span className="h-14 rounded-2xl bg-white/5 text-text-muted text-sm flex items-center justify-center">No number</span>
+              <span className="h-14 rounded-[14px] bg-white/5 text-[#9A918A] text-sm flex items-center justify-center">No number</span>
             )}
-            <button type="button" onClick={() => setFollowupOpen(true)} className="h-14 rounded-2xl bg-accent-orange text-black font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
-              <CalendarPlus className="size-5" /> Follow-up
+            <button type="button" onClick={() => setFollowupOpen(true)} className="h-14 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-[13px] px-1 flex items-center justify-center gap-1 cursor-pointer">
+              <CalendarPlus className="size-4" /> Follow-up
             </button>
           </div>
         )}
 
         {!isLoading && (
-          <Link href={`/messages/chats?c=${id}`} className="h-12 rounded-xl bg-white/5 border border-border-subtle text-text-primary font-semibold text-base flex items-center justify-center gap-2">
-            <MessageCircle className="size-4" /> All WhatsApp messages with {client?.profile?.name?.split(" ")[0] || "client"}
+          <Link href={`/messages/chats?c=${id}`} className="min-h-[48px] py-2 px-3 rounded-[16px] bg-[#171412] text-white font-semibold text-sm flex items-center justify-center gap-2 text-center">
+            <MessageCircle className="size-4 text-[#25D366] shrink-0" /> All WhatsApp messages with {client?.profile?.name?.split(" ")[0] || "client"}
           </Link>
         )}
 
         {!isLoading && phone && (
-          <button type="button" onClick={sendLoginLink} disabled={sendingLink} className="h-12 rounded-xl bg-white/5 border border-border-subtle text-text-primary font-semibold text-base cursor-pointer disabled:opacity-60">
+          <button type="button" onClick={sendLoginLink} disabled={sendingLink} className="min-h-[48px] rounded-[16px] bg-[#171412] text-white font-semibold text-sm cursor-pointer disabled:opacity-60">
             {sendingLink ? "Making link..." : "Send app login link on WhatsApp"}
           </button>
         )}
@@ -614,34 +616,34 @@ export default function ClientDetailPage() {
             <button
               type="button"
               onClick={() => setEditSheetOpen(true)}
-              className="h-12 rounded-xl bg-accent-orange/15 border border-accent-orange/30 text-accent-orange font-semibold text-base flex items-center justify-center gap-2 cursor-pointer"
+              className="min-h-[48px] rounded-[16px] bg-[#FF6A1A]/15 text-[#FF6A1A] font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
             >
               <Edit className="size-4" /> Edit client
             </button>
             <button
               type="button"
               onClick={() => router.push(`/questionnaire?client=${id}`)}
-              className="h-12 rounded-xl bg-white/5 border border-border-subtle text-text-primary font-semibold text-base flex items-center justify-center gap-1.5 cursor-pointer text-center px-2"
+              className="min-h-[48px] rounded-[16px] bg-[#171412] text-white font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer text-center px-2"
             >
-              <FileText className="size-4 text-accent-orange" /> Fill questionnaire
+              <FileText className="size-4 text-[#FF6A1A] shrink-0" /> Fill questionnaire
             </button>
           </div>
         )}
 
         {/* Next follow-ups */}
         {!isLoading && followups.length > 0 && (
-          <div className="rounded-2xl bg-bg-card border border-border-subtle p-4 space-y-2.5">
-            <p className="text-sm text-text-muted">Next follow-ups</p>
+          <div className="rounded-[22px] bg-[#171412] p-4 space-y-2.5">
+            <p className="text-base font-semibold text-white">Next follow-ups</p>
             {followups.slice(0, 5).map((f) => {
               // plan_update is Aman's own reminder: never offer to message the client about it
               const fWa = f.type === "plan_update" ? null : waLink(phone ?? null, buildFollowupWaText(name, f.type, f.due_date, f.note))
               const matchLog = reminderLogs.find((rl) => rl.followup_id === f.id || rl.reminder_type.includes(f.id) || (f.due_date && rl.reminder_type.includes(f.due_date)))
               return (
-                <div key={f.id} className="flex flex-col gap-1.5 text-base py-1.5 border-b border-border-subtle/50 last:border-none">
-                  <div className="flex items-center justify-between gap-2">
+                <div key={f.id} className="flex flex-col gap-1.5 text-sm p-3 rounded-[16px] bg-[#201C19]">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 pr-2 flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold">{format(new Date(f.due_date + "T00:00:00"), "d MMM")}</span>
-                      <span className="text-text-muted"> · {FOLLOWUP_LABEL[f.type] ?? "Follow-up"}{f.note ? ` · ${f.note}` : ""}</span>
+                      <span className="font-semibold text-white">{format(new Date(f.due_date + "T00:00:00"), "d MMM")}</span>
+                      <span className="text-[#B8B0A9]"> · {FOLLOWUP_LABEL[f.type] ?? "Follow-up"}{f.note ? ` · ${f.note}` : ""}</span>
                       {matchLog && (
                         <span className="inline-flex items-center ml-1">
                           <DeliveryTick status={matchLog.status} error={matchLog.error} />
@@ -653,31 +655,31 @@ export default function ClientDetailPage() {
                         href={fWa}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="px-2.5 py-1 rounded-lg bg-[#25D366] text-black text-xs font-bold flex items-center gap-1 shrink-0"
+                        className="min-h-[44px] px-3 rounded-[12px] bg-[#25D366] text-black text-xs font-bold flex items-center gap-1 shrink-0"
                       >
                         <MessageCircle className="size-3.5" /> Send on WhatsApp
                       </a>
                     )}
                   </div>
-                  <div className="flex items-center justify-end gap-3">
+                  <div className="flex items-center justify-end gap-1">
                     <button
                       type="button"
                       onClick={() => handleEditFollowupNote(f.id, f.note)}
-                      className="text-xs text-accent-orange font-semibold hover:underline cursor-pointer"
+                      className="min-h-[44px] px-3 text-xs text-[#FF6A1A] font-semibold hover:underline cursor-pointer"
                     >
                       Edit note
                     </button>
                     <button
                       type="button"
                       onClick={() => handleChangeFollowupDate(f.id, f.due_date, f.type)}
-                      className="text-xs text-accent-orange font-semibold hover:underline cursor-pointer"
+                      className="min-h-[44px] px-3 text-xs text-[#FF6A1A] font-semibold hover:underline cursor-pointer"
                     >
                       Change date
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRemoveFollowup(f.id)}
-                      className="text-xs text-red-400 font-semibold hover:underline cursor-pointer"
+                      className="min-h-[44px] px-3 text-xs text-[#FF5A4E] font-semibold hover:underline cursor-pointer"
                     >
                       Remove
                     </button>
@@ -688,24 +690,22 @@ export default function ClientDetailPage() {
           </div>
         )}
 
-        {/* Tab bar */}
-        <div className="flex bg-bg-elevated p-1 rounded-full border border-border-subtle relative select-none">
+        {/* Tab bar: pills, scrolls sideways inside its own row only */}
+        <div role="tablist" className="-mx-5 px-5 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden select-none">
           {tabs.map((t) => {
             const isSelected = activeTab === t.key
             return (
               <button
                 key={t.key}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
                 onClick={() => setActiveTab(t.key)}
-                className="flex-1 py-3 text-center text-[11px] font-heading font-bold uppercase tracking-normal rounded-full relative z-10 cursor-pointer"
+                className={`h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  isSelected ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"
+                }`}
               >
-                {isSelected && (
-                  <motion.div
-                    layoutId="detail-active-tab"
-                    className="absolute inset-0 bg-accent-orange rounded-full"
-                    transition={{ type: "spring", stiffness: 350, damping: 28 }}
-                  />
-                )}
-                <span className={`relative z-20 ${isSelected ? "text-bg-primary" : "text-text-muted"}`}>{t.label}</span>
+                {t.label}
               </button>
             )
           })}
@@ -715,37 +715,37 @@ export default function ClientDetailPage() {
         <div>
           {activeTab === "overview" && (
               <div className="space-y-4">
-                <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4.5 space-y-3">
-                  <h3 className="font-heading font-bold text-xs text-[#181310] uppercase tracking-wider border-b border-[#181310]/[0.08] pb-2 flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-accent-orange" />
+                <div className="bg-[#171412] rounded-[22px] p-4 space-y-3">
+                  <h3 className="text-base font-semibold text-white border-b border-white/5 pb-2 flex items-center gap-1.5">
+                    <User className="w-3.5 h-3.5 text-[#FF6A1A]" />
                     Client Details
                   </h3>
                   {client && (
                     <div className="grid grid-cols-2 gap-4 text-xs font-semibold">
                       <div>
-                        <span className="text-[9px] text-[#8A7F70] uppercase">Start Date</span>
-                        <p className="font-heading font-bold text-[#181310] mt-0.5">{format(new Date(client.start_date), "d MMM yy")}</p>
+                        <span className="text-xs text-[#9A918A]">Start Date</span>
+                        <p className="font-heading font-bold text-white mt-0.5">{format(new Date(client.start_date), "d MMM yy")}</p>
                       </div>
                       <div>
-                        <span className="text-[9px] text-[#8A7F70] uppercase">Days Active</span>
-                        <p className="font-heading font-bold text-[#181310] mt-0.5">{daysActive}</p>
+                        <span className="text-xs text-[#9A918A]">Days Active</span>
+                        <p className="font-heading font-bold text-white mt-0.5">{daysActive}</p>
                       </div>
                       <div>
-                        <span className="text-[9px] text-[#8A7F70] uppercase">Package</span>
-                        <p className="font-heading font-bold text-[#181310] mt-0.5">{client.package_name ?? "—"}</p>
+                        <span className="text-xs text-[#9A918A]">Package</span>
+                        <p className="font-heading font-bold text-white mt-0.5">{client.package_name ?? "—"}</p>
                       </div>
                       <div>
-                        <span className="text-[9px] text-[#8A7F70] uppercase">Fee</span>
-                        <p className="font-heading font-bold text-[#181310] mt-0.5">₹{Number(client.fee_amount).toLocaleString("en-IN")}</p>
+                        <span className="text-xs text-[#9A918A]">Fee</span>
+                        <p className="font-heading font-bold text-white mt-0.5">₹{Number(client.fee_amount).toLocaleString("en-IN")}</p>
                       </div>
                       {client.end_date && (
-                        <div className="col-span-2 pt-2 border-t border-[#181310]/[0.08] flex items-center justify-between">
+                        <div className="col-span-2 pt-2 border-t border-white/5 flex items-center justify-between">
                           <div>
-                            <span className="text-[9px] text-[#8A7F70] uppercase">Plan Ends</span>
-                            <p className="font-heading font-bold text-[#181310] mt-0.5">
+                            <span className="text-xs text-[#9A918A]">Plan Ends</span>
+                            <p className="font-heading font-bold text-white mt-0.5">
                               {format(new Date(client.end_date + "T00:00:00"), "d MMM yyyy")}
                               {differenceInDays(new Date(client.end_date + "T00:00:00"), new Date()) <= 14 && (
-                                <span className="ml-2 text-accent-orange text-[10px] font-bold">
+                                <span className="ml-2 text-[#FF6A1A] text-[11px] font-bold">
                                   ({differenceInDays(new Date(client.end_date + "T00:00:00"), new Date()) <= 0 ? "Expired" : `Ends in ${differenceInDays(new Date(client.end_date + "T00:00:00"), new Date())}d`})
                                 </span>
                               )}
@@ -775,7 +775,7 @@ export default function ClientDetailPage() {
                                 })
                                 setPaymentModalOpen(true)
                               }}
-                              className="h-9 px-4 rounded-xl bg-accent-orange text-black font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm hover:opacity-95"
+                              className="min-h-[44px] px-4 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-xs flex items-center gap-1.5 cursor-pointer hover:opacity-95"
                             >
                               Renew Plan
                             </button>
@@ -786,36 +786,36 @@ export default function ClientDetailPage() {
                   )}
                 </div>
 
-                <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4.5 space-y-3">
-                  <div className="flex items-center justify-between border-b border-[#181310]/[0.08] pb-2">
-                    <h3 className="font-heading font-bold text-xs text-[#181310] uppercase tracking-wider flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-accent-orange" />
+                <div className="bg-[#171412] rounded-[22px] p-4 space-y-3">
+                  <div className="flex items-center justify-between border-b border-white/5 pb-2">
+                    <h3 className="text-base font-semibold text-white flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-[#FF6A1A]" />
                       Questionnaires / Joining forms
                     </h3>
                     <button
                       type="button"
                       onClick={() => router.push(`/questionnaire?client=${id}`)}
-                      className="text-xs font-bold text-accent-orange hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#FF6A1A] hover:underline cursor-pointer"
                     >
                       + Fill questionnaire
                     </button>
                   </div>
                   {joiningForms.length === 0 ? (
-                    <p className="text-[#8A7F70] text-xs">No questionnaire attached yet. Tap &ldquo;Fill questionnaire&rdquo; to fill it yourself, or attach one below.</p>
+                    <p className="text-[#9A918A] text-xs">No questionnaire attached yet. Tap &ldquo;Fill questionnaire&rdquo; to fill it yourself, or attach one below.</p>
                   ) : joiningForms.map((f) => (
-                    <button key={f.id} type="button" onClick={() => router.push(`/submissions?open=${f.id}`)} className="w-full flex items-center justify-between py-2 px-3 rounded-xl bg-[#181310]/5 text-left cursor-pointer">
-                      <span className="text-[#181310] text-sm font-semibold">{f.form_type === "antenatal_joining" ? "AN-PN Questionnaire" : "Lifestyle & Health Questionnaire"}</span>
-                      <span className="text-accent-orange text-xs font-bold">{format(new Date(f.submitted_at), "d MMM yyyy")} · View →</span>
+                    <button key={f.id} type="button" onClick={() => router.push(`/submissions?open=${f.id}`)} className="w-full flex items-center justify-between gap-2 min-h-[44px] py-2 px-3 rounded-[16px] bg-[#201C19] text-left cursor-pointer">
+                      <span className="text-white text-sm font-semibold">{f.form_type === "antenatal_joining" ? "AN-PN Questionnaire" : "Lifestyle & Health Questionnaire"}</span>
+                      <span className="text-[#FF6A1A] text-xs font-bold">{format(new Date(f.submitted_at), "d MMM yyyy")} · View →</span>
                     </button>
                   ))}
                   {unattachedForms.length > 0 && (
-                    <div className="pt-2 border-t border-[#181310]/[0.08] space-y-1.5">
-                      <p className="text-[11px] font-bold text-[#8A7F70] uppercase tracking-wider">Attach a filled questionnaire</p>
+                    <div className="pt-2 border-t border-white/5 space-y-1.5">
+                      <p className="text-xs font-medium text-[#9A918A]">Attach a filled questionnaire</p>
                       <div className="flex gap-2">
                         <select
                           value={selectedFormId}
                           onChange={(e) => setSelectedFormId(e.target.value)}
-                          className="flex-1 min-w-0 h-10 rounded-xl bg-white border border-[#181310]/15 px-2.5 text-xs text-[#181310]"
+                          className="flex-1 min-w-0 h-11 rounded-[12px] bg-[#0E0C0B] px-2.5 text-xs text-white"
                         >
                           <option value="">Choose filled form…</option>
                           {unattachedForms.map((u) => (
@@ -828,7 +828,7 @@ export default function ClientDetailPage() {
                           type="button"
                           disabled={!selectedFormId || attachingForm}
                           onClick={handleAttachQuestionnaire}
-                          className="px-4 h-10 rounded-xl bg-accent-orange text-bg-primary text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                          className="px-4 h-11 rounded-[12px] bg-[#FF6A1A] text-black text-xs font-bold disabled:opacity-50 cursor-pointer shrink-0"
                         >
                           {attachingForm ? "Attaching…" : "Attach"}
                         </button>
@@ -838,28 +838,28 @@ export default function ClientDetailPage() {
                 </div>
 
                 {/* Client Badges & Achievements — stays dark, BadgesGrid is built for the dark theme */}
-                <div className="bg-bg-card/80 border border-border-subtle backdrop-blur-xl rounded-2xl p-4.5">
+                <div className="bg-[#171412] rounded-[22px] p-4">
                   <BadgesGrid unlockedBadges={clientBadges} title="Client Achievements" showAll={true} />
                 </div>
 
                 {activeWorkout ? (
-                  <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4.5">
+                  <div className="bg-[#171412] rounded-[22px] p-4">
                     <div className="flex items-center gap-2 mb-3">
-                      <Dumbbell className="size-4 text-accent-orange" />
-                      <span className="text-[#181310] text-xs font-bold uppercase tracking-wider">Current Workout Plan</span>
+                      <Dumbbell className="size-4 text-[#FF6A1A]" />
+                      <span className="text-white text-base font-semibold">Current Workout Plan</span>
                     </div>
-                    <p className="text-[#181310] font-heading font-bold">{activeWorkout.name}</p>
-                    <p className="text-[#8A7F70] text-xs mt-1">{activeWorkout.weeks} weeks · Created {format(new Date(activeWorkout.created_at), "d MMM yyyy")}</p>
+                    <p className="text-white font-heading font-bold">{activeWorkout.name}</p>
+                    <p className="text-[#9A918A] text-xs mt-1">{activeWorkout.weeks} weeks · Created {format(new Date(activeWorkout.created_at), "d MMM yyyy")}</p>
                   </div>
                 ) : (
-                  <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4.5 text-center">
-                    <p className="text-[#8A7F70] text-sm">No workout plan assigned</p>
+                  <div className="bg-[#171412] rounded-[22px] p-4 text-center">
+                    <p className="text-[#9A918A] text-sm">No workout plan assigned</p>
                   </div>
                 )}
 
                 {activeNutrition && (
-                  <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4.5">
-                    <p className="text-[#181310] text-xs font-bold uppercase tracking-wider mb-3">Current Nutrition Plan</p>
+                  <div className="bg-[#171412] rounded-[22px] p-4">
+                    <p className="text-white text-base font-semibold mb-3">Current Nutrition Plan</p>
                     <div className="grid grid-cols-4 gap-2 text-center">
                       {[
                         { label: "Calories", value: activeNutrition.total_calories },
@@ -867,9 +867,9 @@ export default function ClientDetailPage() {
                         { label: "Carbs", value: activeNutrition.carbs_g },
                         { label: "Fats", value: activeNutrition.fats_g },
                       ].map((m) => (
-                        <div key={m.label} className="bg-[#181310]/5 rounded-xl p-2">
-                          <p className="text-[#181310] text-sm font-heading font-bold">{m.value ?? "—"}</p>
-                          <p className="text-[#8A7F70] text-[9px] mt-0.5">{m.label}</p>
+                        <div key={m.label} className="bg-[#201C19] rounded-[16px] p-2">
+                          <p className="text-white text-sm font-heading font-bold">{m.value ?? "—"}</p>
+                          <p className="text-[#9A918A] text-[11px] mt-0.5">{m.label}</p>
                         </div>
                       ))}
                     </div>
@@ -878,29 +878,29 @@ export default function ClientDetailPage() {
 
                 {/* Measurements progress table */}
                 {checkins.some((c) => c.form_data?.measurements) && (
-                  <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4.5 space-y-3.5">
-                    <h3 className="font-heading font-bold text-xs text-[#181310] uppercase tracking-wider border-b border-[#181310]/[0.08] pb-2 flex items-center gap-1.5">
-                      <FileText className="w-3.5 h-3.5 text-accent-orange" />
+                  <div className="bg-[#171412] rounded-[22px] p-4 space-y-3.5">
+                    <h3 className="text-base font-semibold text-white border-b border-white/5 pb-2 flex items-center gap-1.5">
+                      <FileText className="w-3.5 h-3.5 text-[#FF6A1A]" />
                       Check-in Metrics
                     </h3>
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs font-semibold">
                         <thead>
-                          <tr className="text-[9px] text-[#8A7F70] uppercase tracking-wider border-b border-[#181310]/[0.08]">
+                          <tr className="text-xs text-[#9A918A] tracking-wider border-b border-white/5">
                             <th className="py-1">Date</th>
                             <th className="py-1">Weight</th>
                             <th className="py-1">Abdomen</th>
                             <th className="py-1">Hips</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#181310]/[0.08] text-[#181310] font-heading">
+                        <tbody className="divide-y divide-white/5 text-white font-heading">
                           {[...checkins].reverse().map((c) => {
                             const m = c.form_data?.measurements
                             const abdomen = m?.abdomen ?? flatField(c, "w2_abdomen")
                             const hips = m?.hips ?? flatField(c, "w3_hips")
                             return (
                               <tr key={c.id}>
-                                <td className="py-2.5 text-[#8A7F70]">{c.week_number ? `W${c.week_number}` : format(new Date(c.submitted_at), "d MMM")}</td>
+                                <td className="py-2.5 text-[#9A918A]">{c.week_number ? `W${c.week_number}` : format(new Date(c.submitted_at), "d MMM")}</td>
                                 <td className="py-2.5">{m?.weight ?? c.weight ?? "—"}{(m?.weight ?? c.weight) ? " kg" : ""}</td>
                                 <td className="py-2.5">{abdomen ? `${abdomen} cm` : "—"}</td>
                                 <td className="py-2.5">{hips ? `${hips} cm` : "—"}</td>
@@ -918,8 +918,8 @@ export default function ClientDetailPage() {
             {activeTab === "checkins" && (
               <div className="space-y-3">
                 {checkins.length === 0 ? (
-                  <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-10 text-center">
-                    <p className="text-[#8A7F70] text-sm">No check-ins yet</p>
+                  <div className="bg-[#171412] rounded-[22px] p-10 text-center">
+                    <p className="text-[#9A918A] text-sm">No check-ins yet</p>
                   </div>
                 ) : (
                   checkins.map((c) => {
@@ -928,50 +928,50 @@ export default function ClientDetailPage() {
                       [c.adherence_workout, c.adherence_nutrition].filter((v): v is number => v !== null).reduce((a, b, _, arr) => a + b / arr.length, 0) || null
 
                     return (
-                      <div key={c.id} className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl overflow-hidden">
+                      <div key={c.id} className="bg-[#171412] rounded-[22px] overflow-hidden">
                         <button
                           onClick={() => setExpandedCheckin(isExpanded ? null : c.id)}
                           className="w-full flex items-center justify-between p-4 text-left cursor-pointer"
                         >
                           <div>
-                            <p className="text-[#181310] text-sm font-bold">{c.week_number ? `Week ${c.week_number}` : "Check-in"}</p>
-                            <p className="text-[#8A7F70] text-xs mt-0.5">{format(new Date(c.submitted_at), "d MMM yyyy, h:mm a")}</p>
+                            <p className="text-white text-sm font-bold">{c.week_number ? `Week ${c.week_number}` : "Check-in"}</p>
+                            <p className="text-[#9A918A] text-xs mt-0.5">{format(new Date(c.submitted_at), "d MMM yyyy, h:mm a")}</p>
                           </div>
                           <div className="flex items-center gap-2">
                             {c.reviewed_at ? (
-                              <span className="text-[9px] bg-accent-orange/15 border border-accent-orange/30 text-accent-orange px-2 py-0.5 rounded-full flex items-center gap-1 font-bold uppercase">
+                              <span className="text-[11px] bg-[#FF6A1A]/15 text-[#FF6A1A] px-2 py-0.5 rounded-full flex items-center gap-1 font-bold uppercase">
                                 <Check className="size-3" /> Reviewed
                               </span>
                             ) : (
-                              <span className="w-2 h-2 rounded-full bg-accent-orange" />
+                              <span className="w-2 h-2 rounded-full bg-[#FF6A1A]" />
                             )}
-                            {avgScore !== null && <span className="text-xs text-[#8A7F70] font-bold">{Math.round(avgScore)}/10</span>}
-                            {isExpanded ? <ChevronUp className="size-4 text-[#8A7F70]" /> : <ChevronDown className="size-4 text-[#8A7F70]" />}
+                            {avgScore !== null && <span className="text-xs text-[#9A918A] font-bold">{Math.round(avgScore)}/10</span>}
+                            {isExpanded ? <ChevronUp className="size-4 text-[#9A918A]" /> : <ChevronDown className="size-4 text-[#9A918A]" />}
                           </div>
                         </button>
 
                         {isExpanded && (
-                          <div className="px-4 pb-4 space-y-3 border-t border-[#181310]/[0.08] pt-3">
+                          <div className="px-4 pb-4 space-y-3 border-t border-white/5 pt-3">
                             {c.form_data && flatField(c, "t1_energy_workout") === undefined && flatField(c, "w1_weight") === undefined ? (
                               <div className="space-y-2 text-xs">
-                                <p className="text-[#8A7F70]"><span className="font-bold text-[#181310]">Workout deviation:</span> {c.form_data.training?.workout_deviation || flatField(c, "t3_workout_deviation") || "—"}</p>
-                                <p className="text-[#8A7F70]"><span className="font-bold text-[#181310]">Diet:</span> {c.form_data.diet?.diet_deviation || flatField(c, "d1_diet_deviation") || "—"}</p>
-                                <p className="text-[#8A7F70]"><span className="font-bold text-[#181310]">Sleep:</span> {c.form_data.general?.sleep_quality || flatField(c, "g2_sleep_quality") || "—"}</p>
+                                <p className="text-[#9A918A]"><span className="font-bold text-white">Workout deviation:</span> {c.form_data.training?.workout_deviation || flatField(c, "t3_workout_deviation") || "—"}</p>
+                                <p className="text-[#9A918A]"><span className="font-bold text-white">Diet:</span> {c.form_data.diet?.diet_deviation || flatField(c, "d1_diet_deviation") || "—"}</p>
+                                <p className="text-[#9A918A]"><span className="font-bold text-white">Sleep:</span> {c.form_data.general?.sleep_quality || flatField(c, "g2_sleep_quality") || "—"}</p>
                               </div>
                             ) : c.form_data ? (
                               <div className="space-y-3">
                                 {CHECKIN_SECTIONS.map((s) => (
                                   <div key={s.title} className="space-y-1.5">
-                                    <p className="text-accent-orange text-[10px] uppercase font-bold">{s.title}</p>
+                                    <p className="text-[#FF6A1A] text-xs font-semibold">{s.title}</p>
                                     {s.fields.map(([key, label]) => (
-                                      <p key={key} className="text-sm text-[#8A7F70]">
-                                        <span className="font-bold text-[#181310]">{label}:</span> {flatField(c, key) ?? "—"}
+                                      <p key={key} className="text-sm text-[#9A918A]">
+                                        <span className="font-bold text-white">{label}:</span> {flatField(c, key) ?? "—"}
                                       </p>
                                     ))}
                                   </div>
                                 ))}
                                 <div className="space-y-1.5">
-                                  <p className="text-accent-orange text-[10px] uppercase font-bold">Photos</p>
+                                  <p className="text-[#FF6A1A] text-xs font-semibold">Photos</p>
                                   {CHECKIN_PHOTOS.some(([key]) => photoPaths(c, key).length > 0) ? (
                                     <div className="flex flex-wrap gap-2">
                                       {CHECKIN_PHOTOS.flatMap(([key, label]) =>
@@ -980,7 +980,7 @@ export default function ClientDetailPage() {
                                             key={p}
                                             type="button"
                                             onClick={() => openCheckinFile(p)}
-                                            className="h-9 px-3 rounded-full border border-accent-orange/40 text-accent-orange text-xs font-bold cursor-pointer"
+                                            className="min-h-[44px] px-4 rounded-full bg-[#FF6A1A]/15 text-[#FF6A1A] text-xs font-bold cursor-pointer"
                                           >
                                             {all.length > 1 ? `${label} ${i + 1}` : label}
                                           </button>
@@ -988,7 +988,7 @@ export default function ClientDetailPage() {
                                       )}
                                     </div>
                                   ) : (
-                                    <p className="text-sm text-[#8A7F70]">No photos</p>
+                                    <p className="text-sm text-[#9A918A]">No photos</p>
                                   )}
                                 </div>
                               </div>
@@ -1000,32 +1000,32 @@ export default function ClientDetailPage() {
                             {(() => {
                               const bcaPath = bcaReportPath(c)
                               return (
-                                <div className="bg-[#181310]/5 rounded-xl p-3">
-                                  <p className="text-[#8A7F70] text-[10px] uppercase font-bold mb-1">BCA Report</p>
+                                <div className="bg-[#201C19] rounded-[16px] p-3">
+                                  <p className="text-[#9A918A] text-xs font-medium mb-1">BCA Report</p>
                                   {bcaPath ? (
                                     <button
                                       type="button"
                                       onClick={() => openCheckinFile(bcaPath)}
-                                      className="text-accent-orange text-sm font-semibold underline cursor-pointer"
+                                      className="text-[#FF6A1A] text-sm font-semibold underline cursor-pointer"
                                     >
                                       Open BCA report
                                     </button>
                                   ) : (
-                                    <p className="text-[#8A7F70] text-sm">No BCA report</p>
+                                    <p className="text-[#9A918A] text-sm">No BCA report</p>
                                   )}
                                 </div>
                               )
                             })()}
                             {c.notes && (
-                              <div className="bg-[#181310]/5 rounded-xl p-3">
-                                <p className="text-[#8A7F70] text-[10px] uppercase font-bold mb-1">Client Note</p>
-                                <p className="text-[#181310] text-sm">{c.notes}</p>
+                              <div className="bg-[#201C19] rounded-[16px] p-3">
+                                <p className="text-[#9A918A] text-xs font-medium mb-1">Client Note</p>
+                                <p className="text-white text-sm">{c.notes}</p>
                               </div>
                             )}
                             {c.coach_feedback ? (
-                              <div className="bg-accent-orange/10 border border-accent-orange/30 rounded-xl p-3">
-                                <p className="text-accent-orange text-[10px] uppercase font-bold mb-1">Your Feedback</p>
-                                <p className="text-[#181310] text-sm">{c.coach_feedback}</p>
+                              <div className="bg-[#FF6A1A]/10 rounded-[16px] p-3">
+                                <p className="text-[#FF6A1A] text-xs font-semibold mb-1">Your Feedback</p>
+                                <p className="text-white text-sm">{c.coach_feedback}</p>
                               </div>
                             ) : (
                               <div className="space-y-2">
@@ -1034,24 +1034,24 @@ export default function ClientDetailPage() {
                                   onChange={(e) => setFeedbackDraft((prev) => ({ ...prev, [c.id]: e.target.value }))}
                                   placeholder="Add your feedback..."
                                   rows={2}
-                                  className="w-full bg-[#181310]/5 border border-[#181310]/[0.08] focus:border-accent-orange rounded-xl px-3 py-2 text-[#181310] text-xs font-semibold outline-none resize-none transition-colors"
+                                  className="w-full bg-[#201C19] focus:ring-1 focus:ring-[#FF6A1A] rounded-[16px] px-3 py-2 text-white text-xs font-semibold outline-none resize-none transition-colors"
                                 />
                                 <motion.button
                                   whileTap={{ scale: 0.97 }}
                                   disabled={!feedbackDraft[c.id]?.trim() || savingFeedback === c.id}
                                   onClick={() => handleSaveFeedback(c.id)}
-                                  className="flex items-center gap-1.5 h-9 px-4 rounded-full bg-accent-orange text-bg-primary text-xs font-bold disabled:opacity-50 cursor-pointer"
+                                  className="flex items-center gap-1.5 min-h-[44px] px-5 rounded-[14px] bg-[#FF6A1A] text-black text-xs font-bold disabled:opacity-50 cursor-pointer"
                                 >
                                   <MessageSquare className="size-3" />
                                   {savingFeedback === c.id ? "Saving..." : "Add Feedback"}
                                 </motion.button>
                               </div>
                             )}
-                            <div className="pt-2 flex justify-end border-t border-[#181310]/[0.08]">
+                            <div className="pt-2 flex justify-end border-t border-white/5">
                               <button
                                 type="button"
                                 onClick={() => handleDeleteCheckin(c.id)}
-                                className="flex items-center gap-1.5 text-xs text-red-600 hover:text-red-700 font-semibold cursor-pointer py-1 px-2 rounded-lg hover:bg-red-500/10 transition-colors"
+                                className="flex items-center gap-1.5 text-xs text-[#FF5A4E] font-semibold cursor-pointer min-h-[44px] px-3 rounded-[12px] hover:bg-[#FF5A4E]/10 transition-colors"
                               >
                                 <Trash2 className="size-3.5" /> Delete check-in
                               </button>
@@ -1068,25 +1068,25 @@ export default function ClientDetailPage() {
             {activeTab === "plans" && (
               <div className="space-y-6">
                 <SendPlanPanel clientId={id} clientName={name} phone={phone} showCycle={/contest prep/i.test(`${client?.package_name ?? ""} ${client?.goal ?? ""}`)} />
-                <details className="rounded-2xl border border-border-subtle p-4">
+                <details className="rounded-[22px] bg-[#171412] p-4">
                   <summary className="text-base font-semibold cursor-pointer">Plans built inside the app (advanced)</summary>
                   <div className="mt-4">
               <div className="space-y-4">
                 <div>
-                  <p className="text-text-muted text-xs font-bold mb-2 uppercase tracking-wider">Workout Plans</p>
+                  <p className="text-[#9A918A] text-sm font-semibold mb-2">Workout Plans</p>
                   {workoutPlans.length === 0 ? (
-                    <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-6 text-center">
-                      <p className="text-[#8A7F70] text-sm">No workout plans yet</p>
+                    <div className="bg-[#171412] rounded-[22px] p-6 text-center">
+                      <p className="text-[#9A918A] text-sm">No workout plans yet</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
                       {workoutPlans.map((p) => (
-                        <div key={p.id} className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4 flex items-center justify-between">
+                        <div key={p.id} className="bg-[#171412] rounded-[22px] p-4 flex items-center justify-between">
                           <div>
-                            <p className="text-[#181310] text-sm font-bold">{p.name}</p>
-                            <p className="text-[#8A7F70] text-xs mt-0.5">{p.weeks} weeks · {format(new Date(p.created_at), "d MMM yyyy")}</p>
+                            <p className="text-white text-sm font-bold">{p.name}</p>
+                            <p className="text-[#9A918A] text-xs mt-0.5">{p.weeks} weeks · {format(new Date(p.created_at), "d MMM yyyy")}</p>
                           </div>
-                          {p.is_active && <span className="text-[9px] bg-accent-orange/15 border border-accent-orange/30 text-accent-orange px-2 py-0.5 rounded-full font-bold uppercase">Active</span>}
+                          {p.is_active && <span className="text-[11px] bg-[#FF6A1A]/15 text-[#FF6A1A] px-2 py-0.5 rounded-full font-bold uppercase">Active</span>}
                         </div>
                       ))}
                     </div>
@@ -1094,20 +1094,20 @@ export default function ClientDetailPage() {
                 </div>
 
                 <div>
-                  <p className="text-text-muted text-xs font-bold mb-2 uppercase tracking-wider">Nutrition Plans</p>
+                  <p className="text-[#9A918A] text-sm font-semibold mb-2">Nutrition Plans</p>
                   {nutritionPlans.length === 0 ? (
-                    <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-6 text-center">
-                      <p className="text-[#8A7F70] text-sm">No nutrition plans yet</p>
+                    <div className="bg-[#171412] rounded-[22px] p-6 text-center">
+                      <p className="text-[#9A918A] text-sm">No nutrition plans yet</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
                       {nutritionPlans.map((p) => (
-                        <div key={p.id} className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4 flex items-center justify-between">
+                        <div key={p.id} className="bg-[#171412] rounded-[22px] p-4 flex items-center justify-between">
                           <div>
-                            <p className="text-[#181310] text-sm font-bold">{p.total_calories ? `${p.total_calories} kcal` : "Nutrition Plan"}</p>
-                            <p className="text-[#8A7F70] text-xs mt-0.5">P {p.protein_g}g · C {p.carbs_g}g · F {p.fats_g}g</p>
+                            <p className="text-white text-sm font-bold">{p.total_calories ? `${p.total_calories} kcal` : "Nutrition Plan"}</p>
+                            <p className="text-[#9A918A] text-xs mt-0.5">P {p.protein_g}g · C {p.carbs_g}g · F {p.fats_g}g</p>
                           </div>
-                          {p.is_active && <span className="text-[9px] bg-accent-orange/15 border border-accent-orange/30 text-accent-orange px-2 py-0.5 rounded-full font-bold uppercase">Active</span>}
+                          {p.is_active && <span className="text-[11px] bg-[#FF6A1A]/15 text-[#FF6A1A] px-2 py-0.5 rounded-full font-bold uppercase">Active</span>}
                         </div>
                       ))}
                     </div>
@@ -1117,7 +1117,7 @@ export default function ClientDetailPage() {
                 <motion.button
                   whileTap={{ scale: 0.97 }}
                   onClick={() => router.push("/plans/builder")}
-                  className="w-full h-12 rounded-full bg-bg-card/80 border border-border-subtle backdrop-blur-xl text-text-primary text-sm font-bold cursor-pointer"
+                  className="w-full h-12 rounded-full bg-[#171412] text-white text-sm font-bold cursor-pointer"
                 >
                   Assign New Plan
                 </motion.button>
@@ -1129,65 +1129,65 @@ export default function ClientDetailPage() {
 
             {activeTab === "fees" && (
               <div className="space-y-3">
-                <div className="flex justify-between items-center gap-2">
+                <div className="flex flex-wrap justify-between items-center gap-2">
                   {fees.length > 0 && (
-                    <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-3.5 flex-1 grid grid-cols-2 gap-3">
+                    <div className="bg-[#171412] rounded-[22px] p-3.5 flex-1 min-w-0 grid grid-cols-2 gap-3">
                       <div>
-                        <span className="text-[#8A7F70] text-xs font-semibold block">Total Paid</span>
-                        <span className="text-accent-orange font-heading font-bold text-lg">₹{totalPaid.toLocaleString("en-IN")}</span>
+                        <span className="text-[#9A918A] text-xs font-semibold block">Total Paid</span>
+                        <span className="text-[#FF6A1A] font-heading font-bold text-lg">₹{totalPaid.toLocaleString("en-IN")}</span>
                       </div>
                       <div>
-                        <span className="text-[#8A7F70] text-xs font-semibold block">Balance Due</span>
-                        <span className="text-[#181310] font-heading font-bold text-lg">₹{totalPending.toLocaleString("en-IN")}</span>
+                        <span className="text-[#9A918A] text-xs font-semibold block">Balance Due</span>
+                        <span className="text-white font-heading font-bold text-lg">₹{totalPending.toLocaleString("en-IN")}</span>
                       </div>
                     </div>
                   )}
                   <button
                     type="button"
                     onClick={() => { setEditingFee(null); setPaymentModalOpen(true) }}
-                    className="h-14 px-5 rounded-2xl bg-accent-orange text-black font-bold text-sm flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="h-12 px-5 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     <Plus className="size-4" /> Add payment
                   </button>
                 </div>
 
                 {fees.length === 0 ? (
-                  <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-10 text-center">
-                    <p className="text-[#8A7F70] text-sm">No fee records yet</p>
+                  <div className="bg-[#171412] rounded-[22px] p-10 text-center">
+                    <p className="text-[#9A918A] text-sm">No fee records yet</p>
                   </div>
                 ) : (
                   fees.map((f) => {
                     const m = resolveFeeMetrics(f)
                     const waBill = waLink(phone ?? null, buildClientBillWaText(f))
                     return (
-                      <div key={f.id} className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4">
+                      <div key={f.id} className="bg-[#171412] rounded-[22px] p-4">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <p className="text-[#181310] font-heading font-bold text-lg">
+                              <p className="text-white font-heading font-bold text-lg">
                                 {f.status === "paid" ? `₹${m.amount.toLocaleString("en-IN")}` : `Due ₹${m.balanceDue.toLocaleString("en-IN")}`}
                               </p>
                               {f.emi_no && f.emi_total && (
-                                <span className="px-2 py-0.5 rounded-md bg-[#C9A84C]/20 text-[#856514] border border-[#C9A84C]/40 text-[10px] font-bold uppercase tracking-wider">
+                                <span className="px-2 py-0.5 rounded-full bg-[#F5B544]/15 text-[#F5B544] text-[11px] font-bold uppercase tracking-wider">
                                   EMI {f.emi_no} of {f.emi_total}
                                 </span>
                               )}
                             </div>
                             {m.pkgName && (
-                              <p className="text-[#181310] text-xs font-semibold mt-0.5 truncate">{m.pkgName}</p>
+                              <p className="text-white text-xs font-semibold mt-0.5 truncate">{m.pkgName}</p>
                             )}
-                            <p className="text-[#8A7F70] text-xs mt-0.5">
+                            <p className="text-[#9A918A] text-xs mt-0.5">
                               Invoice #{m.invNum} &middot; Due {format(new Date(f.due_date + "T00:00:00"), "d MMM yyyy")}
                             </p>
-                            {f.paid_date && <p className="text-[#181310] text-xs mt-0.5 font-semibold">Paid {format(new Date(f.paid_date + "T00:00:00"), "d MMM yyyy")}</p>}
+                            {f.paid_date && <p className="text-white text-xs mt-0.5 font-semibold">Paid {format(new Date(f.paid_date + "T00:00:00"), "d MMM yyyy")}</p>}
                           </div>
                           <div className="flex flex-col items-end gap-2 shrink-0">
-                            <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${feeStatusBadge(f.status)}`}>{f.status}</span>
+                            <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${feeStatusBadge(f.status)}`}>{f.status}</span>
                             {(f.status === "pending" || f.status === "overdue") && (
                               <motion.button
                                 whileTap={{ scale: 0.97 }}
                                 onClick={() => handleMarkAsPaid(f.id)}
-                                className="text-[10px] font-bold text-bg-primary bg-accent-orange px-2.5 py-1 rounded-full cursor-pointer"
+                                className="text-xs font-bold text-black bg-[#FF6A1A] min-h-[44px] px-4 rounded-full cursor-pointer"
                               >
                                 Mark Paid
                               </motion.button>
@@ -1196,26 +1196,26 @@ export default function ClientDetailPage() {
                         </div>
 
                         {/* Itemized Breakdown: Package Fee, Discount, Paid, Balance Due */}
-                        <div className="mt-3 rounded-xl bg-[#181310]/[0.04] border border-[#181310]/[0.08] p-2.5 grid grid-cols-4 gap-2 text-xs">
+                        <div className="mt-3 rounded-[16px] bg-[#201C19] p-3 grid grid-cols-2 gap-3 text-xs">
                           <div>
-                            <span className="text-[#8A7F70] text-[10px] block">Package Fee</span>
-                            <span className="text-[#181310] font-semibold">₹{m.packageFee.toLocaleString("en-IN")}</span>
+                            <span className="text-[#9A918A] text-[11px] block">Package Fee</span>
+                            <span className="text-white font-semibold">₹{m.packageFee.toLocaleString("en-IN")}</span>
                           </div>
                           <div>
-                            <span className="text-[#8A7F70] text-[10px] block">Discount</span>
-                            <span className="text-red-700 font-semibold">{m.discount > 0 ? `−₹${m.discount.toLocaleString("en-IN")}` : "₹0"}</span>
+                            <span className="text-[#9A918A] text-[11px] block">Discount</span>
+                            <span className="text-[#FF5A4E] font-semibold">{m.discount > 0 ? `−₹${m.discount.toLocaleString("en-IN")}` : "₹0"}</span>
                           </div>
                           <div>
-                            <span className="text-[#8A7F70] text-[10px] block">Paid</span>
-                            <span className="text-emerald-700 font-semibold">₹{m.amountPaid.toLocaleString("en-IN")}</span>
+                            <span className="text-[#9A918A] text-[11px] block">Paid</span>
+                            <span className="text-[#3DD68C] font-semibold">₹{m.amountPaid.toLocaleString("en-IN")}</span>
                           </div>
                           <div>
-                            <span className="text-[#8A7F70] text-[10px] block">Balance Due</span>
-                            <span className="text-[#181310] font-bold">₹{m.balanceDue.toLocaleString("en-IN")}</span>
+                            <span className="text-[#9A918A] text-[11px] block">Balance Due</span>
+                            <span className="text-white font-bold">₹{m.balanceDue.toLocaleString("en-IN")}</span>
                           </div>
                         </div>
 
-                        {f.notes && <p className="text-[#8A7F70] text-xs mt-2">{f.notes}</p>}
+                        {f.notes && <p className="text-[#9A918A] text-xs mt-2">{f.notes}</p>}
 
                         {/* Send bill on WhatsApp + Bill / receipt buttons (matching /fees) */}
                         <div className="flex items-center gap-2 mt-3">
@@ -1224,26 +1224,26 @@ export default function ClientDetailPage() {
                               href={waBill}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex-1 h-9 px-3 rounded-xl bg-[#181310]/10 hover:bg-[#181310]/15 text-xs font-semibold text-[#181310] flex items-center justify-center gap-1.5"
+                              className="flex-1 min-h-[44px] px-3 rounded-[14px] bg-[#201C19] hover:bg-white/10 text-xs font-semibold text-white flex items-center justify-center gap-1.5"
                             >
-                              <Send className="size-3.5 text-[#128C7E]" /> Send bill on WhatsApp
+                              <Send className="size-3.5 text-[#25D366]" /> Send bill on WhatsApp
                             </a>
                           )}
                           <button
                             type="button"
                             onClick={() => handleDownloadClientReceipt(f)}
-                            className="h-9 px-3 rounded-xl bg-[#181310]/10 hover:bg-[#181310]/15 text-xs font-semibold text-[#181310] flex items-center justify-center gap-1.5 cursor-pointer"
+                            className="min-h-[44px] px-3 rounded-[14px] bg-[#201C19] hover:bg-white/10 text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer"
                           >
-                            <Download className="size-3.5 text-accent-orange" /> Bill / receipt
+                            <Download className="size-3.5 text-[#FF6A1A]" /> Bill / receipt
                           </button>
                         </div>
 
-                        <div className="mt-3 pt-3 border-t border-[#181310]/[0.08] flex items-center justify-end gap-2">
+                        <div className="mt-3 pt-3 border-t border-white/5 flex items-center justify-end gap-2">
                           {(f.status === "paid" || m.amountPaid > 0) && (
                             <button
                               type="button"
                               onClick={() => handleUndoPaid(f.id)}
-                              className="px-3 py-1 rounded-lg bg-[#181310]/5 text-[#181310] text-xs font-semibold hover:bg-[#181310]/10 cursor-pointer"
+                              className="px-4 min-h-[44px] rounded-[14px] bg-[#201C19] text-white text-xs font-semibold hover:bg-white/10 cursor-pointer"
                             >
                               Undo payment
                             </button>
@@ -1251,14 +1251,14 @@ export default function ClientDetailPage() {
                           <button
                             type="button"
                             onClick={() => { setEditingFee(m.mapped); setPaymentModalOpen(true) }}
-                            className="px-3 py-1 rounded-lg bg-[#181310]/5 text-[#181310] text-xs font-semibold hover:bg-[#181310]/10 cursor-pointer"
+                            className="px-4 min-h-[44px] rounded-[14px] bg-[#201C19] text-white text-xs font-semibold hover:bg-white/10 cursor-pointer"
                           >
                             Edit bill
                           </button>
                           <button
                             type="button"
                             onClick={() => handleDeleteFee(f.id)}
-                            className="px-3 py-1 rounded-lg bg-red-100 text-red-700 text-xs font-semibold hover:bg-red-200 cursor-pointer"
+                            className="px-4 min-h-[44px] rounded-[14px] bg-[#FF5A4E]/15 text-[#FF5A4E] text-xs font-semibold hover:bg-[#FF5A4E]/25 cursor-pointer"
                           >
                             Delete
                           </button>
@@ -1273,8 +1273,8 @@ export default function ClientDetailPage() {
             {activeTab === "history" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between pb-1">
-                  <h3 className="font-heading font-bold text-sm text-[#181310] uppercase tracking-wider">Client Activity Timeline</h3>
-                  <span className="text-xs text-[#8A7F70]">Newest first</span>
+                  <h3 className="text-base font-semibold text-white">Client Activity Timeline</h3>
+                  <span className="text-xs text-[#9A918A]">Newest first</span>
                 </div>
 
                 {(() => {
@@ -1289,7 +1289,7 @@ export default function ClientDetailPage() {
                         title: `Payment received: ₹${Number(f.amount_paid || f.amount).toLocaleString("en-IN")}`,
                         subtitle: `Invoice #${f.invoice_number || "—"}${f.package_name ? ` · ${f.package_name}` : ""}`,
                         badge: "Paid",
-                        color: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
+                        color: "bg-emerald-500/15 text-[#3DD68C]",
                       })
                     }
                     const emiPart = f.emi_no && f.emi_total ? ` · EMI ${f.emi_no} of ${f.emi_total}` : ""
@@ -1299,7 +1299,7 @@ export default function ClientDetailPage() {
                       title: `Bill ₹${Number(f.amount).toLocaleString("en-IN")}${emiPart} · ${f.status}`,
                       subtitle: `Invoice #${f.invoice_number || "—"}${f.package_name ? ` · ${f.package_name}` : ""}${f.notes ? ` · ${f.notes}` : ""}`,
                       badge: "Bill",
-                      color: "bg-[#C9A84C]/15 text-[#856514] border-[#C9A84C]/30",
+                      color: "bg-[#F5B544]/15 text-[#F5B544]",
                     })
                   }
 
@@ -1310,7 +1310,7 @@ export default function ClientDetailPage() {
                       title: `Workout plan assigned: ${wp.name || "Workout Plan"}`,
                       subtitle: `${wp.weeks ? `${wp.weeks} weeks` : "Active plan"}`,
                       badge: "Workout",
-                      color: "bg-accent-orange/15 text-accent-orange border-accent-orange/30",
+                      color: "bg-[#FF6A1A]/15 text-[#FF6A1A]",
                     })
                   }
 
@@ -1321,7 +1321,7 @@ export default function ClientDetailPage() {
                       title: "Diet plan assigned",
                       subtitle: `${np.total_calories ? `${np.total_calories} kcal · ` : ""}P: ${np.protein_g ?? "—"}g, C: ${np.carbs_g ?? "—"}g, F: ${np.fats_g ?? "—"}g`,
                       badge: "Diet",
-                      color: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30",
+                      color: "bg-emerald-500/15 text-[#3DD68C]",
                     })
                   }
 
@@ -1332,7 +1332,7 @@ export default function ClientDetailPage() {
                       title: `Check-in submitted${chk.weight ? ` (${chk.weight} kg)` : ""}`,
                       subtitle: chk.coach_feedback ? `Reviewed by Aman: "${chk.coach_feedback.slice(0, 60)}…"` : "Awaiting review",
                       badge: "Check-in",
-                      color: "bg-blue-500/15 text-blue-700 border-blue-500/30",
+                      color: "bg-blue-500/15 text-blue-300",
                     })
                   }
 
@@ -1344,7 +1344,7 @@ export default function ClientDetailPage() {
                       title: label,
                       subtitle: `${fu.note ? `Note: ${fu.note} · ` : ""}${fu.done_at ? `Done ${format(new Date(fu.done_at), "d MMM yyyy")}` : "Open"}`,
                       badge: "Follow-up",
-                      color: "bg-purple-500/15 text-purple-700 border-purple-500/30",
+                      color: "bg-purple-500/15 text-purple-300",
                     })
                   }
 
@@ -1364,7 +1364,7 @@ export default function ClientDetailPage() {
                       status: rl.status,
                       error: rl.error,
                       badge: "WhatsApp",
-                      color: rl.status === "failed" ? "bg-red-500/15 text-red-500 border-red-500/30" : "bg-[#25D366]/15 text-[#128C7E] border-[#25D366]/30",
+                      color: rl.status === "failed" ? "bg-red-500/15 text-red-500" : "bg-[#25D366]/15 text-[#25D366] border-[#25D366]/30",
                     })
                   }
 
@@ -1373,8 +1373,8 @@ export default function ClientDetailPage() {
 
                   if (items.length === 0) {
                     return (
-                      <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-10 text-center">
-                        <p className="text-[#8A7F70] text-sm">No activity recorded yet</p>
+                      <div className="bg-[#171412] rounded-[22px] p-10 text-center">
+                        <p className="text-[#9A918A] text-sm">No activity recorded yet</p>
                       </div>
                     )
                   }
@@ -1382,19 +1382,19 @@ export default function ClientDetailPage() {
                   return (
                     <div className="space-y-2.5">
                       {items.map((it) => (
-                        <div key={it.id} className="bg-[#F3EDE2] shadow-[0_12px_30px_-15px_rgba(0,0,0,0.3)] rounded-2xl p-3.5 flex items-start justify-between gap-3">
+                        <div key={it.id} className="bg-[#171412] rounded-[22px] p-3.5 flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <span className={`text-[9px] font-bold px-2 py-0.5 rounded border uppercase tracking-wider ${it.color}`}>
+                              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${it.color}`}>
                                 {it.badge}
                               </span>
-                              <p className="text-xs font-bold text-[#181310] truncate">{it.title}</p>
+                              <p className="text-xs font-bold text-white truncate">{it.title}</p>
                               {it.status && <DeliveryTick status={it.status || undefined} error={it.error || undefined} />}
                             </div>
-                            {it.subtitle && <p className="text-[#8A7F70] text-[11px] mt-1 line-clamp-1">{it.subtitle}</p>}
+                            {it.subtitle && <p className="text-[#9A918A] text-[11px] mt-1 line-clamp-1">{it.subtitle}</p>}
                           </div>
                           <div className="text-right shrink-0">
-                            <span className="text-[11px] font-semibold text-[#8A7F70]">
+                            <span className="text-[11px] font-semibold text-[#9A918A]">
                               {it.date ? format(new Date(it.date.slice(0, 10) + "T00:00:00"), "d MMM yyyy") : "—"}
                             </span>
                           </div>

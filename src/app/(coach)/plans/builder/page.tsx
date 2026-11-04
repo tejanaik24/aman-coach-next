@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useCallback, type FormEvent } from "react"
 import { useRouter } from "next/navigation"
-import { motion, AnimatePresence } from "motion/react"
-import { Dumbbell, Apple, Plus, X, Pencil, Trash2 } from "lucide-react"
+import { motion } from "motion/react"
+import { Dumbbell, Apple, Plus, Pencil, Trash2 } from "lucide-react"
 import { format } from "date-fns"
 import { createClient } from "@/lib/supabase/client"
 import toast from "react-hot-toast"
 import { useStaggerReveal } from "@/hooks/useStaggerReveal"
+import HomeSheet from "@/components/coach/HomeSheet"
 import type { Client, WorkoutPlan, NutritionPlan, Profile } from "@/types"
 
 type TabKey = "workout" | "nutrition"
@@ -26,11 +27,13 @@ interface ClientOption {
 }
 
 function PlanSkeleton() {
-  return <div className="bg-bg-card rounded-2xl h-20 skeleton-pulse" />
+  return <div className="bg-[#171412] rounded-[22px] h-20 animate-pulse" />
 }
 
 const inputClass =
-  "w-full bg-bg-elevated border border-border-subtle focus:border-accent-orange rounded-xl h-14 px-4 text-text-primary outline-none transition-colors placeholder:text-text-muted/60 text-sm font-semibold"
+  "w-full bg-[#201C19] focus:ring-1 focus:ring-[#FF6A1A] rounded-[14px] h-14 px-4 text-white outline-none placeholder:text-[#9A918A] text-sm font-medium"
+
+const labelClass = "text-xs font-medium text-[#9A918A] mb-1.5 block"
 
 export default function PlansPage() {
   const router = useRouter()
@@ -251,60 +254,68 @@ export default function PlansPage() {
   ]
 
   return (
-    <div className="relative min-h-full bg-bg-primary">
-      <div className="ghost-bg" style={{ backgroundImage: "url(/images/backgrounds/ghost-plans.jpg)" }} />
-      <div className="grain-overlay" />
-      <div className="relative z-10 px-5 pt-2 space-y-5 pb-8">
-      <h2 className="font-heading font-bold text-xl text-text-primary tracking-tight">
-        Plans Builder
-      </h2>
+    <div className="relative min-h-screen bg-[#0E0C0B] text-white overflow-x-hidden">
+      <div className="px-5 pt-6 space-y-5 pb-44 max-w-lg mx-auto">
+      {/* Top banner: the plans photo, kept, with a dark gradient so the title reads */}
+      <div className="relative h-[160px] rounded-[22px] overflow-hidden bg-[#171412]">
+        <img
+          src="/images/backgrounds/ghost-plans.jpg"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-top"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0E0C0B] via-black/50 to-transparent" />
+        <div className="absolute bottom-4 left-5 right-5">
+          <h1 className="text-2xl font-semibold text-white leading-tight">Plans Builder</h1>
+          <p className="text-sm text-[#B8B0A9] mt-0.5">Make a workout or diet plan for a client</p>
+        </div>
+      </div>
 
-      {/* Create action bento */}
-      <div className="grid grid-cols-2 gap-3.5">
+      {/* Create action cards */}
+      <div className="grid grid-cols-2 gap-3">
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={() => openModal("workout")}
-          className="relative rounded-2xl bg-bg-card border border-border-subtle backdrop-blur-xl p-4 h-[110px] flex flex-col justify-between text-left cursor-pointer"
+          className="relative rounded-[22px] bg-[#171412] p-4 min-h-[120px] flex flex-col justify-between text-left cursor-pointer"
         >
-          <Dumbbell className="w-6 h-6 text-accent-orange" />
-          <span className="font-heading font-bold text-xs text-text-primary uppercase leading-tight">Create<br />Workout Plan</span>
-          <div className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-accent-orange flex items-center justify-center">
-            <Plus className="w-4 h-4 text-bg-primary" />
+          <Dumbbell className="w-6 h-6 text-[#FF6A1A]" />
+          <span className="text-sm font-semibold text-white leading-tight pr-10">Create workout plan</span>
+          <div className="absolute bottom-3 right-3 size-9 rounded-full bg-[#FF6A1A] flex items-center justify-center">
+            <Plus className="w-5 h-5 text-black" />
           </div>
         </motion.button>
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={() => openModal("nutrition")}
-          className="relative rounded-2xl bg-accent-orange/10 border border-accent-orange/40 shadow-[0_0_24px_rgba(255,106,26,0.15)] backdrop-blur-xl p-4 h-[110px] flex flex-col justify-between text-left cursor-pointer"
+          className="relative rounded-[22px] bg-[#171412] p-4 min-h-[120px] flex flex-col justify-between text-left cursor-pointer"
         >
-          <Apple className="w-6 h-6 text-accent-orange" />
-          <span className="font-heading font-bold text-xs text-text-primary uppercase leading-tight">Create<br />Diet Plan</span>
-          <div className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-accent-orange flex items-center justify-center">
-            <Plus className="w-4 h-4 text-bg-primary" />
+          <Apple className="w-6 h-6 text-[#FF6A1A]" />
+          <span className="text-sm font-semibold text-white leading-tight pr-10">Create diet plan</span>
+          <div className="absolute bottom-3 right-3 size-9 rounded-full bg-[#FF6A1A] flex items-center justify-center">
+            <Plus className="w-5 h-5 text-black" />
           </div>
         </motion.button>
       </div>
 
       {/* Tabs */}
-      <div className="flex bg-bg-elevated p-1 rounded-full border border-border-subtle select-none">
+      <div className="flex gap-2 select-none">
         {tabs.map((t) => {
           const isSelected = tab === t.key
           return (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`flex-1 h-9 rounded-full text-xs font-heading font-bold uppercase tracking-wide flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-                isSelected ? "bg-accent-orange text-bg-primary" : "text-text-muted"
+              className={`h-11 px-5 rounded-full text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                isSelected ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"
               }`}
             >
-              <t.icon className="size-3.5" />
+              <t.icon className="size-4" />
               {t.label}
             </button>
           )
         })}
       </div>
 
-      <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider -mb-2">Active Client Plans</p>
+      <h2 className="text-base font-semibold text-white">Active Client Plans</h2>
 
       {/* Content */}
       {isLoading ? (
@@ -313,11 +324,11 @@ export default function PlansPage() {
         </div>
       ) : tab === "workout" ? (
         workoutPlans.length === 0 ? (
-          <div className="bg-bg-card/80 border border-border-subtle backdrop-blur-xl rounded-2xl py-16 flex flex-col items-center gap-4">
-            <Dumbbell className="size-12 text-text-muted/40" />
+          <div className="bg-[#171412] rounded-[22px] py-12 flex flex-col items-center gap-3 px-4">
+            <Dumbbell className="size-10 text-[#9A918A]" />
             <div className="text-center">
-              <p className="text-text-primary font-heading font-bold">No workout plans yet</p>
-              <p className="text-sm text-text-muted mt-1">Create one above</p>
+              <p className="text-white font-semibold">No workout plans yet</p>
+              <p className="text-sm text-[#9A918A] mt-1">Create one above</p>
             </div>
           </div>
         ) : (
@@ -327,36 +338,36 @@ export default function PlansPage() {
                 key={plan.id}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => router.push(`/plans/workout/${plan.id}`)}
-                className="reveal-item bg-bg-card/80 border border-border-subtle backdrop-blur-xl rounded-2xl p-4 cursor-pointer flex items-center gap-3"
+                className="reveal-item bg-[#171412] rounded-[22px] p-4 cursor-pointer flex items-center gap-3"
               >
-                <div className="w-10 h-10 rounded-full bg-bg-elevated flex items-center justify-center flex-shrink-0 border border-accent-orange/30">
-                  <span className="text-accent-orange text-xs font-heading font-bold">{plan.clientName.slice(0, 2).toUpperCase()}</span>
+                <div className="size-11 rounded-full bg-[#201C19] flex items-center justify-center flex-shrink-0">
+                  <span className="text-[#B8B0A9] text-xs font-semibold">{plan.clientName.slice(0, 2).toUpperCase()}</span>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-text-primary font-heading font-bold text-xs truncate">{plan.name}</p>
-                  <p className="text-text-muted text-[10px] mt-0.5">Assigned: {plan.clientName}</p>
+                  <p className="text-white font-semibold text-sm truncate">{plan.name}</p>
+                  <p className="text-[#9A918A] text-xs mt-0.5 truncate">Assigned: {plan.clientName}</p>
+                  <span className={`inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                    plan.is_active ? "bg-[#3DD68C]/15 text-[#3DD68C]" : "bg-white/10 text-[#B8B0A9]"
+                  }`}>
+                    {plan.is_active ? "Active" : "Inactive"}
+                  </span>
                 </div>
-                <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0 ${
-                  plan.is_active ? "bg-accent-orange/15 border border-accent-orange/30 text-accent-orange" : "bg-bg-elevated text-text-muted"
-                }`}>
-                  {plan.is_active ? "Active" : "Inactive"}
-                </span>
-                <div className="flex items-center gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
                     onClick={() => openEditWorkout(plan)}
                     aria-label="Edit plan"
-                    className="w-7 h-7 rounded-full bg-bg-elevated border border-border-subtle flex items-center justify-center text-text-muted hover:text-accent-orange cursor-pointer transition-colors"
+                    className="size-11 rounded-full bg-[#201C19] flex items-center justify-center text-[#B8B0A9] hover:text-[#FF6A1A] cursor-pointer transition-colors"
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => deleteWorkoutPlan(plan)}
                     aria-label="Delete plan"
-                    className="w-7 h-7 rounded-full bg-bg-elevated border border-border-subtle flex items-center justify-center text-red-400 hover:bg-red-950/60 cursor-pointer transition-colors"
+                    className="size-11 rounded-full bg-[#FF5A4E]/15 flex items-center justify-center text-[#FF5A4E] cursor-pointer transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </motion.div>
@@ -364,11 +375,11 @@ export default function PlansPage() {
           </div>
         )
       ) : nutritionPlans.length === 0 ? (
-        <div className="bg-bg-card/80 border border-border-subtle backdrop-blur-xl rounded-2xl py-16 flex flex-col items-center gap-4">
-          <Apple className="size-12 text-text-muted/40" />
+        <div className="bg-[#171412] rounded-[22px] py-12 flex flex-col items-center gap-3 px-4">
+          <Apple className="size-10 text-[#9A918A]" />
           <div className="text-center">
-            <p className="text-text-primary font-heading font-bold">No diet plans yet</p>
-            <p className="text-sm text-text-muted mt-1">Create one above</p>
+            <p className="text-white font-semibold">No diet plans yet</p>
+            <p className="text-sm text-[#9A918A] mt-1">Create one above</p>
           </div>
         </div>
       ) : (
@@ -378,155 +389,129 @@ export default function PlansPage() {
               key={plan.id}
               whileTap={{ scale: 0.98 }}
               onClick={() => router.push(`/plans/nutrition/${plan.id}`)}
-              className="reveal-item bg-bg-card/80 border border-border-subtle backdrop-blur-xl rounded-2xl p-4 cursor-pointer"
+              className="reveal-item bg-[#171412] rounded-[22px] p-4 cursor-pointer"
             >
               <div className="flex items-start justify-between gap-2">
-                <p className="text-text-primary font-heading font-bold text-xs">{plan.clientName}</p>
-                <div className="flex items-center gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-                  <span className={`text-[9px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0 ${
-                    plan.is_active ? "bg-accent-orange/15 border border-accent-orange/30 text-accent-orange" : "bg-bg-elevated text-text-muted"
+                <div className="min-w-0">
+                  <p className="text-white font-semibold text-sm truncate">{plan.clientName}</p>
+                  <span className={`inline-block mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                    plan.is_active ? "bg-[#3DD68C]/15 text-[#3DD68C]" : "bg-white/10 text-[#B8B0A9]"
                   }`}>
                     {plan.is_active ? "Active" : "Inactive"}
                   </span>
+                </div>
+                <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
                     onClick={() => openEditDiet(plan)}
                     aria-label="Edit diet plan"
-                    className="w-7 h-7 rounded-full bg-bg-elevated border border-border-subtle flex items-center justify-center text-text-muted hover:text-accent-orange cursor-pointer transition-colors"
+                    className="size-11 rounded-full bg-[#201C19] flex items-center justify-center text-[#B8B0A9] hover:text-[#FF6A1A] cursor-pointer transition-colors"
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={() => deleteDietPlan(plan)}
                     aria-label="Delete diet plan"
-                    className="w-7 h-7 rounded-full bg-bg-elevated border border-border-subtle flex items-center justify-center text-red-400 hover:bg-red-950/60 cursor-pointer transition-colors"
+                    className="size-11 rounded-full bg-[#FF5A4E]/15 flex items-center justify-center text-[#FF5A4E] cursor-pointer transition-colors"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
               <div className="flex flex-wrap gap-1.5 mt-2.5">
                 {plan.total_calories !== null && (
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-accent-orange/15 text-accent-orange">{plan.total_calories} kcal</span>
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FF6A1A]/15 text-[#FF6A1A] tabular-nums">{plan.total_calories} kcal</span>
                 )}
-                {plan.protein_g !== null && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-bg-elevated text-text-primary">P {plan.protein_g}g</span>}
-                {plan.carbs_g !== null && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-bg-elevated text-text-primary">C {plan.carbs_g}g</span>}
-                {plan.fats_g !== null && <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-bg-elevated text-text-primary">F {plan.fats_g}g</span>}
+                {plan.protein_g !== null && <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#201C19] text-white tabular-nums">P {plan.protein_g}g</span>}
+                {plan.carbs_g !== null && <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#201C19] text-white tabular-nums">C {plan.carbs_g}g</span>}
+                {plan.fats_g !== null && <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#201C19] text-white tabular-nums">F {plan.fats_g}g</span>}
               </div>
-              <p className="text-text-muted text-[10px] mt-2">{format(new Date(plan.created_at), "d MMM yyyy")}</p>
+              <p className="text-[#9A918A] text-xs mt-2">{format(new Date(plan.created_at), "d MMM yyyy")}</p>
             </motion.div>
           ))}
         </div>
       )}
 
       {/* Create Plan Modal */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/70 z-50"
-              onClick={closeModal}
-            />
-            <motion.div
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 350 }}
-              className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-bg-surface border-t border-border-subtle rounded-t-3xl z-50 max-h-[85vh] flex flex-col"
+      <HomeSheet
+        open={isModalOpen}
+        onClose={closeModal}
+        title={`${editingId ? "Edit" : "Create"} ${modalType === "workout" ? "Workout" : "Diet"} Plan`}
+      >
+        <form onSubmit={handleCreatePlan} className="space-y-4">
+          {!editingId && (
+          <div>
+            <label className={labelClass}>Client *</label>
+            <select
+              value={selectedClientId}
+              onChange={(e) => setSelectedClientId(e.target.value)}
+              className={inputClass}
             >
-              <div className="flex justify-center pt-3 pb-1 flex-shrink-0">
-                <div className="w-12 h-1 rounded-full bg-text-muted/30" />
-              </div>
+              {clientOptions.length === 0 ? (
+                <option value="" disabled>No clients yet</option>
+              ) : (
+                <>
+                  <option value="" disabled>Select client</option>
+                  {clientOptions.map((c) => (
+                    <option key={c.clientId} value={c.clientId}>{c.name}</option>
+                  ))}
+                </>
+              )}
+            </select>
+          </div>
+          )}
 
-              <div className="flex items-center justify-between px-5 py-3 flex-shrink-0">
-                <h2 className="font-heading font-bold text-lg text-text-primary">
-                  {editingId ? "Edit" : "Create"} {modalType === "workout" ? "Workout" : "Diet"} Plan
-                </h2>
-                <button onClick={closeModal} className="w-8 h-8 rounded-full bg-bg-elevated flex items-center justify-center text-text-muted cursor-pointer">
-                  <X className="size-4" />
-                </button>
+          {modalType === "workout" ? (
+            <>
+              <div>
+                <label className={labelClass}>Plan Name *</label>
+                <input type="text" value={planName} onChange={(e) => setPlanName(e.target.value)} placeholder="12-Week Transformation" className={inputClass} />
               </div>
-
-              <form onSubmit={handleCreatePlan} className="flex-1 overflow-y-auto px-5 pb-32 space-y-4">
-                {!editingId && (
+              <div>
+                <label className={labelClass}>Duration (weeks) *</label>
+                <input type="number" inputMode="numeric" value={weeks} onChange={(e) => setWeeks(e.target.value)} min="1" max="52" placeholder="12" className={inputClass} />
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <label className={labelClass}>Daily Calories</label>
+                <input type="number" value={calories} onChange={(e) => setCalories(e.target.value)} placeholder="2600" className={inputClass} />
+              </div>
+              <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label className="text-[10px] font-bold text-text-muted uppercase tracking-wide mb-1.5 block">Client *</label>
-                  <select
-                    value={selectedClientId}
-                    onChange={(e) => setSelectedClientId(e.target.value)}
-                    className={inputClass}
-                  >
-                    {clientOptions.length === 0 ? (
-                      <option value="" disabled>No clients yet</option>
-                    ) : (
-                      <>
-                        <option value="" disabled>Select client</option>
-                        {clientOptions.map((c) => (
-                          <option key={c.clientId} value={c.clientId}>{c.name}</option>
-                        ))}
-                      </>
-                    )}
-                  </select>
+                  <label className={labelClass}>Protein (g)</label>
+                  <input type="number" value={protein} onChange={(e) => setProtein(e.target.value)} placeholder="180" className={`${inputClass} px-3`} />
                 </div>
-                )}
+                <div>
+                  <label className={labelClass}>Carbs (g)</label>
+                  <input type="number" value={carbs} onChange={(e) => setCarbs(e.target.value)} placeholder="300" className={`${inputClass} px-3`} />
+                </div>
+                <div>
+                  <label className={labelClass}>Fats (g)</label>
+                  <input type="number" value={fats} onChange={(e) => setFats(e.target.value)} placeholder="75" className={`${inputClass} px-3`} />
+                </div>
+              </div>
+            </>
+          )}
 
-                {modalType === "workout" ? (
-                  <>
-                    <div>
-                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wide mb-1.5 block">Plan Name *</label>
-                      <input type="text" value={planName} onChange={(e) => setPlanName(e.target.value)} placeholder="12-Week Transformation" className={inputClass} />
-                    </div>
-                    <div>
-                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wide mb-1.5 block">Duration (weeks) *</label>
-                      <input type="number" inputMode="numeric" value={weeks} onChange={(e) => setWeeks(e.target.value)} min="1" max="52" placeholder="12" className={inputClass} />
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div>
-                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wide mb-1.5 block">Daily Calories</label>
-                      <input type="number" value={calories} onChange={(e) => setCalories(e.target.value)} placeholder="2600" className={inputClass} />
-                    </div>
-                    <div className="grid grid-cols-3 gap-2.5">
-                      <div>
-                        <label className="text-[9px] font-bold text-text-muted uppercase tracking-wide mb-1 block">Protein (g)</label>
-                        <input type="number" value={protein} onChange={(e) => setProtein(e.target.value)} placeholder="180" className={`${inputClass} h-12 text-xs`} />
-                      </div>
-                      <div>
-                        <label className="text-[9px] font-bold text-text-muted uppercase tracking-wide mb-1 block">Carbs (g)</label>
-                        <input type="number" value={carbs} onChange={(e) => setCarbs(e.target.value)} placeholder="300" className={`${inputClass} h-12 text-xs`} />
-                      </div>
-                      <div>
-                        <label className="text-[9px] font-bold text-text-muted uppercase tracking-wide mb-1 block">Fats (g)</label>
-                        <input type="number" value={fats} onChange={(e) => setFats(e.target.value)} placeholder="75" className={`${inputClass} h-12 text-xs`} />
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                <motion.button
-                  type="submit"
-                  disabled={isSubmitting}
-                  whileTap={{ scale: 0.97 }}
-                  className="w-full h-14 rounded-full bg-accent-orange text-bg-primary font-heading font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-60 mt-2 cursor-pointer"
-                >
-                  {isSubmitting ? (
-                    <div className="w-5 h-5 border-2 border-bg-primary/30 border-t-bg-primary rounded-full animate-spin" />
-                  ) : editingId ? (
-                    "Save changes"
-                  ) : (
-                    "Create Plan"
-                  )}
-                </motion.button>
-              </form>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+          <motion.button
+            type="submit"
+            disabled={isSubmitting}
+            whileTap={{ scale: 0.97 }}
+            className="w-full h-14 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-base flex items-center justify-center gap-2 disabled:opacity-60 mt-2 cursor-pointer"
+          >
+            {isSubmitting ? (
+              <div className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+            ) : editingId ? (
+              "Save changes"
+            ) : (
+              "Create Plan"
+            )}
+          </motion.button>
+        </form>
+      </HomeSheet>
       </div>
     </div>
   )

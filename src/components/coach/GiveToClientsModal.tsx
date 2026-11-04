@@ -6,6 +6,7 @@ import { X, Search, Check, Users, ArrowRight, ArrowLeft, Send, Calendar } from "
 import toast from "react-hot-toast"
 import { createClient } from "@/lib/supabase/client"
 import { inWeeks, ReminderPicker } from "./ReminderPicker"
+import { useEscapeClose } from "@/components/coach/HomeSheet"
 
 interface Props {
   isOpen: boolean
@@ -78,6 +79,8 @@ export default function GiveToClientsModal({
     })()
   }, [isOpen])
 
+  useEscapeClose(isOpen && !submitting, onClose)
+
   if (!isOpen) return null
 
   const filtered = clients.filter((c) => {
@@ -138,18 +141,21 @@ export default function GiveToClientsModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/75"
       onClick={() => !submitting && onClose()}
     >
       <div
-        className="w-full max-w-lg rounded-t-3xl sm:rounded-3xl bg-bg-card border-t sm:border border-border-subtle p-5 pb-8 space-y-4 max-h-[90vh] flex flex-col"
+        className="w-full max-w-lg rounded-t-[28px] bg-[#171412] text-white p-5 pb-8 space-y-4 max-h-[85vh] flex flex-col shadow-[0_-10px_40px_rgba(0,0,0,0.8)]"
+        role="dialog"
+        aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="w-10 h-1 rounded-full bg-white/20 mx-auto shrink-0" />
         {/* Header */}
         <div className="flex items-center justify-between shrink-0">
           <div>
-            <h3 className="font-heading italic text-2xl">Give plan to clients</h3>
-            <p className="text-accent-orange text-sm font-semibold truncate max-w-[280px]">
+            <h3 className="text-xl font-semibold">Give plan to clients</h3>
+            <p className="text-[#FF6A1A] text-sm font-semibold truncate max-w-[280px]">
               {planTitle}
             </p>
           </div>
@@ -158,7 +164,7 @@ export default function GiveToClientsModal({
             disabled={submitting}
             onClick={onClose}
             aria-label="Close"
-            className="size-10 rounded-full bg-white/5 flex items-center justify-center text-text-muted hover:text-white cursor-pointer"
+            className="size-11 rounded-full bg-[#201C19] flex items-center justify-center text-[#9A918A] hover:text-white cursor-pointer"
           >
             <X className="size-5" />
           </button>
@@ -174,17 +180,17 @@ export default function GiveToClientsModal({
             {/* Search and select all */}
             <div className="space-y-2 shrink-0">
               <div className="relative">
-                <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted" />
+                <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A918A]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search clients..."
-                  className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#1A1A1A] border border-[#333333] text-white text-sm outline-none focus:border-[#C9A84C]"
+                  className="w-full h-12 pl-10 pr-4 rounded-[14px] bg-[#201C19] text-white text-sm outline-none focus:ring-1 focus:ring-[#FF6A1A]"
                 />
               </div>
 
-              <div className="flex items-center justify-between text-xs text-text-muted px-1">
+              <div className="flex items-center justify-between text-xs text-[#9A918A] px-1">
                 <span>
                   {selectedIds.size} of {clients.length} selected
                 </span>
@@ -192,7 +198,7 @@ export default function GiveToClientsModal({
                   <button
                     type="button"
                     onClick={selectAll}
-                    className="text-accent-orange font-semibold hover:underline cursor-pointer"
+                    className="text-[#FF6A1A] font-semibold hover:underline cursor-pointer min-h-[44px] px-1"
                   >
                     Select filtered ({filtered.length})
                   </button>
@@ -200,7 +206,7 @@ export default function GiveToClientsModal({
                     <button
                       type="button"
                       onClick={clearAll}
-                      className="text-text-muted hover:underline cursor-pointer"
+                      className="text-[#9A918A] hover:underline cursor-pointer min-h-[44px] px-1"
                     >
                       Clear
                     </button>
@@ -212,9 +218,9 @@ export default function GiveToClientsModal({
             {/* Client List */}
             <div className="flex-1 overflow-y-auto space-y-2 min-h-[160px] max-h-[300px] pr-1">
               {loading ? (
-                <div className="p-8 text-center text-text-muted text-sm">Loading clients…</div>
+                <div className="p-8 text-center text-[#9A918A] text-sm">Loading clients…</div>
               ) : filtered.length === 0 ? (
-                <div className="p-8 text-center text-text-muted text-sm">No clients match</div>
+                <div className="p-8 text-center text-[#9A918A] text-sm">No clients match</div>
               ) : (
                 filtered.map((c) => {
                   const checked = selectedIds.has(c.id)
@@ -222,24 +228,24 @@ export default function GiveToClientsModal({
                     <div
                       key={c.id}
                       onClick={() => toggleClient(c.id)}
-                      className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                      className={`p-3.5 min-h-[56px] rounded-[16px] flex items-center justify-between gap-3 cursor-pointer transition-colors ${
                         checked
-                          ? "bg-accent-orange/15 border-accent-orange/60"
-                          : "bg-white/5 border-border-subtle hover:bg-white/10"
+                          ? "bg-[#FF6A1A]/15"
+                          : "bg-[#201C19] hover:bg-white/10"
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="font-bold text-base leading-tight text-white">{c.name}</p>
-                        <p className="text-xs text-text-muted mt-0.5">
+                        <p className="font-semibold text-base leading-tight text-white">{c.name}</p>
+                        <p className="text-xs text-[#9A918A] mt-0.5">
                           {c.pkg || "Coaching client"}
                           {c.phone ? ` · +${c.phone}` : ""}
                         </p>
                       </div>
                       <div
-                        className={`size-6 rounded-lg border flex items-center justify-center shrink-0 ${
+                        className={`size-6 rounded-lg flex items-center justify-center shrink-0 ${
                           checked
-                            ? "bg-accent-orange border-accent-orange text-black"
-                            : "border-white/20 bg-transparent"
+                            ? "bg-[#FF6A1A] text-black"
+                            : "bg-[#0E0C0B]"
                         }`}
                       >
                         {checked && <Check className="size-4 stroke-[3]" />}
@@ -256,7 +262,7 @@ export default function GiveToClientsModal({
                 type="button"
                 disabled={selectedIds.size === 0}
                 onClick={() => setStep("confirm")}
-                className="w-full h-14 rounded-2xl bg-accent-orange text-black font-bold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-lg shadow-accent-orange/20"
+                className="w-full h-14 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 Next ({selectedIds.size} selected) <ArrowRight className="size-5" />
               </button>
@@ -265,22 +271,22 @@ export default function GiveToClientsModal({
         ) : (
           /* Step 2: Confirmation Screen */
           <div className="space-y-4">
-            <div className="rounded-2xl bg-white/5 border border-border-subtle p-4 space-y-2">
-              <p className="text-xs text-text-muted uppercase tracking-wider font-semibold">
+            <div className="rounded-[18px] bg-[#201C19] p-4 space-y-2">
+              <p className="text-xs text-[#9A918A] font-semibold">
                 Confirm sending to {selectedList.length} client(s):
               </p>
               <div className="max-h-[160px] overflow-y-auto space-y-1.5 pr-1">
                 {selectedList.map((c) => (
                   <div key={c.id} className="text-sm font-semibold flex items-center gap-2">
-                    <span className="size-2 rounded-full bg-accent-orange" />
+                    <span className="size-2 rounded-full bg-[#FF6A1A]" />
                     <span>{c.name}</span>
-                    <span className="text-text-muted text-xs">({c.phone || "No phone"})</span>
+                    <span className="text-[#9A918A] text-xs">({c.phone || "No phone"})</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl bg-bg-elevated p-4 space-y-2 text-xs text-text-muted">
+            <div className="rounded-[18px] bg-[#201C19] p-4 space-y-2 text-xs text-[#B8B0A9]">
               <p className="font-semibold text-white text-sm">What happens:</p>
               <p>• Each client gets their own copy of the plan in their app.</p>
               <p>• Header is automatically personalized with their data and dates.</p>
@@ -302,7 +308,7 @@ export default function GiveToClientsModal({
                 type="button"
                 disabled={submitting}
                 onClick={() => setStep("pick")}
-                className="h-14 rounded-2xl bg-white/10 text-white font-bold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="h-14 rounded-[14px] bg-[#201C19] text-white font-bold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 <ArrowLeft className="size-4" /> Back
               </button>
@@ -310,7 +316,7 @@ export default function GiveToClientsModal({
                 type="button"
                 disabled={submitting}
                 onClick={handleSend}
-                className="h-14 rounded-2xl bg-accent-orange text-black font-extrabold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shadow-lg shadow-accent-orange/20"
+                className="h-14 rounded-[14px] bg-[#FF6A1A] text-black font-extrabold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {submitting ? "Sending…" : <><Send className="size-4" /> Confirm & Send</>}
               </button>

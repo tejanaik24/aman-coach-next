@@ -46,29 +46,29 @@ export default function CoachSchedulePage() {
   })
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary p-4 md:p-6 pb-28 max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[#0E0C0B] text-white overflow-x-hidden">
+    <div className="px-5 pt-8 pb-44 max-w-lg mx-auto space-y-5">
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-5">
+      <div className="space-y-3">
         <div>
-          <span className="text-[10px] font-bold text-accent-orange uppercase tracking-widest">Coach Dashboard</span>
-          <h1 className="font-heading text-3xl text-text-primary tracking-wide">CALL SCHEDULE &amp; BOOKINGS</h1>
-          <p className="text-xs text-text-muted mt-1">Manage 1-on-1 client consultation calls and availability.</p>
+          <h1 className="text-2xl font-semibold text-white leading-tight">Call Schedule &amp; Bookings</h1>
+          <p className="text-sm text-[#9A918A] mt-1">Manage 1-on-1 client consultation calls and availability.</p>
         </div>
         <button
           onClick={loadBookings}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-bg-card border border-border-subtle text-xs font-bold text-text-muted hover:text-text-primary cursor-pointer transition-colors"
+          className="min-h-[44px] flex items-center gap-2 px-4 rounded-[14px] bg-[#201C19] text-sm font-semibold text-white hover:bg-white/10 cursor-pointer transition-colors"
         >
-          <RefreshCw className="size-3.5" /> Refresh Schedule
+          <RefreshCw className="size-4 text-[#FF6A1A]" /> Refresh Schedule
         </button>
       </div>
 
       {/* Date Filter Bar */}
-      <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="-mx-5 px-5 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           onClick={() => setFilterDate("all")}
-          className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-            filterDate === "all" ? "bg-accent-orange text-bg-primary" : "bg-bg-card border border-border-subtle text-text-muted hover:text-text-primary"
+          className={`h-11 px-4 rounded-full text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            filterDate === "all" ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"
           }`}
         >
           All Dates ({bookings.length})
@@ -83,13 +83,13 @@ export default function CoachSchedulePage() {
             <button
               key={dateStr}
               onClick={() => setFilterDate(dateStr)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                isSelected ? "bg-accent-orange text-bg-primary" : "bg-bg-card border border-border-subtle text-text-muted hover:text-text-primary"
+              className={`h-11 px-4 rounded-full text-sm font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                isSelected ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"
               }`}
             >
               <span>{format(d, "EEE, d MMM")}</span>
               {count > 0 && (
-                <span className="px-1.5 text-[10px] rounded-full bg-accent-orange/20 text-accent-orange font-bold">
+                <span className={`px-1.5 text-[11px] rounded-full font-bold tabular-nums ${isSelected ? "bg-black/20 text-black" : "bg-[#FF6A1A]/20 text-[#FF6A1A]"}`}>
                   {count}
                 </span>
               )}
@@ -100,60 +100,60 @@ export default function CoachSchedulePage() {
 
       {/* Bookings List */}
       {loading ? (
-        <div className="flex justify-center py-16">
-          <div className="size-8 rounded-full border-2 border-accent-orange border-t-transparent animate-spin" />
+        <div className="space-y-3">
+          {Array.from({ length: 2 }).map((_, i) => <div key={i} className="h-40 rounded-[22px] bg-[#171412] animate-pulse" />)}
         </div>
       ) : filteredBookings.length === 0 ? (
-        <div className="rounded-2xl border border-border-subtle bg-bg-card p-12 text-center text-text-muted space-y-3">
-          <Calendar className="size-10 mx-auto text-text-muted/40" />
-          <p className="text-sm font-semibold text-text-primary">No call bookings found</p>
-          <p className="text-xs text-text-muted">Client call bookings will appear here once booked.</p>
+        <div className="rounded-[22px] bg-[#171412] py-12 px-4 text-center space-y-3">
+          <Calendar className="size-10 mx-auto text-[#9A918A]" />
+          <p className="text-base font-semibold text-white">No call bookings found</p>
+          <p className="text-sm text-[#9A918A]">Client call bookings will appear here once booked.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3">
           {filteredBookings.map(b => (
             <div
               key={b.id}
-              className={`rounded-2xl border bg-bg-card p-5 space-y-4 shadow-lg transition-all ${
-                b.status === "confirmed" ? "border-accent-orange/40" : b.status === "completed" ? "border-emerald-500/30 opacity-80" : "border-red-500/30 opacity-60"
+              className={`rounded-[22px] bg-[#171412] p-4 space-y-3 min-w-0 ${
+                b.status === "confirmed" ? "" : b.status === "completed" ? "opacity-80" : "opacity-60"
               }`}
             >
-              <div className="flex items-start justify-between">
-                <div>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold capitalize ${
                     b.status === "confirmed"
-                      ? "bg-accent-orange/15 text-accent-orange border border-accent-orange/30"
+                      ? "bg-[#FF6A1A]/15 text-[#FF6A1A]"
                       : b.status === "completed"
-                      ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                      : "bg-red-500/15 text-red-400 border border-red-500/30"
+                      ? "bg-[#3DD68C]/15 text-[#3DD68C]"
+                      : "bg-[#FF5A4E]/15 text-[#FF5A4E]"
                   }`}>
                     {b.status}
                   </span>
-                  <h3 className="font-heading font-bold text-lg text-text-primary mt-2">{b.clientName}</h3>
+                  <h3 className="font-semibold text-base text-white mt-2 break-words">{b.clientName}</h3>
                 </div>
-                <div className="size-10 rounded-full bg-accent-orange/10 border border-accent-orange/30 flex items-center justify-center font-heading font-bold text-accent-orange">
+                <div className="size-11 shrink-0 rounded-full bg-[#201C19] flex items-center justify-center font-semibold text-sm text-[#B8B0A9]">
                   {b.clientName?.charAt(0)}
                 </div>
               </div>
 
-              <div className="space-y-1.5 text-xs text-text-muted border-t border-b border-border-subtle py-3">
+              <div className="space-y-2 text-sm text-[#B8B0A9] rounded-[16px] bg-[#201C19] p-3">
                 <div className="flex items-center gap-2">
-                  <Calendar className="size-3.5 text-accent-orange" />
+                  <Calendar className="size-4 text-[#FF6A1A] shrink-0" />
                   <span>{format(new Date(b.bookingDate), "EEEE, d MMMM yyyy")}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Clock className="size-3.5 text-accent-orange" />
-                  <span>{b.startTime} - {b.endTime} IST</span>
+                  <Clock className="size-4 text-[#FF6A1A] shrink-0" />
+                  <span className="tabular-nums">{b.startTime} - {b.endTime} IST</span>
                 </div>
                 {b.clientPhone && (
                   <div className="flex items-center gap-2">
-                    <Phone className="size-3.5 text-text-muted/60" />
-                    <span>{b.clientPhone}</span>
+                    <Phone className="size-4 text-[#9A918A] shrink-0" />
+                    <span className="tabular-nums">{b.clientPhone}</span>
                   </div>
                 )}
                 {b.notes && (
-                  <div className="mt-2 p-2.5 rounded-lg bg-bg-elevated border border-border-subtle text-xs text-text-muted">
-                    <span className="text-[10px] font-bold text-accent-orange uppercase block">Client Topic:</span>
+                  <div className="mt-2 p-3 rounded-[12px] bg-[#0E0C0B] text-sm text-[#B8B0A9]">
+                    <span className="text-xs font-semibold text-[#FF6A1A] block">Client Topic:</span>
                     {b.notes}
                   </div>
                 )}
@@ -163,15 +163,15 @@ export default function CoachSchedulePage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleUpdateStatus(b.id, "completed")}
-                    className="flex-1 py-2 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center justify-center gap-1 hover:bg-emerald-500/30 cursor-pointer transition-colors"
+                    className="flex-1 min-h-[48px] rounded-[14px] bg-[#3DD68C] text-black text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Check className="size-3.5" /> Mark Completed
+                    <Check className="size-4" /> Mark Completed
                   </button>
                   <button
                     onClick={() => handleUpdateStatus(b.id, "cancelled")}
-                    className="py-2 px-3 rounded-xl bg-red-500/10 text-red-400 border border-red-500/30 text-xs font-bold flex items-center justify-center gap-1 hover:bg-red-500/20 cursor-pointer transition-colors"
+                    className="min-h-[48px] px-4 rounded-[14px] bg-[#FF5A4E]/15 text-[#FF5A4E] text-sm font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <XCircle className="size-3.5" /> Cancel
+                    <XCircle className="size-4" /> Cancel
                   </button>
                 </div>
               )}
@@ -179,6 +179,7 @@ export default function CoachSchedulePage() {
           ))}
         </div>
       )}
+    </div>
     </div>
   )
 }

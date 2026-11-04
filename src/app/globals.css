@@ -20,6 +20,16 @@
   --color-success: #00CC66;
   --color-warning: #FFB800;
   --color-danger: #FF4444;
+  --color-home-bg: #0E0C0B;
+  --color-home-card: #171412;
+  --color-home-raised: #201C19;
+  --color-home-text-2: #B8B0A9;
+  --color-home-muted: #9A918A;
+  --color-home-orange: #FF6A1A;
+  --color-home-green: #3DD68C;
+  --color-home-red: #FF5A4E;
+  --color-home-amber: #F5B544;
+  --color-home-cream: #F2E8DC;
   --font-heading: 'Fraunces', 'Georgia', serif;
   --font-sans: 'Instrument Sans', 'Inter', sans-serif;
   --radius-sm: 8px;

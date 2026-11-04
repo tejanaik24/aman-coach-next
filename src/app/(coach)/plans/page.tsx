@@ -8,6 +8,7 @@ import { Dumbbell, Salad, FileText, Upload, Trash2, Pencil, Users } from "lucide
 import { createClient } from "@/lib/supabase/client"
 import { openUrl } from "@/lib/utils"
 import GiveToClientsModal from "@/components/coach/GiveToClientsModal"
+import HomeSheet from "@/components/coach/HomeSheet"
 
 type Kind = "workout" | "diet"
 
@@ -123,54 +124,54 @@ export default function PlansLibraryPage() {
   const group = (k: Kind) => (templates ?? []).filter((t) => t.kind === k)
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] text-white">
-      <div className="px-5 pt-8 pb-32 max-w-lg mx-auto space-y-6">
+    <div className="min-h-screen bg-[#0E0C0B] text-white">
+      <div className="px-5 pt-8 pb-44 max-w-lg mx-auto space-y-6">
         <div>
-          <h1 className="font-heading italic text-4xl">Plans</h1>
-          <p className="text-text-muted text-base mt-1">Save your PDF plans here. To send one, open a client and tap Plans.</p>
+          <h1 className="text-2xl font-semibold leading-tight">Plans</h1>
+          <p className="text-[#9A918A] text-base mt-1">Save your PDF plans here. To send one, open a client and tap Plans.</p>
         </div>
 
         <input ref={fileRef} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
 
         <div className="grid grid-cols-2 gap-3">
-          <button type="button" onClick={() => choose("workout")} className="h-24 rounded-2xl bg-accent-orange text-black font-bold text-base flex flex-col items-center justify-center gap-1.5 cursor-pointer">
-            <Dumbbell className="size-6" /> Add workout plan
+          <button type="button" onClick={() => choose("workout")} className="min-h-[104px] rounded-[22px] bg-[#171412] text-white font-semibold text-sm flex flex-col items-center justify-center gap-2.5 cursor-pointer active:scale-95 transition-transform">
+            <span className="size-10 rounded-full bg-[#FF6A1A] text-black flex items-center justify-center"><Dumbbell className="size-5" /></span> Add workout plan
           </button>
-          <button type="button" onClick={() => choose("diet")} className="h-24 rounded-2xl bg-accent-orange text-black font-bold text-base flex flex-col items-center justify-center gap-1.5 cursor-pointer">
-            <Salad className="size-6" /> Add diet plan
+          <button type="button" onClick={() => choose("diet")} className="min-h-[104px] rounded-[22px] bg-[#171412] text-white font-semibold text-sm flex flex-col items-center justify-center gap-2.5 cursor-pointer active:scale-95 transition-transform">
+            <span className="size-10 rounded-full bg-[#FF6A1A] text-black flex items-center justify-center"><Salad className="size-5" /></span> Add diet plan
           </button>
         </div>
 
         {(["workout", "diet"] as Kind[]).map((k) => (
           <section key={k} className="space-y-3">
-            <h2 className="text-lg font-semibold">{k === "workout" ? "Workout plans" : "Diet plans"}</h2>
+            <h2 className="text-base font-semibold">{k === "workout" ? "Workout plans" : "Diet plans"}</h2>
             {templates === null ? (
-              <div className="h-20 rounded-2xl animate-pulse bg-white/10" />
+              <div className="h-20 rounded-[22px] animate-pulse bg-[#171412]" />
             ) : group(k).length === 0 ? (
-              <p className="text-text-muted text-base">None saved yet.</p>
+              <p className="text-[#9A918A] text-sm">None saved yet. Tap Add {k} plan above.</p>
             ) : (
               group(k).map((t) => (
-                <div key={t.id} className="rounded-2xl bg-bg-card border border-border-subtle p-4">
+                <div key={t.id} className="rounded-[22px] bg-[#171412] p-4">
                   <div className="flex items-start gap-3">
-                    <FileText className="size-6 text-accent-orange shrink-0 mt-0.5" />
+                    <FileText className="size-6 text-[#FF6A1A] shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-lg font-semibold leading-tight">{t.title}</p>
-                      <p className="text-text-muted text-sm mt-0.5">Saved {format(new Date(t.created_at), "d MMM yyyy")}</p>
+                      <p className="text-base font-semibold leading-tight break-words">{t.title}</p>
+                      <p className="text-[#9A918A] text-sm mt-0.5">Saved {format(new Date(t.created_at), "d MMM yyyy")}</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-2 mt-3">
-                    <button type="button" onClick={() => open(t.id)} className="h-12 rounded-xl bg-white/10 text-white font-bold text-base cursor-pointer">Open</button>
-                    <button type="button" onClick={() => rename(t)} className="h-12 rounded-xl bg-white/10 text-white font-bold text-base flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" onClick={() => open(t.id)} className="min-h-[48px] rounded-[14px] bg-[#201C19] text-white font-semibold text-sm cursor-pointer">Open</button>
+                    <button type="button" onClick={() => rename(t)} className="min-h-[48px] rounded-[14px] bg-[#201C19] text-white font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
                       <Pencil className="size-4" /> Rename
                     </button>
-                    <button type="button" onClick={() => remove(t)} className="h-12 rounded-xl bg-white/5 text-red-300 font-bold text-base flex items-center justify-center gap-2 cursor-pointer">
+                    <button type="button" onClick={() => remove(t)} className="min-h-[48px] rounded-[14px] bg-[#FF5A4E]/15 text-[#FF5A4E] font-semibold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
                       <Trash2 className="size-4" /> Remove
                     </button>
                   </div>
                   <button
                     type="button"
                     onClick={() => setGiveTarget({ id: t.id, title: t.title, kind: t.kind })}
-                    className="w-full h-12 mt-2 rounded-xl bg-accent-orange/15 border border-accent-orange/40 text-accent-orange font-bold text-base flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full min-h-[48px] mt-2 rounded-[14px] bg-[#FF6A1A]/15 text-[#FF6A1A] font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Users className="size-4" /> Give to clients
                   </button>
@@ -180,26 +181,27 @@ export default function PlansLibraryPage() {
           </section>
         ))}
 
-        <button type="button" onClick={() => router.push("/plans/library")} className="w-full h-14 rounded-2xl bg-accent-orange/15 border border-accent-orange/40 text-accent-orange font-bold text-base cursor-pointer">
+        <button type="button" onClick={() => router.push("/plans/library")} className="w-full min-h-[52px] rounded-[16px] bg-[#201C19] text-white font-semibold text-sm cursor-pointer">
           My plan library & templates
         </button>
-        <button type="button" onClick={() => router.push("/plans/macros")} className="w-full h-14 rounded-2xl bg-white/5 border border-border-subtle text-white font-bold text-base cursor-pointer">
+        <button type="button" onClick={() => router.push("/plans/macros")} className="w-full min-h-[52px] rounded-[16px] bg-[#201C19] text-white font-semibold text-sm cursor-pointer">
           Macros tracker (all clients)
         </button>
       </div>
 
-      {pending && (
-        <div className="fixed inset-0 z-[60] flex items-end bg-black/70" onClick={() => !busy && setPending(null)}>
-          <div className="w-full max-w-lg mx-auto rounded-t-3xl bg-bg-card border-t border-border-subtle p-5 pb-8" onClick={(e) => e.stopPropagation()}>
-            <h3 className="font-heading italic text-2xl mb-1">{pending.kind === "workout" ? "Workout plan" : "Diet plan"}</h3>
-            <p className="text-sm text-text-muted mb-3">File: {pending.file.name}</p>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Name of the plan" className="w-full h-14 rounded-2xl bg-[#1A1A1A] border border-[#333333] px-4 text-white text-base outline-none focus:border-[#C9A84C] mb-4" />
-            <button type="button" disabled={busy} onClick={upload} className="w-full h-14 rounded-2xl bg-[#C9A84C] text-black font-bold text-lg flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer">
-              <Upload className="size-5" /> {busy ? "Uploading…" : "Save plan"}
-            </button>
-          </div>
-        </div>
-      )}
+      <HomeSheet
+        open={!!pending}
+        onClose={() => { if (!busy) setPending(null) }}
+        title={pending ? (pending.kind === "workout" ? "Workout plan" : "Diet plan") : ""}
+        subtitle={pending ? `File: ${pending.file.name}` : null}
+        footer={
+          <button type="button" disabled={busy} onClick={upload} className="w-full h-14 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-base flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer">
+            <Upload className="size-5" /> {busy ? "Uploading…" : "Save plan"}
+          </button>
+        }
+      >
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Name of the plan" aria-label="Name of the plan" className="w-full h-14 rounded-[16px] bg-[#201C19] px-4 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A]" />
+      </HomeSheet>
 
       {giveTarget && (
         <GiveToClientsModal

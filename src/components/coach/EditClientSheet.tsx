@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react"
 import { motion, AnimatePresence } from "motion/react"
 import { X, Trash2, PauseCircle, CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
+import { useEscapeClose } from "@/components/coach/HomeSheet"
 import { PACKAGES, calculateEndDate } from "@/lib/package-goal"
 import type { ClientWithProfile } from "@/types"
 
@@ -16,7 +17,7 @@ interface Props {
 }
 
 const inputClass =
-  "w-full bg-[#1A1A1A] border border-[#333333] rounded-2xl h-14 px-4 text-white outline-none focus:border-[#C9A84C] transition-colors placeholder:text-[#555555] text-base"
+  "w-full bg-[#201C19] rounded-[22px] h-14 px-4 text-white outline-none focus:ring-1 focus:ring-[#FF6A1A] transition-colors placeholder:text-[#555555] text-base"
 
 type ClientStatus = "active" | "paused" | "inactive"
 
@@ -147,26 +148,34 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
     }
   }
 
+  useEscapeClose(isOpen && !isSubmitting && !isDeleting, onClose)
+
   if (!isOpen) return null
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm">
+      <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/75" onClick={() => { if (!isSubmitting && !isDeleting) onClose() }}>
         <motion.div
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
-          className="w-full max-w-lg max-h-[90vh] bg-[#111111] border border-[#222222] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden text-white"
+          className="w-full max-w-lg max-h-[85vh] bg-[#171412] rounded-t-[28px] flex flex-col overflow-hidden text-white shadow-[0_-10px_40px_rgba(0,0,0,0.8)]"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => e.stopPropagation()}
         >
+          <div className="w-10 h-1 rounded-full bg-white/20 mx-auto mt-3 shrink-0" />
           {/* Header */}
-          <div className="flex items-center justify-between p-5 border-b border-[#222222] shrink-0">
+          <div className="flex items-center justify-between p-5 pb-3 shrink-0">
             <div>
-              <h2 className="text-xl font-bold font-heading">Edit Client</h2>
-              <p className="text-xs text-text-muted mt-0.5">{client.profile?.name}</p>
+              <h2 className="text-lg font-semibold">Edit Client</h2>
+              <p className="text-xs text-[#9A918A] mt-0.5">{client.profile?.name}</p>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="p-2 text-text-muted hover:text-white rounded-xl hover:bg-white/5 transition-colors cursor-pointer"
+              aria-label="Close"
+              className="size-11 flex items-center justify-center text-[#9A918A] hover:text-white rounded-full bg-[#201C19] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -177,7 +186,7 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
             <form id="edit-client-form" onSubmit={handleSubmit} className="space-y-4">
               {/* Name */}
               <div>
-                <label className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">
                   Full Name
                 </label>
                 <input
@@ -191,7 +200,7 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
 
               {/* Phone */}
               <div>
-                <label className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">
                   Phone (WhatsApp)
                 </label>
                 <input
@@ -201,14 +210,14 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
                   placeholder="e.g. 919815690656"
                   className={inputClass}
                 />
-                <p className="text-[11px] text-text-muted mt-1">
+                <p className="text-[11px] text-[#9A918A] mt-1">
                   Digits only. If changed, client login will sync automatically.
                 </p>
               </div>
 
               {/* Status */}
               <div>
-                <label className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">
                   Status
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -217,14 +226,14 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
                       key={s}
                       type="button"
                       onClick={() => setStatus(s)}
-                      className={`h-12 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer border transition-colors ${
+                      className={`h-12 rounded-[14px] text-xs font-bold cursor-pointer transition-colors ${
                         status === s
                           ? s === "active"
-                            ? "bg-accent-orange text-black border-accent-orange"
+                            ? "bg-[#3DD68C] text-black"
                             : s === "paused"
-                              ? "bg-yellow-500/20 text-yellow-400 border-yellow-500/50"
-                              : "bg-red-500/20 text-red-400 border-red-500/50"
-                          : "bg-[#1A1A1A] border-[#333333] text-text-muted"
+                              ? "bg-[#F5B544] text-black"
+                              : "bg-[#FF5A4E] text-black"
+                          : "bg-[#201C19] text-[#B8B0A9]"
                       }`}
                     >
                       {STATUS_LABELS[s]}
@@ -235,13 +244,13 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
 
               {/* Package */}
               <div>
-                <label className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">
                   Package
                 </label>
                 <select
                   value={packageName}
                   onChange={(e) => handlePackageChange(e.target.value)}
-                  className={`${inputClass} bg-[#1A1A1A]`}
+                  className={`${inputClass} bg-[#201C19]`}
                 >
                   <option value="">Select package…</option>
                   {packageName && !PACKAGES.some((p) => p.name === packageName) && (
@@ -257,7 +266,7 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
 
               {/* Fee */}
               <div>
-                <label className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">
                   Package Fee (₹)
                 </label>
                 <input
@@ -272,7 +281,7 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
               {/* Start & End Dates */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">
                     Start Date
                   </label>
                   <input
@@ -283,7 +292,7 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">
                     End Date
                   </label>
                   <input
@@ -297,7 +306,7 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
 
               {/* Notes */}
               <div>
-                <label className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#9A918A] mb-1.5">
                   Coach Notes
                 </label>
                 <textarea
@@ -305,38 +314,38 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
                   onChange={(e) => setNotes(e.target.value)}
                   rows={3}
                   placeholder="Private notes about goals, medical history, etc."
-                  className="w-full bg-[#1A1A1A] border border-[#333333] rounded-2xl p-4 text-white outline-none focus:border-[#C9A84C] transition-colors placeholder:text-[#555555] text-base resize-none"
+                  className="w-full bg-[#201C19] rounded-[22px] p-4 text-white outline-none focus:ring-1 focus:ring-[#FF6A1A] transition-colors placeholder:text-[#9A918A] text-base resize-none"
                 />
               </div>
             </form>
 
             {/* Stop client action */}
             {status !== "inactive" && (
-              <div className="pt-2 border-t border-[#222222]">
+              <div className="pt-2">
                 <button
                   type="button"
                   onClick={handleStopClient}
                   disabled={isSubmitting}
-                  className="w-full h-12 rounded-xl bg-white/5 border border-white/10 text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-white/10 transition-colors cursor-pointer"
+                  className="w-full h-12 rounded-[14px] bg-[#201C19] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-white/10 transition-colors cursor-pointer"
                 >
-                  <PauseCircle className="w-4 h-4 text-yellow-400" /> Stop Client (keep history)
+                  <PauseCircle className="w-4 h-4 text-[#F5B544]" /> Stop Client (keep history)
                 </button>
               </div>
             )}
 
             {/* Delete forever section */}
-            <div className="pt-2 border-t border-[#222222]">
+            <div className="pt-2">
               {!showDeleteConfirm ? (
                 <button
                   type="button"
                   onClick={() => setShowDeleteConfirm(true)}
-                  className="w-full h-12 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 font-semibold text-sm flex items-center justify-center gap-2 hover:bg-red-500/20 transition-colors cursor-pointer"
+                  className="w-full h-12 rounded-[14px] bg-[#FF5A4E]/15 text-[#FF5A4E] font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#FF5A4E]/25 transition-colors cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" /> Delete Forever
                 </button>
               ) : (
-                <div className="p-4 rounded-2xl bg-red-950/30 border border-red-500/40 space-y-3">
-                  <p className="text-xs text-red-300 font-medium">
+                <div className="p-4 rounded-[18px] bg-[#FF5A4E]/10 space-y-3">
+                  <p className="text-xs text-[#FF5A4E] font-medium">
                     This permanently deletes this client, check-ins, forms, photos, and login. Type{" "}
                     <strong className="text-white underline">{client.profile?.name}</strong> to confirm:
                   </p>
@@ -345,7 +354,7 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
                     value={deleteInputName}
                     onChange={(e) => setDeleteInputName(e.target.value)}
                     placeholder="Type client's name"
-                    className="w-full bg-[#1A1A1A] border border-red-500/50 rounded-xl h-11 px-3 text-white text-sm outline-none focus:border-red-500"
+                    className="w-full bg-[#201C19] rounded-[14px] h-11 px-3 text-white text-sm outline-none focus:ring-1 focus:ring-[#FF5A4E]"
                   />
                   <div className="flex gap-2">
                     <button
@@ -354,7 +363,7 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
                         setShowDeleteConfirm(false)
                         setDeleteInputName("")
                       }}
-                      className="flex-1 h-10 rounded-xl bg-white/10 text-xs font-semibold text-white cursor-pointer"
+                      className="flex-1 min-h-[44px] rounded-[14px] bg-[#201C19] text-sm font-semibold text-white cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -362,7 +371,7 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
                       type="button"
                       onClick={handleDeleteForever}
                       disabled={isDeleting || deleteInputName.trim().toLowerCase() !== (client.profile?.name ?? "").trim().toLowerCase()}
-                      className="flex-1 h-10 rounded-xl bg-red-600 text-xs font-bold text-white cursor-pointer disabled:opacity-40"
+                      className="flex-1 min-h-[44px] rounded-[14px] bg-[#FF5A4E] text-sm font-bold text-black cursor-pointer disabled:opacity-40"
                     >
                       {isDeleting ? "Deleting…" : "Confirm Delete"}
                     </button>
@@ -373,12 +382,12 @@ export default function EditClientSheet({ isOpen, onClose, client, onSuccess, on
           </div>
 
           {/* Footer Save Button */}
-          <div className="p-5 border-t border-[#222222] bg-[#0E0E0E] shrink-0">
+          <div className="p-5 bg-[#0E0E0E] shrink-0">
             <button
               type="submit"
               form="edit-client-form"
               disabled={isSubmitting}
-              className="w-full h-14 rounded-2xl bg-accent-orange text-black font-bold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full h-14 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <CheckCircle2 className="w-5 h-5" />
               {isSubmitting ? "Saving…" : "Save Changes"}

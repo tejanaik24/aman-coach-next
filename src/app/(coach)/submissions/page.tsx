@@ -4,9 +4,10 @@ import { useState, useEffect, useMemo } from "react"
 import { useAuth } from "@/hooks/useAuth"
 import { getAllSubmissions } from "@/lib/store"
 import { createClient } from "@/lib/supabase/client"
-import { motion, AnimatePresence } from "motion/react"
+import { motion } from "motion/react"
+import HomeSheet from "@/components/coach/HomeSheet"
 import {
-  FileText, Search, Clock, ChevronRight, X, CheckCircle2, Trash2
+  FileText, Search, Clock, ChevronRight, CheckCircle2, Trash2
 } from "lucide-react"
 import toast from "react-hot-toast"
 import { SignedImage } from "@/components/shared/SignedImage"
@@ -136,11 +137,11 @@ export default function CoachSubmissionsPage() {
 
   const getFormBadge = (type: string) => {
     switch (type) {
-      case "standard_joining": return "bg-accent-orange/15 text-accent-orange border-accent-orange/30"
-      case "antenatal_joining": return "bg-pink-500/15 text-pink-400 border-pink-500/30"
-      case "checkin": return "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
-      case "enquiry": return "bg-violet-500/15 text-violet-400 border-violet-500/30"
-      default: return "bg-bg-elevated text-text-muted"
+      case "standard_joining": return "bg-[#FF6A1A]/15 text-[#FF6A1A]"
+      case "antenatal_joining": return "bg-pink-500/15 text-pink-300"
+      case "checkin": return "bg-[#3DD68C]/15 text-[#3DD68C]"
+      case "enquiry": return "bg-violet-500/15 text-violet-300"
+      default: return "bg-[#201C19] text-[#B8B0A9]"
     }
   }
 
@@ -153,36 +154,34 @@ export default function CoachSubmissionsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary p-4 md:p-6 pb-28">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[#0E0C0B] text-white overflow-x-hidden">
+      <div className="px-5 pt-8 pb-44 max-w-lg mx-auto space-y-5">
 
         {/* Top Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border-subtle pb-5">
-          <div>
-            <p className="text-accent-orange text-xs font-bold uppercase tracking-widest">Coach Dashboard</p>
-            <h1 className="font-heading text-3xl text-text-primary tracking-wide">QUESTIONNAIRES &amp; SUBMISSIONS</h1>
-            <p className="text-xs text-text-muted mt-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold text-white leading-tight">Questionnaires &amp; Submissions</h1>
+            <p className="text-sm text-[#9A918A] mt-1">
               View filled questionnaires, attach a questionnaire to a client, or fill one yourself for a client.
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="px-3 py-1.5 rounded-full bg-bg-elevated border border-border-subtle text-xs text-text-muted font-medium">
-              Total: <strong className="text-accent-orange">{submissions.length}</strong>
-            </span>
-          </div>
+          <span className="shrink-0 px-3 py-1.5 rounded-full bg-[#171412] text-xs text-[#B8B0A9] font-medium">
+            Total: <strong className="text-[#FF6A1A] tabular-nums">{submissions.length}</strong>
+          </span>
         </div>
 
         {/* Fill questionnaire for a client bar */}
-        <div className="rounded-2xl bg-bg-card border border-border-subtle p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="rounded-[22px] bg-[#171412] p-4 flex flex-col gap-3">
           <div>
-            <p className="text-sm font-bold text-text-primary">Fill questionnaire for a client</p>
-            <p className="text-xs text-text-muted">Pick a client to open the Lifestyle &amp; Health Questionnaire on their behalf.</p>
+            <p className="text-base font-semibold text-white">Fill questionnaire for a client</p>
+            <p className="text-xs text-[#9A918A] mt-0.5">Pick a client to open the Lifestyle &amp; Health Questionnaire on their behalf.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2">
             <select
               value={fillForClient}
               onChange={(e) => setFillForClient(e.target.value)}
-              className="flex-1 sm:w-56 h-10 rounded-xl bg-bg-elevated border border-border-subtle px-3 text-xs text-text-primary outline-none focus:border-accent-orange"
+              aria-label="Choose client"
+              className="w-full h-12 rounded-[14px] bg-[#201C19] px-3 text-sm text-white outline-none focus:ring-1 focus:ring-[#FF6A1A]"
             >
               <option value="">Choose client…</option>
               {clientOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -190,8 +189,8 @@ export default function CoachSubmissionsPage() {
             <Link
               href={fillForClient ? `/questionnaire?client=${fillForClient}` : "#"}
               onClick={(e) => { if (!fillForClient) { e.preventDefault(); toast.error("Choose a client first") } }}
-              className={`px-4 h-10 rounded-xl text-xs font-bold flex items-center justify-center whitespace-nowrap ${
-                fillForClient ? "bg-accent-orange text-bg-primary" : "bg-white/10 text-text-muted"
+              className={`px-4 h-12 rounded-[14px] text-sm font-bold flex items-center justify-center whitespace-nowrap ${
+                fillForClient ? "bg-[#FF6A1A] text-black" : "bg-[#201C19] text-[#9A918A]"
               }`}
             >
               Fill questionnaire →
@@ -200,26 +199,27 @@ export default function CoachSubmissionsPage() {
         </div>
 
         {/* Filters & Search */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-3 size-4 text-text-muted" />
+        <div className="space-y-3">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-5 text-[#9A918A]" />
             <input
               type="text"
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               placeholder="Search by client name..."
-              className="w-full rounded-xl bg-bg-card border border-border-subtle pl-10 pr-4 py-2.5 text-xs text-text-primary placeholder-text-muted outline-none focus:border-accent-orange transition-colors"
+              aria-label="Search submissions"
+              className="w-full h-12 rounded-[16px] bg-[#171412] pl-12 pr-4 text-base text-white placeholder:text-[#9A918A] outline-none focus:ring-1 focus:ring-[#FF6A1A]"
             />
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="-mx-5 px-5 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {filterTabs.map(tab => (
               <button
                 key={tab.key}
                 onClick={() => setSelectedFormType(tab.key)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
+                className={`h-11 px-4 rounded-full text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedFormType === tab.key
-                    ? "bg-accent-orange text-bg-primary"
-                    : "bg-bg-card border border-border-subtle text-text-muted hover:text-text-primary"
+                    ? "bg-[#FF6A1A] text-black"
+                    : "bg-[#171412] text-[#B8B0A9]"
                 }`}
               >
                 {tab.label}
@@ -230,32 +230,32 @@ export default function CoachSubmissionsPage() {
 
         {/* Submissions List */}
         {loading ? (
-          <div className="flex justify-center py-16">
-            <div className="size-8 rounded-full border-2 border-accent-orange border-t-transparent animate-spin" />
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-28 rounded-[22px] bg-[#171412] animate-pulse" />)}
           </div>
         ) : filteredSubmissions.length === 0 ? (
-          <div className="rounded-2xl border border-[#181310]/[0.08] bg-[#F3EDE2] p-12 text-center text-[#8A7F70] space-y-3">
-            <FileText className="size-10 mx-auto text-[#8A7F70]/40" />
-            <p className="text-sm font-semibold text-[#181310]">No submissions found</p>
-            <p className="text-xs text-[#8A7F70]">Submissions will appear here once clients complete their forms.</p>
+          <div className="rounded-[22px] bg-[#171412] py-12 px-4 text-center space-y-3">
+            <FileText className="size-10 mx-auto text-[#9A918A]" />
+            <p className="text-base font-semibold text-white">No submissions found</p>
+            <p className="text-sm text-[#9A918A]">Submissions will appear here once clients complete their forms.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-3">
             {filteredSubmissions.map(sub => (
               <motion.div
                 key={sub.id}
-                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => setActiveSubmission(sub)}
-                className="rounded-2xl border border-[#181310]/[0.08] bg-[#F3EDE2] p-5 space-y-4 cursor-pointer hover:border-accent-orange/50 transition-all shadow-lg"
+                className="rounded-[22px] bg-[#171412] p-4 space-y-3 cursor-pointer min-w-0"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="size-9 rounded-full bg-accent-orange/10 border border-accent-orange/30 flex items-center justify-center font-heading font-bold text-sm text-accent-orange">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="size-11 rounded-full bg-[#201C19] flex items-center justify-center text-sm font-semibold text-[#B8B0A9] shrink-0">
                       {sub.clientName.charAt(0)}
                     </div>
-                    <div>
-                      <h3 className="font-bold text-sm text-[#181310]">{sub.clientName}</h3>
-                      <p className="text-[11px] text-[#8A7F70] flex items-center gap-1 mt-0.5">
+                    <div className="min-w-0">
+                      <h3 className="font-semibold text-base text-white truncate">{sub.clientName}</h3>
+                      <p className="text-xs text-[#9A918A] flex items-center gap-1 mt-0.5">
                         <Clock className="size-3" />
                         {new Date(sub.submittedAt).toLocaleDateString("en-IN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
                       </p>
@@ -267,34 +267,35 @@ export default function CoachSubmissionsPage() {
                       e.stopPropagation()
                       handleDeleteSubmission(sub)
                     }}
-                    className="p-1.5 rounded-lg text-[#8A7F70] hover:text-red-500 hover:bg-red-500/10 transition-colors"
+                    aria-label="Delete submission"
+                    className="size-11 shrink-0 grid place-items-center rounded-full text-[#FF5A4E] hover:bg-[#FF5A4E]/15 transition-colors cursor-pointer"
                     title="Delete submission"
                   >
                     <Trash2 className="size-4" />
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#181310]/[0.08]">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider ${getFormBadge(sub.formType)}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${getFormBadge(sub.formType)}`}>
                       {getFormLabel(sub.formType)}
                     </span>
                     {isJoining(sub.formType) && (
                       sub.clientId ? (
-                        <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-0.5"><CheckCircle2 className="size-3" /> Attached</span>
+                        <span className="text-[11px] font-semibold text-[#3DD68C] flex items-center gap-0.5"><CheckCircle2 className="size-3" /> Attached</span>
                       ) : (
-                        <span className="text-[10px] font-bold text-amber-600">Tap to attach to client</span>
+                        <span className="text-[11px] font-semibold text-[#F5B544]">Tap to attach to client</span>
                       )
                     )}
                     {sub.formType === "enquiry" && (
                       sub.status === "contacted" ? (
-                        <span className="text-[10px] font-bold text-emerald-500 flex items-center gap-0.5"><CheckCircle2 className="size-3" /> Contacted</span>
+                        <span className="text-[11px] font-semibold text-[#3DD68C] flex items-center gap-0.5"><CheckCircle2 className="size-3" /> Contacted</span>
                       ) : (
-                        <span className="text-[10px] font-bold text-violet-400">New</span>
+                        <span className="text-[11px] font-semibold text-[#F5B544]">New</span>
                       )
                     )}
                   </div>
-                  <span className="text-xs font-bold text-accent-orange flex items-center gap-1">
+                  <span className="text-sm font-semibold text-[#FF6A1A] flex items-center gap-0.5 shrink-0">
                     View <ChevronRight className="size-4" />
                   </span>
                 </div>
@@ -303,137 +304,40 @@ export default function CoachSubmissionsPage() {
           </div>
         )}
 
-        {/* Submission Detail Modal */}
-        <AnimatePresence>
-          {activeSubmission && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
-            >
-              <motion.div
-                initial={{ scale: 0.95, y: 20 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.95, y: 20 }}
-                className="w-full max-w-3xl max-h-[90vh] rounded-2xl border border-[#181310]/[0.08] bg-[#F3EDE2] flex flex-col overflow-hidden shadow-2xl"
-              >
-                {/* Modal Header */}
-                <div className="p-5 border-b border-[#181310]/[0.08] flex items-center justify-between bg-[#181310]/5">
-                  <div>
-                    <span className={`px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider ${getFormBadge(activeSubmission.formType)}`}>
-                      {getFormLabel(activeSubmission.formType)}
-                    </span>
-                    <h2 className="font-heading text-xl text-[#181310] mt-1.5">{activeSubmission.clientName}</h2>
-                    <p className="text-xs text-[#8A7F70]">
-                      Submitted on {new Date(activeSubmission.submittedAt).toLocaleString("en-IN")}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setActiveSubmission(null)}
-                    className="size-9 rounded-full bg-[#F3EDE2] border border-[#181310]/[0.08] flex items-center justify-center text-[#8A7F70] hover:text-[#181310] transition-colors"
-                  >
-                    <X className="size-5" />
-                  </button>
-                </div>
-
-                {/* Modal Content */}
-                <div className="p-6 overflow-y-auto space-y-4 flex-1 text-sm">
-                  {orderedEntries(activeSubmission.formData).map(([key, value]) => {
-                    if (!value || (Array.isArray(value) && value.length === 0)) return null
-
-                    if (typeof value === "string" && value.startsWith("data:image")) {
-                      return (
-                        <div key={key} className="space-y-2">
-                          <p className="text-xs font-bold text-accent-orange uppercase tracking-wider">{fieldLabel(key)}</p>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={value} alt={key} className="max-h-60 rounded-xl border border-[#181310]/[0.08] object-contain bg-[#181310]/5" />
-                        </div>
-                      )
-                    }
-
-                    if (typeof value === "string" && isPhotoPathValue(value)) {
-                      return (
-                        <div key={key} className="space-y-2">
-                          <p className="text-xs font-bold text-accent-orange uppercase tracking-wider">{fieldLabel(key)}</p>
-                          <SignedImage path={value} alt={key} className="max-h-60 rounded-xl border border-[#181310]/[0.08] object-contain bg-[#181310]/5" />
-                        </div>
-                      )
-                    }
-
-                    if (Array.isArray(value) && value.some(v => typeof v === "string" && (v.startsWith("data:") || isPhotoPathValue(v) || /^[^/]+\/[^/]+\.pdf$/i.test(v)))) {
-                      return (
-                        <div key={key} className="space-y-2">
-                          <p className="text-xs font-bold text-accent-orange uppercase tracking-wider">{fieldLabel(key)} ({value.length} files)</p>
-                          <div className="flex flex-wrap gap-2">
-                            {value.map((f, i) => (
-                              f.startsWith("data:image") ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img key={i} src={f} alt={`File ${i}`} className="size-24 rounded-lg object-cover border border-[#181310]/[0.08]" />
-                              ) : isPhotoPathValue(f) ? (
-                                <SignedImage key={i} path={f} alt={`File ${i}`} className="size-24 rounded-lg object-cover border border-[#181310]/[0.08]" />
-                              ) : (
-                                <button
-                                  key={i}
-                                  type="button"
-                                  onClick={async () => {
-                                    const res = await fetch(`/api/checkin/photo-url?path=${encodeURIComponent(f)}`)
-                                    const d = await res.json().catch(() => ({}))
-                                    if (d.url) openUrl(d.url)
-                                  }}
-                                  className="p-3 rounded-lg border border-[#181310]/[0.08] bg-[#181310]/5 text-xs text-accent-orange flex items-center gap-2 cursor-pointer"
-                                >
-                                  <FileText className="size-4" /> Open document #{i + 1}
-                                </button>
-                              )
-                            ))}
-                          </div>
-                        </div>
-                      )
-                    }
-
-                    if (typeof value === "object" && !Array.isArray(value)) {
-                      return (
-                        <div key={key} className="p-4 rounded-xl border border-[#181310]/[0.08] bg-[#181310]/5 space-y-3">
-                          <h4 className="font-bold text-xs uppercase tracking-wider text-accent-orange">{fieldLabel(key)}</h4>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                            {orderedEntries(value as Record<string, unknown>).map(([subK, subV]) => (
-                              subV ? (
-                                <div key={subK} className="space-y-1">
-                                  <span className="text-[#8A7F70] uppercase text-[10px] font-semibold block">{fieldLabel(subK)}</span>
-                                  <span className="text-[#181310] font-medium block">{String(subV)}</span>
-                                </div>
-                              ) : null
-                            ))}
-                          </div>
-                        </div>
-                      )
-                    }
-
-                    return (
-                      <div key={key} className="border-b border-[#181310]/[0.08] pb-3">
-                        <span className="text-xs font-semibold text-[#8A7F70] block">{fieldLabel(key)}</span>
-                        <p className="text-sm font-medium text-[#181310] mt-0.5 whitespace-pre-wrap">{String(value)}</p>
-                      </div>
-                    )
-                  })}
-                </div>
-
+        {/* Submission Detail: bottom sheet */}
+        <HomeSheet
+          open={!!activeSubmission}
+          onClose={() => setActiveSubmission(null)}
+          title={
+            activeSubmission ? (
+              <span className="block">
+                <span className={`inline-block px-2.5 py-1 rounded-full text-[11px] font-semibold ${getFormBadge(activeSubmission.formType)}`}>
+                  {getFormLabel(activeSubmission.formType)}
+                </span>
+                <span className="block mt-1.5 break-words">{activeSubmission.clientName}</span>
+              </span>
+            ) : ""
+          }
+          subtitle={activeSubmission ? `Submitted on ${new Date(activeSubmission.submittedAt).toLocaleString("en-IN")}` : null}
+          footer={
+            activeSubmission ? (
+              <div className="space-y-2">
                 {isJoining(activeSubmission.formType) && (
-                  <div className="px-4 py-3 border-t border-[#181310]/[0.08] bg-[#F3EDE2]">
+                  <div className="rounded-[16px] bg-[#201C19] p-3">
                     {activeSubmission.clientId ? (
-                      <p className="text-sm text-[#181310]">
+                      <p className="text-sm text-white">
                         Saved on client profile:{" "}
-                        <Link href={`/clients/${activeSubmission.clientId}`} className="font-bold text-accent-orange underline">{activeSubmission.clientName}</Link>
+                        <Link href={`/clients/${activeSubmission.clientId}`} className="font-bold text-[#FF6A1A] underline">{activeSubmission.clientName}</Link>
                       </p>
                     ) : (
                       <div className="space-y-2">
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#8A7F70]">Not on any client yet</p>
+                        <p className="text-xs font-medium text-[#9A918A]">Not on any client yet</p>
                         <div className="flex gap-2">
                           <select
                             value={attachTo}
                             onChange={(e) => setAttachTo(e.target.value)}
-                            className="flex-1 min-w-0 h-11 rounded-xl bg-white border border-[#181310]/15 px-3 text-sm text-[#181310]"
+                            aria-label="Attach to a client"
+                            className="flex-1 min-w-0 h-11 rounded-[12px] bg-[#0E0C0B] px-3 text-sm text-white"
                           >
                             <option value="">Attach to a client…</option>
                             {clientOptions.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -441,7 +345,7 @@ export default function CoachSubmissionsPage() {
                           <button
                             onClick={() => handleAttach(activeSubmission)}
                             disabled={!attachTo || attaching}
-                            className="px-5 h-11 rounded-xl bg-accent-orange text-sm font-bold text-bg-primary disabled:opacity-50"
+                            className="px-5 h-11 rounded-[12px] bg-[#FF6A1A] text-sm font-bold text-black disabled:opacity-50 shrink-0"
                           >
                             {attaching ? "Attaching…" : "Attach"}
                           </button>
@@ -450,37 +354,116 @@ export default function CoachSubmissionsPage() {
                     )}
                   </div>
                 )}
-
-                {/* Modal Footer */}
-                <div className="p-4 border-t border-[#181310]/[0.08] bg-[#181310]/5 flex items-center justify-between gap-3">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => handleDeleteSubmission(activeSubmission)}
-                    className="px-4 py-2.5 rounded-full bg-red-600/15 text-xs font-bold uppercase tracking-wider text-red-600 hover:bg-red-600/25 transition-all flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[48px] rounded-[14px] bg-[#FF5A4E]/15 text-sm font-bold text-[#FF5A4E] flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 className="size-4" /> Delete Submission
                   </button>
-                  <div className="flex items-center gap-2">
-                    {activeSubmission.formType === "enquiry" && activeSubmission.status !== "contacted" && (
-                      <button
-                        onClick={() => handleMarkContacted(activeSubmission)}
-                        className="px-6 py-2.5 rounded-full bg-emerald-500 text-xs font-bold uppercase tracking-wider text-white hover:bg-emerald-600 transition-all flex items-center gap-2"
-                      >
-                        <CheckCircle2 className="size-4" /> Mark Contacted
-                      </button>
-                    )}
+                  <button
+                    onClick={() => setActiveSubmission(null)}
+                    className="min-h-[48px] rounded-[14px] bg-[#FF6A1A] text-sm font-bold text-black cursor-pointer"
+                  >
+                    Close Review
+                  </button>
+                  {activeSubmission.formType === "enquiry" && activeSubmission.status !== "contacted" && (
                     <button
-                      onClick={() => setActiveSubmission(null)}
-                      className="px-6 py-2.5 rounded-full bg-accent-orange text-xs font-bold uppercase tracking-wider text-bg-primary hover:bg-accent-orange/90 transition-all cursor-pointer"
+                      onClick={() => handleMarkContacted(activeSubmission)}
+                      className="col-span-2 min-h-[48px] rounded-[14px] bg-[#3DD68C] text-sm font-bold text-black flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      Close Review
+                      <CheckCircle2 className="size-4" /> Mark Contacted
                     </button>
-                  </div>
+                  )}
                 </div>
-              </motion.div>
-            </motion.div>
+              </div>
+            ) : null
+          }
+        >
+          {activeSubmission && (
+            <div className="space-y-4 text-sm">
+              {orderedEntries(activeSubmission.formData).map(([key, value]) => {
+                if (!value || (Array.isArray(value) && value.length === 0)) return null
+
+                if (typeof value === "string" && value.startsWith("data:image")) {
+                  return (
+                    <div key={key} className="space-y-2">
+                      <p className="text-xs font-semibold text-[#FF6A1A]">{fieldLabel(key)}</p>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={value} alt={key} className="max-h-60 max-w-full rounded-[14px] object-contain bg-[#201C19]" />
+                    </div>
+                  )
+                }
+
+                if (typeof value === "string" && isPhotoPathValue(value)) {
+                  return (
+                    <div key={key} className="space-y-2">
+                      <p className="text-xs font-semibold text-[#FF6A1A]">{fieldLabel(key)}</p>
+                      <SignedImage path={value} alt={key} className="max-h-60 max-w-full rounded-[14px] object-contain bg-[#201C19]" />
+                    </div>
+                  )
+                }
+
+                if (Array.isArray(value) && value.some(v => typeof v === "string" && (v.startsWith("data:") || isPhotoPathValue(v) || /^[^/]+\/[^/]+\.pdf$/i.test(v)))) {
+                  return (
+                    <div key={key} className="space-y-2">
+                      <p className="text-xs font-semibold text-[#FF6A1A]">{fieldLabel(key)} ({value.length} files)</p>
+                      <div className="flex flex-wrap gap-2">
+                        {value.map((f, i) => (
+                          f.startsWith("data:image") ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img key={i} src={f} alt={`File ${i}`} className="size-24 rounded-[12px] object-cover" />
+                          ) : isPhotoPathValue(f) ? (
+                            <SignedImage key={i} path={f} alt={`File ${i}`} className="size-24 rounded-[12px] object-cover" />
+                          ) : (
+                            <button
+                              key={i}
+                              type="button"
+                              onClick={async () => {
+                                const res = await fetch(`/api/checkin/photo-url?path=${encodeURIComponent(f)}`)
+                                const d = await res.json().catch(() => ({}))
+                                if (d.url) openUrl(d.url)
+                              }}
+                              className="min-h-[44px] px-3 rounded-[12px] bg-[#201C19] text-xs text-[#FF6A1A] flex items-center gap-2 cursor-pointer"
+                            >
+                              <FileText className="size-4" /> Open document #{i + 1}
+                            </button>
+                          )
+                        ))}
+                      </div>
+                    </div>
+                  )
+                }
+
+                if (typeof value === "object" && !Array.isArray(value)) {
+                  return (
+                    <div key={key} className="p-4 rounded-[18px] bg-[#201C19] space-y-3">
+                      <h4 className="font-semibold text-sm text-[#FF6A1A]">{fieldLabel(key)}</h4>
+                      <div className="grid grid-cols-1 gap-3 text-xs">
+                        {orderedEntries(value as Record<string, unknown>).map(([subK, subV]) => (
+                          subV ? (
+                            <div key={subK} className="space-y-1">
+                              <span className="text-[#9A918A] text-xs font-medium block">{fieldLabel(subK)}</span>
+                              <span className="text-white font-medium block break-words">{String(subV)}</span>
+                            </div>
+                          ) : null
+                        ))}
+                      </div>
+                    </div>
+                  )
+                }
+
+                return (
+                  <div key={key} className="border-b border-white/5 pb-3">
+                    <span className="text-xs font-medium text-[#9A918A] block">{fieldLabel(key)}</span>
+                    <p className="text-sm font-medium text-white mt-0.5 whitespace-pre-wrap break-words">{String(value)}</p>
+                  </div>
+                )
+              })}
+            </div>
           )}
-        </AnimatePresence>
+        </HomeSheet>
       </div>
     </div>
   )

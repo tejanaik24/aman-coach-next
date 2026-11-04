@@ -33,7 +33,7 @@ async function openCheckinFile(path: string) {
 }
 
 function CheckinCardSkeleton() {
-  return <div className="bg-bg-card rounded-2xl h-24 skeleton-pulse" />
+  return <div className="bg-[#171412] rounded-[22px] h-24 animate-pulse" />
 }
 
 export default function CheckinsPage() {
@@ -121,27 +121,27 @@ export default function CheckinsPage() {
   ]
 
   return (
-    <div className="px-5 pt-2 space-y-5 pb-8 bg-bg-primary min-h-full">
+    <div className="px-5 pt-8 space-y-5 pb-44 bg-[#0E0C0B] text-white min-h-screen max-w-lg mx-auto overflow-x-hidden">
       {/* Header */}
       <div className="flex items-center gap-2">
-        <h2 className="font-heading font-bold text-xl text-text-primary tracking-tight">
+        <h1 className="text-2xl font-semibold text-white leading-tight">
           Check-in Queue
-        </h2>
+        </h1>
         {!isLoading && pending.length > 0 && (
-          <span className="text-[10px] font-bold text-bg-primary bg-accent-orange px-2 py-0.5 rounded-full">{pending.length}</span>
+          <span className="text-xs font-bold text-black bg-[#FF6A1A] px-2.5 py-0.5 rounded-full tabular-nums">{pending.length}</span>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex bg-bg-elevated p-1 rounded-full border border-border-subtle select-none">
+      <div className="flex gap-2 select-none">
         {tabs.map((t) => {
           const isSelected = tab === t.key
           return (
             <button
               key={t.key}
               onClick={() => setTab(t.key)}
-              className={`flex-1 h-9 rounded-full text-xs font-heading font-bold uppercase tracking-wide transition-colors cursor-pointer ${
-                isSelected ? "bg-accent-orange text-bg-primary" : "text-text-muted"
+              className={`h-11 px-5 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
+                isSelected ? "bg-[#FF6A1A] text-black" : "bg-[#171412] text-[#B8B0A9]"
               }`}
             >
               {t.label}
@@ -156,13 +156,13 @@ export default function CheckinsPage() {
           {Array.from({ length: 3 }).map((_, i) => <CheckinCardSkeleton key={i} />)}
         </div>
       ) : activeList.length === 0 ? (
-        <div className="bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl py-16 flex flex-col items-center gap-4">
-          <ClipboardCheck className="size-12 text-[#8A7F70]/40" />
+        <div className="bg-[#171412] rounded-[22px] py-12 flex flex-col items-center gap-3 px-4">
+          <ClipboardCheck className="size-10 text-[#9A918A]" />
           <div className="text-center">
-            <p className="text-[#181310] font-heading font-bold">
+            <p className="text-white font-semibold">
               {tab === "pending" ? "All caught up!" : "No reviewed check-ins"}
             </p>
-            <p className="text-sm text-[#8A7F70] mt-1">
+            <p className="text-sm text-[#9A918A] mt-1">
               {tab === "pending" ? "No pending check-ins" : "Reviewed check-ins will appear here"}
             </p>
           </div>
@@ -181,37 +181,37 @@ export default function CheckinsPage() {
                   key={checkin.id}
                   whileTap={{ scale: 0.98 }}
                   onClick={() => router.push(`/clients/${checkin.clientId}?tab=checkins&open=${checkin.id}`)}
-                  className={`bg-[#F3EDE2] shadow-[0_24px_50px_-20px_rgba(0,0,0,0.5)] rounded-2xl p-4 flex items-start gap-3 cursor-pointer ${isReviewed ? "opacity-70" : ""}`}
+                  className={`bg-[#171412] rounded-[22px] p-4 flex items-start gap-3 cursor-pointer ${isReviewed ? "opacity-70" : ""}`}
                 >
                   <div className="relative flex-shrink-0">
-                    <div className="w-10 h-10 rounded-full bg-[#181310]/5 flex items-center justify-center border border-accent-orange/30">
-                      <span className="text-accent-orange text-xs font-heading font-bold">{initials}</span>
+                    <div className="w-10 h-10 rounded-full bg-[#201C19] flex items-center justify-center">
+                      <span className="text-[#B8B0A9] text-xs font-semibold">{initials}</span>
                     </div>
-                    {!isReviewed && <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-accent-orange border-2 border-[#F3EDE2]" />}
+                    {!isReviewed && <span className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#FF6A1A] ring-2 ring-[#171412]" />}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-[#181310] font-heading font-bold text-xs truncate">{checkin.clientName}</p>
-                        <p className="text-[#8A7F70] text-[10px] mt-0.5">
+                        <p className="text-white font-semibold text-sm truncate">{checkin.clientName}</p>
+                        <p className="text-[#9A918A] text-xs mt-0.5">
                           {checkin.week_number ? `Week ${checkin.week_number} · ` : ""}{format(new Date(checkin.submitted_at), "d MMM yyyy")}
                         </p>
                         {(() => {
                           const v = (checkin.form_data as unknown as Record<string, unknown> | null)?.bca_report
                           const path = Array.isArray(v) && typeof v[0] === "string" ? v[0] : typeof v === "string" && v ? v : null
                           return (
-                            <p className="text-[10px] mt-0.5">
+                            <p className="text-xs mt-0.5">
                               {path ? (
                                 <button
                                   type="button"
                                   onClick={(e) => { e.stopPropagation(); openCheckinFile(path) }}
-                                  className="text-accent-orange font-semibold underline cursor-pointer"
+                                  className="text-[#FF6A1A] font-semibold underline cursor-pointer min-h-[44px] inline-flex items-center"
                                 >
                                   Open BCA report
                                 </button>
                               ) : (
-                                <span className="text-[#8A7F70]">No BCA report</span>
+                                <span className="text-[#9A918A]">No BCA report</span>
                               )}
                             </p>
                           )
@@ -219,28 +219,28 @@ export default function CheckinsPage() {
                       </div>
                       <div className="flex items-center gap-1 flex-shrink-0">
                         {isReviewed ? (
-                          <span className="text-[9px] text-[#8A7F70] font-bold">Reviewed {format(new Date(checkin.reviewed_at!), "d MMM")}</span>
+                          <span className="text-[11px] text-[#9A918A] font-medium">Reviewed {format(new Date(checkin.reviewed_at!), "d MMM")}</span>
                         ) : (
-                          <span className="text-[9px] text-bg-primary bg-accent-orange px-2 py-0.5 rounded-full font-bold uppercase">Review</span>
+                          <span className="text-[11px] text-black bg-[#FF6A1A] px-2.5 py-0.5 rounded-full font-bold">Review</span>
                         )}
                         <button
                           type="button"
                           onClick={(e) => handleDeleteCheckin(e, checkin.id, checkin.clientName)}
-                          className="p-1 rounded text-[#8A7F70] hover:text-red-500 hover:bg-red-500/10 transition-colors ml-1 cursor-pointer"
+                          className="size-11 grid place-items-center rounded-full text-[#FF5A4E] hover:bg-[#FF5A4E]/15 transition-colors cursor-pointer"
                           title="Delete check-in"
                         >
-                          <Trash2 className="size-3.5" />
+                          <Trash2 className="size-4" />
                         </button>
-                        <ChevronRight className="size-3.5 text-[#8A7F70]" />
+                        <ChevronRight className="size-3.5 text-[#9A918A]" />
                       </div>
                     </div>
 
                     {avgScore !== null && (
                       <div className="mt-2 flex items-center gap-1.5">
-                        <div className="h-1.5 flex-1 bg-[#181310]/5 rounded-full overflow-hidden max-w-[100px]">
-                          <div className="h-full rounded-full bg-accent-orange" style={{ width: `${(avgScore / 10) * 100}%` }} />
+                        <div className="h-1.5 flex-1 bg-[#201C19] rounded-full overflow-hidden max-w-[100px]">
+                          <div className="h-full rounded-full bg-[#FF6A1A]" style={{ width: `${(avgScore / 10) * 100}%` }} />
                         </div>
-                        <span className="text-[9px] font-bold text-[#8A7F70]">{Math.round(avgScore)}/10</span>
+                        <span className="text-[11px] font-semibold text-[#9A918A] tabular-nums">{Math.round(avgScore)}/10</span>
                       </div>
                     )}
                   </div>

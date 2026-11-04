@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "motion/react"
-import { Download, X, Smartphone } from "lucide-react"
+import { X, Smartphone } from "lucide-react"
 
 export default function PwaInstallPrompt() {
   const pathname = usePathname()
@@ -60,32 +60,27 @@ export default function PwaInstallPrompt() {
     <AnimatePresence>
       {showPrompt && (
         <motion.div
-          initial={{ y: 80, opacity: 0 }}
+          initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 80, opacity: 0 }}
-          className="fixed bottom-28 left-4 right-4 max-w-sm mx-auto z-40 bg-[#121212] border border-[#FFB800]/50 rounded-2xl p-4 shadow-[0_0_30px_rgba(255,184,0,0.2)] flex items-center justify-between gap-3"
+          exit={{ y: 20, opacity: 0 }}
+          className="fixed bottom-24 left-4 right-4 max-w-[360px] mx-auto z-40 h-11 px-3.5 bg-[#171412] rounded-full shadow-[0_8px_24px_rgba(0,0,0,0.6)] flex items-center justify-between gap-2 border border-white/5"
         >
-          <div className="flex items-center gap-3">
-            <div className="size-11 rounded-xl bg-[#FFB800]/20 border border-[#FFB800]/40 flex items-center justify-center text-[#FFB800] flex-shrink-0">
-              <Smartphone className="size-6" />
-            </div>
-            <div>
-              <h4 className="font-heading font-bold text-xs text-white">INSTALL AMAN KHURANA FITNESS</h4>
-              <p className="text-[10px] text-zinc-400 mt-0.5">Add to Home Screen for fast offline access</p>
-            </div>
+          <div className="flex items-center gap-2 min-w-0">
+            <Smartphone className="size-4 text-[#FF6A1A] shrink-0" />
+            <span className="text-xs font-medium text-white truncate">Install Aman Coach</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={handleInstallClick}
-              className="px-3.5 py-2 rounded-full bg-[#FFB800] text-black text-[10px] font-bold uppercase tracking-wider shadow-md hover:bg-[#E5A600] cursor-pointer whitespace-nowrap"
+              className="px-2.5 py-1 rounded-full bg-[#FF6A1A] text-black text-[11px] font-bold uppercase tracking-wider hover:opacity-90 cursor-pointer whitespace-nowrap"
             >
               Install
             </button>
             <button
               onClick={handleDismiss}
               aria-label="Dismiss PWA prompt"
-              className="size-7 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white cursor-pointer"
+              className="size-6 rounded-full flex items-center justify-center text-[#9A918A] hover:text-white cursor-pointer"
             >
               <X className="size-3.5" />
             </button>
