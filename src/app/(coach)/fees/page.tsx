@@ -67,7 +67,7 @@ export default function FeesPage() {
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
   const [editingFee, setEditingFee] = useState<FeeWithClient | null>(null)
   const [remindingId, setRemindingId] = useState<string | null>(null)
-  const [reminderPreview, setReminderPreview] = useState<{ fee: FeeWithClient; text: string; phone: string } | null>(null)
+  const [reminderPreview, setReminderPreview] = useState<{ fee: FeeWithClient; text: string; original: string; phone: string } | null>(null)
 
   // Package fixed fees modal state (#3)
   const [packageFeesModalOpen, setPackageFeesModalOpen] = useState(false)
@@ -269,7 +269,7 @@ export default function FeesPage() {
     try {
       const res = await fetch(`/api/coach/fees/${f.id}/remind?preview=1`, { method: "POST" })
       const body = await res.json().catch(() => ({}))
-      if (res.ok) setReminderPreview({ fee: f, text: body.text, phone: body.phone })
+      if (res.ok) setReminderPreview({ fee: f, text: body.text, original: body.text, phone: body.phone })
       else toast.error(body.error || "Could not load the reminder")
     } catch {
       toast.error("Could not load the reminder")
@@ -281,7 +281,14 @@ export default function FeesPage() {
   async function sendReminder(f: FeeWithClient) {
     setRemindingId(f.id)
     try {
-      const res = await fetch(`/api/coach/fees/${f.id}/remind`, { method: "POST" })
+      // Aman 4 Nov: he can change the wording (e.g. "renew" is wrong for a first payment). Unchanged = approved template.
+      const edited = reminderPreview && reminderPreview.text.trim() !== reminderPreview.original.trim() ? reminderPreview.text.trim() : null
+      if (reminderPreview && !reminderPreview.text.trim()) { toast.error("Message is empty"); return }
+      const res = await fetch(`/api/coach/fees/${f.id}/remind`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(edited ? { text: edited } : {}),
+      })
       const body = await res.json().catch(() => ({}))
       if (res.ok) {
         toast.success(`Reminder sent to ${f.clientName}`)
@@ -606,7 +613,27 @@ export default function FeesPage() {
         }
       >
         {reminderPreview && (
-          <p className="whitespace-pre-wrap text-sm leading-relaxed bg-[#201C19] p-4 rounded-[18px] break-words">{reminderPreview.text}</p>
+          <>
+            <textarea
+              value={reminderPreview.text}
+              onChange={(e) => setReminderPreview({ ...reminderPreview, text: e.target.value })}
+              rows={12}
+              aria-label="Reminder message"
+              className="w-full text-sm leading-relaxed bg-[#201C19] text-white p-4 rounded-[18px] border border-transparent focus:border-[#FF6A1A] outline-none resize-y"
+            />
+            <div className="flex items-center justify-between gap-2 mt-2 text-xs text-[#B8B0A9]">
+              <span>Tap the message to change any words.</span>
+              {reminderPreview.text !== reminderPreview.original && (
+                <button
+                  type="button"
+                  onClick={() => setReminderPreview({ ...reminderPreview, text: reminderPreview.original })}
+                  className="text-[#FF6A1A] font-semibold cursor-pointer"
+                >
+                  Undo changes
+                </button>
+              )}
+            </div>
+          </>
         )}
       </HomeSheet>
 

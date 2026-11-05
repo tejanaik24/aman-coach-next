@@ -3,7 +3,7 @@ import { createClient as createServerClient } from "@/lib/supabase/server"
 import { createClient as createAdminClient } from "@supabase/supabase-js"
 import { SITE_URL } from "@/lib/site"
 import { amountDue } from "@/lib/fee-math"
-import { feeReminderText, sendFeeReminder, type FeeReminderStage } from "@/lib/whatsapp"
+import { feeReminderText, sendFeeReminder, sendWhatsAppText, sendWhatsAppTemplate, type FeeReminderStage } from "@/lib/whatsapp"
 import { logOutbound } from "@/lib/server/outbound-log"
 
 // Coach taps "Remind" on a bill: the fee reminder goes from the business WhatsApp number
@@ -52,13 +52,38 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     return NextResponse.json({ phone, text: feeReminderText(profile?.name ?? "", client.package_name || "", dueText, stage, link) })
   }
 
-  const res = await sendFeeReminder(phone, profile?.name ?? "", client.package_name || "", dueText, stage, link)
+  // Aman edited the wording (4 Nov). Approved fee templates are fixed text, so an edited message goes as free text
+  // inside the client's 24h window, else via akf_team_message ("Message from Team AKF: {text}", UTILITY).
+  const body = (await req.json().catch(() => ({}))) as { text?: unknown }
+  const custom = typeof body.text === "string" ? body.text.trim().slice(0, 1000) : ""
+  let res
+  let sentText = feeReminderText(profile?.name ?? "", client.package_name || "", dueText, stage, link)
+  if (custom) {
+    sentText = custom
+    const { data: recent } = await admin
+      .from("whatsapp_inbound")
+      .select("id")
+      .like("from_phone", `%${phone.slice(-10)}`) // profile phone may lack the 91
+      .gte("received_at", new Date(Date.now() - 24 * 3600 * 1000).toISOString())
+      .limit(1)
+    if (recent?.length) {
+      res = await sendWhatsAppText(phone, custom)
+    } else {
+      // Meta rejects line breaks / long space runs inside template variables
+      const oneLine = custom.replace(/\s*\n+\s*/g, " · ").replace(/\s{2,}/g, " ")
+      res = await sendWhatsAppTemplate(phone, "akf_team_message", "en", [
+        { type: "body", parameters: [{ type: "text", text: oneLine }] },
+      ])
+    }
+  } else {
+    res = await sendFeeReminder(phone, profile?.name ?? "", client.package_name || "", dueText, stage, link)
+  }
   if (!res.success || res.dryRun) return NextResponse.json({ error: "WhatsApp did not send. Try again." }, { status: 502 })
 
   // message_id + phone let the webhook mark it delivered/failed (3 Nov: "accepted" was all we knew)
   await logOutbound(
     { client_id: fee.client_id, phone, reminder_type: `fee_${fee.id}_manual|wa:ok`, message_id: res.messageId ?? null, status: "sent", error: null },
-    feeReminderText(profile?.name ?? "", client.package_name || "", dueText, stage, link),
+    sentText,
   )
   return NextResponse.json({ ok: true })
 }
