@@ -1,6 +1,7 @@
 "use client"
 
 import UpiPay from "@/components/payments/UpiPay"
+import { RazorpayCheckoutButton } from "@/components/payments/RazorpayCheckoutButton"
 import { useState, useEffect } from "react"
 import { format } from "date-fns"
 import { Download, CheckCircle2, Copy, MessageCircle } from "lucide-react"
@@ -242,6 +243,18 @@ export default function ClientPaymentsPage() {
                 label={`Pay by UPI (₹${dueAmt.toLocaleString("en-IN")})`}
                 className="flex-1 min-w-0 py-3.5 px-5 rounded-full bg-accent-orange text-black font-heading font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:brightness-110 transition-all"
               />
+              {/* Card / netbanking / any UPI app via Razorpay. One fee per order; server sets the amount. */}
+              {process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_live_") && (
+                <RazorpayCheckoutButton
+                  feeId={activeBill.feeId}
+                  packageName={activeBill.packageName}
+                  clientName={activeBill.clientName}
+                  clientPhone={activeBill.clientPhone || undefined}
+                  buttonText={`Pay online · card / UPI / netbanking (₹${amountDue(activeBill).toLocaleString("en-IN")})`}
+                  className="flex-1 min-w-0 py-3.5 px-5 rounded-full bg-white text-black font-heading font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:brightness-95 transition-all cursor-pointer disabled:opacity-60"
+                  onSuccess={() => fetchPayments()}
+                />
+              )}
               <button
                 type="button"
                 onClick={() => handleDownloadInvoice(activeBill)}
