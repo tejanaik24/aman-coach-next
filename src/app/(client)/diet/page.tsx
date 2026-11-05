@@ -25,16 +25,16 @@ function foodField(food: Record<string, unknown>, key: string): string {
 
 function DietSkeleton() {
   return (
-    <div className="px-5 pt-2 space-y-5 bg-bg-primary min-h-full">
-      <div className="h-7 w-40 bg-bg-card rounded-2xl skeleton-pulse" />
+    <div className="px-5 pt-2 space-y-5 bg-[#0E0C0B] min-h-full">
+      <div className="h-7 w-40 bg-[#171412] rounded-[22px] skeleton-pulse" />
       <div className="grid grid-cols-4 gap-2.5">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-[85px] bg-bg-card rounded-2xl skeleton-pulse" />
+          <div key={i} className="h-[85px] bg-[#171412] rounded-[22px] skeleton-pulse" />
         ))}
       </div>
       <div className="space-y-4">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="h-24 bg-bg-card rounded-2xl skeleton-pulse" />
+          <div key={i} className="h-24 bg-[#171412] rounded-[22px] skeleton-pulse" />
         ))}
       </div>
     </div>
@@ -131,13 +131,13 @@ export default function ClientDietPage() {
 
   if (hasNoPlan || !plan) {
     return (
-      <div data-plan-empty className="px-5 flex flex-col items-center justify-center min-h-[60vh] space-y-4 bg-bg-primary">
+      <div data-plan-empty className="px-5 flex flex-col items-center justify-center min-h-[60vh] space-y-4 bg-[#0E0C0B]">
         <div className="size-16 rounded-full bg-accent-orange/10 border border-accent-orange/30 flex items-center justify-center">
           <Apple className="size-8 text-accent-orange" />
         </div>
         <div className="text-center space-y-1">
-          <p className="text-text-primary font-heading font-bold text-lg">Plans from your coach show here</p>
-          <p className="text-sm text-text-muted">Aman will send your diet soon</p>
+          <p className="text-white font-heading font-bold text-lg">Plans from your coach show here</p>
+          <p className="text-sm text-[#9A918A]">Aman will send your diet soon</p>
         </div>
       </div>
     )
@@ -154,7 +154,7 @@ export default function ClientDietPage() {
   const planLabelFontSize = planLabel.length <= 10 ? 26 : planLabel.length <= 16 ? 22 : planLabel.length <= 24 ? 18 : 15
 
   return (
-    <div className="pt-2 flex flex-col gap-6 bg-bg-primary min-h-full pb-4">
+    <div className="pt-2 flex flex-col gap-6 bg-[#0E0C0B] min-h-full pb-4">
       {/* HERO — same cinematic language as home/workout: warm charcoal/brown base,
           single orange halo, bloom-spill, grain, full-bleed photo layer. */}
       <div
@@ -224,18 +224,18 @@ export default function ClientDietPage() {
         {macros.map((macro) => (
           <div
             key={macro.label}
-            className={`reveal-item p-3 rounded-2xl backdrop-blur-xl border flex flex-col justify-between h-[85px] ${
+            className={`reveal-item p-3 rounded-[22px]  border flex flex-col justify-between h-[85px] ${
               macro.highlight
                 ? "bg-accent-orange/10 border-accent-orange/40 shadow-[0_0_24px_rgba(255,106,26,0.15)]"
-                : "bg-bg-card/80 border-border-subtle"
+                : "bg-[#171412] border-white/5"
             }`}
           >
-            <span className={`text-[9px] font-bold uppercase tracking-wider ${macro.highlight ? "text-accent-orange" : "text-text-muted"}`}>
+            <span className={`text-[9px] font-bold uppercase tracking-wider ${macro.highlight ? "text-accent-orange" : "text-[#9A918A]"}`}>
               {macro.label}
             </span>
             <div className="flex flex-col mt-1">
-              <span className={`font-heading font-bold text-lg leading-none ${macro.highlight ? "text-accent-orange" : "text-text-primary"}`}>{macro.value}</span>
-              <span className="text-[9px] font-bold uppercase mt-0.5 text-text-muted">{macro.unit}</span>
+              <span className={`font-heading font-bold text-lg leading-none ${macro.highlight ? "text-accent-orange" : "text-white"}`}>{macro.value}</span>
+              <span className="text-[9px] font-bold uppercase mt-0.5 text-[#9A918A]">{macro.unit}</span>
             </div>
           </div>
         ))}
@@ -243,14 +243,14 @@ export default function ClientDietPage() {
 
       {/* Meals List */}
       <div className="flex flex-col gap-4">
-        <h3 className="font-heading font-bold text-xs text-text-primary uppercase tracking-widest mb-1">
+        <h3 className="font-heading font-bold text-xs text-white uppercase tracking-widest mb-1">
           Meal Plan
         </h3>
 
         {meals.length === 0 ? (
-          <div className="bg-bg-card/80 border border-border-subtle backdrop-blur-xl rounded-2xl p-8 flex flex-col items-center gap-2">
-            <Apple className="size-8 text-text-muted/50" />
-            <p className="text-text-muted text-xs font-medium">No meals configured yet</p>
+          <div className="bg-[#171412] border border-white/5  rounded-[22px] p-8 flex flex-col items-center gap-2">
+            <Apple className="size-8 text-[#9A918A]/50" />
+            <p className="text-[#9A918A] text-xs font-medium">No meals configured yet</p>
           </div>
         ) : (
           <div ref={mealsRef} className="flex flex-col gap-4">
@@ -260,31 +260,31 @@ export default function ClientDietPage() {
                 <motion.div
                   key={meal.id}
                   whileTap={{ scale: 0.98 }}
-                  className="reveal-item bg-bg-card/80 border border-border-subtle backdrop-blur-xl rounded-2xl p-4 flex gap-3 cursor-pointer hover:border-accent-orange/40 transition-colors duration-300"
+                  className="reveal-item bg-[#171412] border border-white/5  rounded-[22px] p-4 flex gap-3 cursor-pointer hover:border-accent-orange/40 transition-colors duration-300"
                 >
-                  <div className="w-16 h-16 rounded-xl bg-accent-orange/10 border border-accent-orange/30 flex items-center justify-center shrink-0">
+                  <div className="w-16 h-16 rounded-[14px] bg-accent-orange/10 border border-accent-orange/30 flex items-center justify-center shrink-0">
                     <MealIcon className="w-6 h-6 text-accent-orange" />
                   </div>
                   <div className="flex-1 flex flex-col justify-between min-w-0">
                     <div className="flex justify-between items-start gap-2">
                       <div className="min-w-0">
-                        <h4 className="font-heading font-bold text-xs text-text-primary capitalize truncate">
+                        <h4 className="font-heading font-bold text-xs text-white capitalize truncate">
                           {meal.meal_name}
                         </h4>
                         {meal.foods.length > 0 && (
-                          <p className="text-[10px] text-text-muted font-bold mt-0.5 leading-tight truncate">
+                          <p className="text-[10px] text-[#9A918A] font-bold mt-0.5 leading-tight truncate">
                             {meal.foods.map((f) => foodField(f, "name")).filter(Boolean).join(", ")}
                           </p>
                         )}
                       </div>
                       {meal.meal_time && (
-                        <span className="text-[9px] font-bold text-text-muted shrink-0 bg-bg-elevated px-2 py-0.5 rounded">
+                        <span className="text-[9px] font-bold text-[#9A918A] shrink-0 bg-[#201C19] px-2 py-0.5 rounded">
                           {meal.meal_time}
                         </span>
                       )}
                     </div>
-                    <div className="flex justify-between items-center mt-3 pt-2.5 border-t border-border-subtle">
-                      <span className="text-xs font-bold text-text-primary font-heading">
+                    <div className="flex justify-between items-center mt-3 pt-2.5 border-t border-white/5">
+                      <span className="text-xs font-bold text-white font-heading">
                         {meal.total_calories ?? "—"} kcal
                       </span>
                     </div>
@@ -300,7 +300,7 @@ export default function ClientDietPage() {
       <motion.button
         whileTap={{ scale: 0.97 }}
         onClick={handleDownloadPDF}
-        className="w-full border border-accent-orange/40 hover:border-accent-orange text-accent-orange font-heading font-bold text-xs uppercase tracking-widest py-3.5 px-6 rounded-full transition-all active:scale-[0.99] mt-2 flex items-center justify-center gap-2 cursor-pointer bg-bg-card/80 backdrop-blur-xl"
+        className="w-full border border-accent-orange/40 hover:border-accent-orange text-accent-orange font-heading font-bold text-xs uppercase tracking-widest py-3.5 px-6 rounded-full transition-all active:scale-[0.99] mt-2 flex items-center justify-center gap-2 cursor-pointer bg-[#171412] "
       >
         <Download className="w-4 h-4 stroke-[2.5]" />
         Download Diet PDF

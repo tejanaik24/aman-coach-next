@@ -274,7 +274,7 @@ export default function ClientHomePage() {
       : "You've hit your weekly target. Champion form.";
 
   return (
-    <div className="min-h-screen relative bg-[#0A0A0A] text-white">
+    <div className="min-h-screen relative bg-[#0E0C0B] text-white">
       <GradientMesh />
       <ParticleField />
 
@@ -390,7 +390,7 @@ export default function ClientHomePage() {
                     className="w-11 h-11 rounded-full object-cover border-2 border-accent-orange shadow-[0_0_20px_rgba(255,106,26,0.3)]"
                   />
                 ) : (
-                  <div className="w-11 h-11 rounded-full bg-bg-elevated border-2 border-accent-orange shadow-[0_0_20px_rgba(255,106,26,0.3)] flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-full bg-[#201C19] border-2 border-accent-orange shadow-[0_0_20px_rgba(255,106,26,0.3)] flex items-center justify-center">
                     <span className="text-accent-orange text-sm font-heading font-bold">
                       {initials}
                     </span>
@@ -474,13 +474,13 @@ export default function ClientHomePage() {
                   <BadgeCheck className="w-4 h-4 text-accent-orange fill-accent-orange/20 shrink-0" />
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 mb-3 max-w-[62%]">
-                  <span className="text-text-muted text-[11px] font-medium">
+                  <span className="text-[#9A918A] text-[11px] font-medium">
                     Head Coach &amp; Nutritionist
                   </span>
                   <span className="text-white/15">&bull;</span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-white/[0.04] border border-white/[0.08] px-2 py-0.5">
                     <Star className="w-3 h-3 text-accent-orange fill-accent-orange" />
-                    <span className="text-text-muted text-[10.5px] font-medium">
+                    <span className="text-[#9A918A] text-[10.5px] font-medium">
                       12+ Yrs
                     </span>
                   </span>
@@ -499,7 +499,7 @@ export default function ClientHomePage() {
 
         <div className="px-5 space-y-6">
           {showPushBanner && (
-            <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 flex items-center gap-3 border border-white/10">
+            <div className="bg-white/5  rounded-[22px] p-4 flex items-center gap-3 border border-white/10">
               <div className="size-10 rounded-full bg-accent-orange/15 border border-accent-orange/30 flex items-center justify-center shrink-0">
                 <Bell className="w-5 h-5 text-accent-orange" />
               </div>
@@ -507,7 +507,7 @@ export default function ClientHomePage() {
                 <p className="text-white text-xs font-bold font-heading">
                   Enable workout reminders
                 </p>
-                <p className="text-text-muted text-[10px] mt-0.5">
+                <p className="text-[#9A918A] text-[10px] mt-0.5">
                   Get notified when it&apos;s time to check in
                 </p>
               </div>
@@ -537,7 +537,7 @@ export default function ClientHomePage() {
 
           {/* WEEKLY SCORE — Dark Luxury Obsidian Card */}
           <ScrollReveal delay={0.15}>
-            <div className="bg-[#121215] border border-white/10 rounded-3xl p-5 flex items-center gap-4 shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
+            <div className="bg-[#171412] border border-white/10 rounded-[22px] p-5 flex items-center gap-4 shadow-[0_20px_40px_rgba(0,0,0,0.6)]">
               <div className="relative w-[140px] h-[140px] shrink-0 flex items-center justify-center">
                 <svg viewBox="0 0 168 168" className="w-full h-full -rotate-90">
                   <circle
@@ -552,7 +552,7 @@ export default function ClientHomePage() {
                     cx="84"
                     cy="84"
                     r="80"
-                    stroke="#FFB800"
+                    stroke="#FF6A1A"
                     strokeWidth="8"
                     fill="none"
                     strokeLinecap="round"
@@ -565,14 +565,14 @@ export default function ClientHomePage() {
                   />
                 </svg>
                 <div className="absolute flex flex-col items-center">
-                  <span className="text-zinc-500 text-[9px] font-bold uppercase tracking-widest">
+                  <span className="text-[#9A918A] text-[9px] font-bold uppercase tracking-widest">
                     Weekly Score
                   </span>
                   <span className="text-3xl font-extrabold text-white font-heading">
                     <Counter to={adherencePct} />
-                    <span className="text-lg align-top text-[#FFB800]">%</span>
+                    <span className="text-lg align-top text-[#FF6A1A]">%</span>
                   </span>
-                  <span className="text-[#FFB800] text-[10px] font-bold uppercase tracking-wider mt-0.5">
+                  <span className="text-[#FF6A1A] text-[10px] font-bold uppercase tracking-wider mt-0.5">
                     {eliteLevel}
                   </span>
                   {adherenceDelta != null && (
@@ -587,13 +587,13 @@ export default function ClientHomePage() {
               </div>
 
               <div className="flex-1 min-w-0">
-                <span className="text-[#FFB800] text-2xl font-serif leading-none">
+                <span className="text-[#FF6A1A] text-2xl font-serif leading-none">
                   &ldquo;
                 </span>
-                <p className="text-zinc-100 text-[14.5px] font-semibold leading-snug -mt-2">
+                <p className="text-white text-[14.5px] font-semibold leading-snug -mt-2">
                   {motivationLine.split(/(\d+)/).map((part, i) =>
                     /^\d+$/.test(part) ? (
-                      <span key={i} className="text-[#FFB800]">
+                      <span key={i} className="text-[#FF6A1A]">
                         {part}
                       </span>
                     ) : (
@@ -601,7 +601,7 @@ export default function ClientHomePage() {
                     ),
                   )}
                 </p>
-                <p className="text-zinc-500 text-[11px] mt-1.5">
+                <p className="text-[#9A918A] text-[11px] mt-1.5">
                   Consistency builds hardware.
                 </p>
               </div>
@@ -610,9 +610,9 @@ export default function ClientHomePage() {
 
           {/* DAILY HYDRATION PROTOCOL */}
           <ScrollReveal delay={0.18}>
-            <div className="bg-[#121215]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3 shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
+            <div className="bg-[#171412]/80  border border-white/10 rounded-[22px] p-4 flex items-center justify-between gap-3 shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
               <div className="flex items-center gap-3">
-                <div className="size-11 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 shrink-0">
+                <div className="size-11 rounded-[14px] bg-[#FF6A1A]/10 border border-[#FF6A1A]/20 flex items-center justify-center text-[#FF6A1A] shrink-0">
                   <Droplets className="size-5" />
                 </div>
                 <div>
@@ -620,13 +620,13 @@ export default function ClientHomePage() {
                     <span className="text-white text-xs font-bold font-heading">
                       Hydration Protocol
                     </span>
-                    <span className="text-[10px] text-sky-400 font-semibold font-mono">
+                    <span className="text-[10px] text-[#FF6A1A] font-semibold font-mono">
                       {(waterGlasses * 0.25).toFixed(1)}L / 3.5L
                     </span>
                   </div>
                   <div className="w-36 h-1.5 bg-white/10 rounded-full mt-1.5 overflow-hidden">
                     <motion.div
-                      className="h-full bg-gradient-to-r from-sky-400 to-[#FFB800] rounded-full"
+                      className="h-full bg-gradient-to-r from-[#FF6A1A] to-[#F5B544] rounded-full"
                       initial={{ width: 0 }}
                       animate={{
                         width: `${Math.min((waterGlasses / 14) * 100, 100)}%`,
@@ -643,7 +643,7 @@ export default function ClientHomePage() {
               <button
                 type="button"
                 onClick={addWater}
-                className="flex items-center gap-1 bg-white/5 hover:bg-sky-500/15 border border-white/10 hover:border-sky-500/40 text-white hover:text-sky-300 text-[11px] font-bold py-2 px-3 rounded-xl transition-all cursor-pointer active:scale-95 whitespace-nowrap"
+                className="flex items-center gap-1 bg-white/5 hover:bg-white/10 text-white text-[11px] font-bold py-2 px-3 rounded-[14px] transition-all cursor-pointer active:scale-95 whitespace-nowrap"
               >
                 <Plus className="size-3.5" />
                 <span>250ml</span>
@@ -655,7 +655,7 @@ export default function ClientHomePage() {
             <motion.button
               onClick={() => router.push("/checkin")}
               whileTap={{ scale: 0.97 }}
-              className="w-full bg-accent-orange text-white font-heading font-bold text-xs uppercase tracking-wider py-4 px-4 rounded-2xl shadow-[0_0_25px_rgba(255,106,26,0.4)] flex items-center justify-center gap-1.5 cursor-pointer hover:bg-accent-orange/90 transition-colors"
+              className="w-full bg-accent-orange text-white font-heading font-bold text-xs uppercase tracking-wider py-4 px-4 rounded-[22px] shadow-[0_0_25px_rgba(255,106,26,0.4)] flex items-center justify-center gap-1.5 cursor-pointer hover:bg-accent-orange/90 transition-colors"
             >
               <span>Submit Check-in</span>
               <ChevronRight className="w-4 h-4 stroke-[3]" />
@@ -664,37 +664,37 @@ export default function ClientHomePage() {
 
           {/* TODAY AT A GLANCE — white surface card */}
           <ScrollReveal delay={0.3}>
-            <div className="bg-white rounded-3xl p-5 shadow-[0_20px_40px_rgba(0,0,0,0.35)]">
+            <div className="bg-[#171412] rounded-[22px] p-5 ">
               <p className="text-accent-orange text-[10px] font-bold uppercase tracking-[0.2em] mb-3">
                 Today at a Glance
               </p>
               <div className="grid grid-cols-3 gap-3">
                 <div className="flex flex-col items-center gap-1.5">
                   <Flame className="text-accent-orange" size={22} />
-                  <span className="text-2xl font-extrabold text-gray-900 font-heading">
+                  <span className="text-2xl font-extrabold text-white font-heading">
                     <Counter to={streak} />
                   </span>
-                  <span className="text-gray-400 text-[9px] uppercase font-bold tracking-wider">
+                  <span className="text-[#9A918A] text-[9px] uppercase font-bold tracking-wider">
                     Day Streak
                   </span>
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
-                  <Zap className="text-gray-900" size={22} />
-                  <span className="text-2xl font-extrabold text-gray-900 font-heading">
+                  <Zap className="text-white" size={22} />
+                  <span className="text-2xl font-extrabold text-white font-heading">
                     <Counter to={totalWorkoutsThisWeek} />
                   </span>
-                  <span className="text-gray-400 text-[9px] uppercase font-bold tracking-wider">
+                  <span className="text-[#9A918A] text-[9px] uppercase font-bold tracking-wider">
                     Workouts
                   </span>
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
                   <Trophy className="text-accent-orange" size={22} />
-                  <span className="text-2xl font-extrabold text-gray-900 font-heading">
+                  <span className="text-2xl font-extrabold text-white font-heading">
                     <Counter
                       to={clientBadges.filter((b) => b.unlockedAt).length}
                     />
                   </span>
-                  <span className="text-gray-400 text-[9px] uppercase font-bold tracking-wider">
+                  <span className="text-[#9A918A] text-[9px] uppercase font-bold tracking-wider">
                     Badges
                   </span>
                 </div>
@@ -705,12 +705,12 @@ export default function ClientHomePage() {
           {/* NUTRITION TARGET — white surface card (dense data gets promoted off the dark base) */}
           {!isLoading && nutritionPlan && (
             <ScrollReveal delay={0.35}>
-              <div className="bg-white rounded-3xl p-5 flex flex-col gap-3 shadow-[0_20px_40px_rgba(0,0,0,0.35)]">
-                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">
+              <div className="bg-[#171412] rounded-[22px] p-5 flex flex-col gap-3 ">
+                <span className="text-[9px] font-bold text-[#9A918A] uppercase tracking-widest">
                   Nutrition Target
                 </span>
                 <div className="flex items-baseline gap-1.5">
-                  <span className="font-heading font-extrabold text-3xl text-gray-900">
+                  <span className="font-heading font-extrabold text-3xl text-white">
                     {nutritionPlan.total_calories ?? "—"}
                   </span>
                   <span className="text-xs text-accent-orange font-bold">
@@ -724,18 +724,18 @@ export default function ClientHomePage() {
                   const fats = nutritionPlan.fats_g ?? 0;
                   const total = protein + carbs + fats || 1;
                   return (
-                    <div className="flex h-2 rounded-full overflow-hidden bg-gray-100">
+                    <div className="flex h-2 rounded-full overflow-hidden bg-[#201C19]">
                       <div
                         style={{ width: `${(protein / total) * 100}%` }}
                         className="bg-accent-orange"
                       />
                       <div
                         style={{ width: `${(carbs / total) * 100}%` }}
-                        className="bg-gray-900"
+                        className="bg-white"
                       />
                       <div
                         style={{ width: `${(fats / total) * 100}%` }}
-                        className="bg-gray-300"
+                        className="bg-white/30"
                       />
                     </div>
                   );
@@ -746,23 +746,23 @@ export default function ClientHomePage() {
                     <span className="text-accent-orange font-bold">
                       {nutritionPlan.protein_g ?? "—"}g
                     </span>
-                    <span className="text-gray-400 ml-1 text-[10px]">
+                    <span className="text-[#9A918A] ml-1 text-[10px]">
                       protein
                     </span>
                   </div>
                   <div>
-                    <span className="text-gray-900 font-bold">
+                    <span className="text-white font-bold">
                       {nutritionPlan.carbs_g ?? "—"}g
                     </span>
-                    <span className="text-gray-400 ml-1 text-[10px]">
+                    <span className="text-[#9A918A] ml-1 text-[10px]">
                       carbs
                     </span>
                   </div>
                   <div>
-                    <span className="text-gray-500 font-bold">
+                    <span className="text-[#9A918A] font-bold">
                       {nutritionPlan.fats_g ?? "—"}g
                     </span>
-                    <span className="text-gray-400 ml-1 text-[10px]">fats</span>
+                    <span className="text-[#9A918A] ml-1 text-[10px]">fats</span>
                   </div>
                 </div>
               </div>

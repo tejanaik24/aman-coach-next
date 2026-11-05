@@ -23,14 +23,14 @@ import toast from "react-hot-toast";
 function SkeletonBlock({ className }: { className?: string }) {
   return (
     <div
-      className={`bg-bg-card rounded-2xl skeleton-pulse ${className ?? ""}`}
+      className={`bg-[#171412] rounded-[22px] skeleton-pulse ${className ?? ""}`}
     />
   );
 }
 
 function WorkoutSkeleton() {
   return (
-    <div className="px-5 pt-2 space-y-5 bg-bg-primary min-h-full">
+    <div className="px-5 pt-2 space-y-5 bg-[#0E0C0B] min-h-full">
       <SkeletonBlock className="h-7 w-48" />
       <SkeletonBlock className="h-4 w-32" />
       <div className="flex gap-2 overflow-hidden">
@@ -216,15 +216,15 @@ export default function WorkoutPage() {
 
   if (hasNoPlan || !plan) {
     return (
-      <div data-plan-empty className="px-5 flex flex-col items-center justify-center min-h-[60vh] space-y-4 bg-bg-primary">
+      <div data-plan-empty className="px-5 flex flex-col items-center justify-center min-h-[60vh] space-y-4 bg-[#0E0C0B]">
         <div className="size-16 rounded-full bg-accent-orange/10 border border-accent-orange/30 flex items-center justify-center">
           <Dumbbell className="size-8 text-accent-orange" />
         </div>
         <div className="text-center space-y-1">
-          <p className="text-text-primary font-heading font-bold text-lg">
+          <p className="text-white font-heading font-bold text-lg">
             Plans from your coach show here
           </p>
-          <p className="text-sm text-text-muted">
+          <p className="text-sm text-[#9A918A]">
             Aman will send your plan soon
           </p>
         </div>
@@ -248,7 +248,7 @@ export default function WorkoutPage() {
           : 15;
 
   return (
-    <div className="relative pt-2 flex flex-col gap-6 bg-bg-primary min-h-full pb-16">
+    <div className="relative pt-2 flex flex-col gap-6 bg-[#0E0C0B] min-h-full pb-16">
       {/* HERO — same cinematic language as the home hero: warm charcoal/brown base,
           single orange halo, bloom-spill, grain, coach photo as background layer. */}
       <div
@@ -334,7 +334,7 @@ export default function WorkoutPage() {
                 className={`relative px-5 py-3 rounded-full text-xs font-heading font-bold tracking-wide uppercase snap-start whitespace-nowrap transition-colors duration-300 cursor-pointer ${
                   isSelected
                     ? "bg-accent-orange text-bg-primary"
-                    : "bg-bg-elevated text-text-muted border border-border-subtle"
+                    : "bg-[#201C19] text-[#9A918A] border border-white/5"
                 }`}
               >
                 Day {day.day_number}
@@ -349,12 +349,12 @@ export default function WorkoutPage() {
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
             <Dumbbell className="w-4 h-4 text-accent-orange" />
-            <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider">
+            <h3 className="text-xs font-bold text-white uppercase tracking-wider">
               {activeDay.day_name}
               {activeDay.focus ? ` · ${activeDay.focus}` : ""}
             </h3>
           </div>
-          <span className="text-[10px] text-text-muted font-bold">
+          <span className="text-[10px] text-[#9A918A] font-bold">
             {activeDay.exercises.length} Movement
             {activeDay.exercises.length === 1 ? "" : "s"}
           </span>
@@ -363,10 +363,10 @@ export default function WorkoutPage() {
 
       {/* Exercises */}
       {activeDay && activeDay.exercises.length === 0 ? (
-        <div className="bg-bg-card/80 border border-border-subtle backdrop-blur-xl rounded-2xl p-8 flex flex-col items-center gap-3">
-          <Moon className="size-8 text-text-muted/50" />
-          <p className="text-text-primary font-medium">Rest day</p>
-          <p className="text-sm text-text-muted text-center">
+        <div className="bg-[#171412] border border-white/5  rounded-[22px] p-8 flex flex-col items-center gap-3">
+          <Moon className="size-8 text-[#9A918A]/50" />
+          <p className="text-white font-medium">Rest day</p>
+          <p className="text-sm text-[#9A918A] text-center">
             Take it easy today. Recovery is part of the plan.
           </p>
         </div>
@@ -378,25 +378,25 @@ export default function WorkoutPage() {
             return (
               <motion.div
                 key={exercise.id}
-                className="reveal-item bg-bg-card/90 border border-border-subtle hover:border-[#FFB800]/30 backdrop-blur-xl rounded-2xl p-4 flex flex-col gap-3 transition-colors duration-200"
+                className="reveal-item bg-[#171412]/90 border border-white/5 hover:border-[#FF6A1A]/30  rounded-[22px] p-4 flex flex-col gap-3 transition-colors duration-200"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-xl bg-[#FFB800]/10 border border-[#FFB800]/25 flex items-center justify-center flex-shrink-0 text-[#FFB800]">
+                    <div className="w-11 h-11 rounded-[14px] bg-[#FF6A1A]/10 border border-[#FF6A1A]/25 flex items-center justify-center flex-shrink-0 text-[#FF6A1A]">
                       <Dumbbell className="w-5 h-5" />
                     </div>
                     <div className="flex flex-col min-w-0">
                       <h4 className="text-xs font-bold text-white font-heading leading-tight truncate">
                         {exercise.name}
                       </h4>
-                      <p className="text-[10.5px] text-zinc-400 font-medium mt-0.5">
+                      <p className="text-[10.5px] text-[#9A918A] font-medium mt-0.5">
                         {exercise.sets !== null && exercise.reps !== null
                           ? `${exercise.sets} Sets × ${exercise.reps} Reps`
                           : ""}
                         {exercise.weight ? ` · ${exercise.weight}` : ""}
                       </p>
                       {exercise.notes && (
-                        <p className="text-[9.5px] text-zinc-500 italic mt-0.5 truncate">
+                        <p className="text-[9.5px] text-[#9A918A] italic mt-0.5 truncate">
                           {exercise.notes}
                         </p>
                       )}
@@ -409,9 +409,9 @@ export default function WorkoutPage() {
                       onClick={() =>
                         startRest(exercise.rest_seconds ?? 60, exercise.name)
                       }
-                      className="flex items-center gap-1 bg-white/5 hover:bg-[#FFB800]/15 border border-white/10 hover:border-[#FFB800]/30 px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-zinc-300 hover:text-[#FFB800] transition-colors cursor-pointer"
+                      className="flex items-center gap-1 bg-white/5 hover:bg-[#FF6A1A]/15 border border-white/10 hover:border-[#FF6A1A]/30 px-2.5 py-1.5 rounded-lg text-[10px] font-bold text-[#B8B0A9] hover:text-[#FF6A1A] transition-colors cursor-pointer"
                     >
-                      <Clock className="w-3 h-3 text-[#FFB800]" />
+                      <Clock className="w-3 h-3 text-[#FF6A1A]" />
                       <span>{exercise.rest_seconds}s</span>
                     </button>
                   )}
@@ -419,7 +419,7 @@ export default function WorkoutPage() {
 
                 {/* Interactive Gym Set Logger Chips */}
                 <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between gap-1.5">
-                  <span className="text-[9px] uppercase tracking-wider text-zinc-500 font-bold">
+                  <span className="text-[9px] uppercase tracking-wider text-[#9A918A] font-bold">
                     Track Sets:
                   </span>
                   <div className="flex items-center gap-1.5 overflow-x-auto py-0.5">
@@ -440,7 +440,7 @@ export default function WorkoutPage() {
                           className={`min-w-[44px] h-8 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1 px-2 transition-all cursor-pointer ${
                             isDone
                               ? "bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]"
-                              : "bg-white/5 border border-white/10 text-zinc-400 hover:text-white hover:border-white/20 active:scale-95"
+                              : "bg-white/5 border border-white/10 text-[#9A918A] hover:text-white hover:border-white/20 active:scale-95"
                           }`}
                         >
                           {isDone ? (
@@ -464,14 +464,14 @@ export default function WorkoutPage() {
           initial={{ y: 80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 80, opacity: 0 }}
-          className="fixed bottom-20 left-4 right-4 max-w-[398px] mx-auto z-40 bg-[#0E0E12]/95 backdrop-blur-2xl border border-[#FFB800]/40 rounded-2xl p-3 shadow-[0_12px_35px_rgba(0,0,0,0.8),0_0_20px_rgba(255,184,0,0.2)] flex items-center justify-between gap-3"
+          className="fixed bottom-20 left-4 right-4 max-w-[398px] mx-auto z-40 bg-[#0E0E12]/95  border border-[#FF6A1A]/40 rounded-[22px] p-3 shadow-[0_12px_35px_rgba(0,0,0,0.8),0_0_20px_rgba(255,184,0,0.2)] flex items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
-            <div className="size-10 rounded-xl bg-[#FFB800]/15 border border-[#FFB800]/30 flex items-center justify-center text-[#FFB800] shrink-0 font-heading font-black text-xs">
+            <div className="size-10 rounded-[14px] bg-[#FF6A1A]/15 border border-[#FF6A1A]/30 flex items-center justify-center text-[#FF6A1A] shrink-0 font-heading font-black text-xs">
               {restTimer.secondsLeft}s
             </div>
             <div className="min-w-0">
-              <span className="text-[9px] text-zinc-400 uppercase tracking-wider font-bold">
+              <span className="text-[9px] text-[#9A918A] uppercase tracking-wider font-bold">
                 Resting For
               </span>
               <p className="text-white text-xs font-bold truncate max-w-[140px]">
@@ -519,9 +519,9 @@ export default function WorkoutPage() {
       )}
 
       {days.length === 0 && (
-        <div className="bg-bg-card/80 border border-border-subtle backdrop-blur-xl rounded-2xl p-8 flex flex-col items-center gap-3">
-          <Dumbbell className="size-8 text-text-muted/50" />
-          <p className="text-text-muted text-sm">No days configured yet</p>
+        <div className="bg-[#171412] border border-white/5  rounded-[22px] p-8 flex flex-col items-center gap-3">
+          <Dumbbell className="size-8 text-[#9A918A]/50" />
+          <p className="text-[#9A918A] text-sm">No days configured yet</p>
         </div>
       )}
 
@@ -600,7 +600,7 @@ export default function WorkoutPage() {
             toast.error("Failed to generate PDF");
           }
         }}
-        className="w-full border border-accent-orange/40 hover:border-accent-orange text-accent-orange font-heading font-bold text-xs uppercase tracking-widest py-3.5 px-6 rounded-full transition-all active:scale-[0.99] mt-2 flex items-center justify-center gap-2 cursor-pointer bg-bg-card/80 backdrop-blur-xl"
+        className="w-full border border-accent-orange/40 hover:border-accent-orange text-accent-orange font-heading font-bold text-xs uppercase tracking-widest py-3.5 px-6 rounded-full transition-all active:scale-[0.99] mt-2 flex items-center justify-center gap-2 cursor-pointer bg-[#171412] "
       >
         <Download className="w-4 h-4 stroke-[2.5]" />
         Download Workout PDF

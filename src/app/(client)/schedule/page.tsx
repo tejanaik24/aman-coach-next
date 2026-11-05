@@ -108,20 +108,20 @@ export default function ClientSchedulePage() {
   const upcomingBookings = myBookings.filter(b => b.status === "confirmed" && new Date(`${b.bookingDate}T${b.startTime}`) >= new Date())
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary p-4 md:p-6 pb-28 max-w-3xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[#0E0C0B] text-white p-4 md:p-6 pb-28 max-w-3xl mx-auto space-y-6">
 
       {/* Top Header */}
-      <div className="border-b border-border-subtle pb-4">
+      <div className="border-b border-white/5 pb-4">
         <span className="text-[10px] font-bold text-accent-orange uppercase tracking-widest">Client Portal</span>
-        <h1 className="font-heading text-2xl text-text-primary tracking-wide mt-0.5">BOOK A 1-ON-1 CALL</h1>
-        <p className="text-xs text-text-muted mt-1">
+        <h1 className="font-heading text-2xl text-white tracking-wide mt-0.5">BOOK A 1-ON-1 CALL</h1>
+        <p className="text-xs text-[#9A918A] mt-1">
           Select an available slot to schedule a strategy and review call with Coach Aman.
         </p>
       </div>
 
       {/* Upcoming Session Banner */}
       {upcomingBookings.length > 0 && (
-        <div className="rounded-2xl border border-accent-orange/40 bg-gradient-to-r from-accent-orange/10 via-bg-card to-bg-card p-5 space-y-3 shadow-lg">
+        <div className="rounded-[22px] border border-accent-orange/40 bg-gradient-to-r from-accent-orange/10 via-bg-card to-bg-card p-5 space-y-3 shadow-lg">
           <div className="flex items-center justify-between">
             <span className="text-[10px] font-bold uppercase tracking-widest text-accent-orange flex items-center gap-1.5">
               <PhoneCall className="size-3.5" /> Upcoming Scheduled Call
@@ -134,10 +134,10 @@ export default function ClientSchedulePage() {
           {upcomingBookings.slice(0, 1).map(b => (
             <div key={b.id} className="flex items-center justify-between pt-1">
               <div>
-                <h3 className="font-bold text-base text-text-primary">
+                <h3 className="font-bold text-base text-white">
                   {format(new Date(b.bookingDate), "EEEE, d MMMM yyyy")}
                 </h3>
-                <p className="text-xs text-text-muted flex items-center gap-1 mt-0.5 font-medium">
+                <p className="text-xs text-[#9A918A] flex items-center gap-1 mt-0.5 font-medium">
                   <Clock className="size-3.5 text-accent-orange" /> {b.startTime} - {b.endTime} IST
                 </p>
               </div>
@@ -147,7 +147,7 @@ export default function ClientSchedulePage() {
       )}
 
       {/* Booking Wizard */}
-      <div className="rounded-2xl border border-border-subtle bg-bg-card p-5 space-y-6 shadow-xl">
+      <div className="rounded-[22px] border border-white/5 bg-[#171412] p-5 space-y-6 shadow-xl">
 
         {/* Step 1: Select Date */}
         <div className="space-y-3">
@@ -162,10 +162,10 @@ export default function ClientSchedulePage() {
                 <button
                   key={dateStr}
                   onClick={() => setSelectedDate(dateStr)}
-                  className={`flex-1 min-w-[72px] p-3 rounded-xl border text-center transition-all cursor-pointer ${
+                  className={`flex-1 min-w-[72px] p-3 rounded-[14px] border text-center transition-all cursor-pointer ${
                     isSelected
                       ? "bg-accent-orange text-bg-primary border-accent-orange font-bold shadow-md scale-105"
-                      : "bg-bg-elevated border-border-subtle text-text-muted hover:border-accent-orange/40"
+                      : "bg-[#201C19] border-white/5 text-[#9A918A] hover:border-accent-orange/40"
                   }`}
                 >
                   <span className="text-[10px] font-bold uppercase block tracking-wider">{format(d, "EEE")}</span>
@@ -188,7 +188,7 @@ export default function ClientSchedulePage() {
               <div className="size-6 border-2 border-accent-orange border-t-transparent rounded-full animate-spin" />
             </div>
           ) : slots.length === 0 ? (
-            <div className="p-4 rounded-xl border border-border-subtle bg-bg-elevated text-center text-xs text-text-muted">
+            <div className="p-4 rounded-[14px] border border-white/5 bg-[#201C19] text-center text-xs text-[#9A918A]">
               No available slots for this date.
             </div>
           ) : (
@@ -200,12 +200,12 @@ export default function ClientSchedulePage() {
                     key={s.time}
                     disabled={!s.available}
                     onClick={() => setSelectedSlot(s)}
-                    className={`py-3 px-2 rounded-xl border text-center text-xs font-bold transition-all cursor-pointer ${
+                    className={`py-3 px-2 rounded-[14px] border text-center text-xs font-bold transition-all cursor-pointer ${
                       !s.available
-                        ? "bg-bg-elevated/50 border-border-subtle text-text-muted line-through cursor-not-allowed"
+                        ? "bg-[#201C19]/50 border-white/5 text-[#9A918A] line-through cursor-not-allowed"
                         : isSelected
                         ? "bg-accent-orange text-bg-primary border-accent-orange shadow-lg shadow-accent-orange/20 scale-105"
-                        : "bg-bg-elevated border-border-subtle text-text-primary hover:border-accent-orange/50"
+                        : "bg-[#201C19] border-white/5 text-white hover:border-accent-orange/50"
                     }`}
                   >
                     {s.time}
@@ -218,7 +218,7 @@ export default function ClientSchedulePage() {
 
         {/* Step 3: Optional Notes & Submit */}
         {selectedSlot && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4 pt-3 border-t border-border-subtle">
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-4 pt-3 border-t border-white/5">
             <div className="space-y-1.5">
               <label className="text-xs font-bold uppercase text-accent-orange tracking-wider">
                 3. Call Topic / Notes for Coach (Optional)
@@ -228,7 +228,7 @@ export default function ClientSchedulePage() {
                 onChange={e => setNotes(e.target.value)}
                 placeholder="What would you like to discuss on this call? (e.g. Diet adjustments, injury review, workout technique)"
                 rows={3}
-                className="w-full rounded-xl bg-bg-elevated border border-border-subtle p-3 text-xs text-text-primary placeholder-text-muted outline-none focus:border-accent-orange transition-colors resize-none"
+                className="w-full rounded-[14px] bg-[#201C19] border border-white/5 p-3 text-xs text-white placeholder-text-muted outline-none focus:border-accent-orange transition-colors resize-none"
               />
             </div>
 
@@ -247,14 +247,14 @@ export default function ClientSchedulePage() {
       {/* Success Modal */}
       <AnimatePresence>
         {successBooking && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} className="w-full max-w-sm rounded-2xl border border-accent-orange/50 bg-bg-card p-6 text-center space-y-4 shadow-2xl">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] bg-black/80  flex items-center justify-center p-4">
+            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} className="w-full max-w-sm rounded-[22px] border border-accent-orange/50 bg-[#171412] p-6 text-center space-y-4 shadow-2xl">
               <div className="size-14 mx-auto rounded-full bg-accent-orange/20 border border-accent-orange flex items-center justify-center text-accent-orange">
                 <CheckCircle2 className="size-8" />
               </div>
               <div>
-                <h2 className="font-heading text-xl text-text-primary">Call Scheduled!</h2>
-                <p className="text-xs text-text-muted mt-1">
+                <h2 className="font-heading text-xl text-white">Call Scheduled!</h2>
+                <p className="text-xs text-[#9A918A] mt-1">
                   Your 1-on-1 session is booked with Coach Aman for {format(new Date(successBooking.bookingDate), "d MMMM")} at {successBooking.startTime}.
                 </p>
               </div>

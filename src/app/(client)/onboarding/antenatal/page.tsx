@@ -213,9 +213,9 @@ export default function AntenatalOnboardingPage() {
           <div>
             <span className="text-[#FF6A1A] font-heading font-extrabold text-2xl tracking-widest block mb-2">AN-PN #teamAKF</span>
             <h2 className="font-heading text-3xl font-extrabold text-white">QUESTIONNAIRE SUBMITTED! 🌸</h2>
-            <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-3">Pleased to have you in #teamAKF 😊 Coach Aman will review your pregnancy details personally. He will take roughly 7 – 15 days to get back to you with your customised plans.</p>
+            <p className="text-xs text-[#9A918A] max-w-xs mx-auto mt-3">Pleased to have you in #teamAKF 😊 Coach Aman will review your pregnancy details personally. He will take roughly 7 – 15 days to get back to you with your customised plans.</p>
           </div>
-          <button onClick={() => router.push("/home")} className="w-full max-w-xs py-4 rounded-2xl bg-[#FF6A1A] text-xs font-bold uppercase tracking-wider text-black font-bold">Go to Home</button>
+          <button onClick={() => router.push("/home")} className="w-full max-w-xs py-4 rounded-[22px] bg-[#FF6A1A] text-xs font-bold uppercase tracking-wider text-black font-bold">Go to Home</button>
         </div>
       </ClientLayout>
     )
@@ -244,25 +244,25 @@ export default function AntenatalOnboardingPage() {
 
       <div className="min-h-[85vh] pt-16 pb-36 flex flex-col justify-center px-4 max-w-xl mx-auto w-full">
         {step === 0 && (
-          <div className="w-full rounded-3xl bg-[#111111]/95 border border-[#FF6A1A]/25 p-6 sm:p-8 space-y-6 text-center shadow-2xl backdrop-blur-xl">
+          <div className="w-full rounded-[22px] bg-[#171412]/95 border border-[#FF6A1A]/25 p-6 sm:p-8 space-y-6 text-center shadow-2xl ">
             <div><span className="inline-block text-xs font-heading font-extrabold text-[#FF6A1A] tracking-widest bg-[#FF6A1A]/10 px-3 py-1 rounded-full border border-[#FF6A1A]/30">AN-PN #teamAKF</span></div>
             <div className="text-6xl sm:text-7xl animate-bounce pt-2">🤱</div>
             <div>
               <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">Welcome, Mama 🌸</h1>
-              <p className="text-xs sm:text-sm text-zinc-400 mt-2 max-w-sm mx-auto">Your safety and your baby's health come first. Coach Aman personally reviews every answer.</p>
-              <p className="text-xs sm:text-sm text-zinc-200 mt-2 max-w-sm mx-auto">Hi, I warmly welcome you to #teamAKF. Pleased to have you in the team 😊 Please fill out the details below. After getting all the details, I shall take roughly 7 – 15 days to get back to you with your customised plans.</p>
+              <p className="text-xs sm:text-sm text-[#9A918A] mt-2 max-w-sm mx-auto">Your safety and your baby's health come first. Coach Aman personally reviews every answer.</p>
+              <p className="text-xs sm:text-sm text-[#B8B0A9] mt-2 max-w-sm mx-auto">Hi, I warmly welcome you to #teamAKF. Pleased to have you in the team 😊 Please fill out the details below. After getting all the details, I shall take roughly 7 – 15 days to get back to you with your customised plans.</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <div className="bg-[#141414] border border-zinc-800 rounded-xl p-2.5 text-center"><span className="text-xs font-bold text-zinc-300 block">⏱ ~10 mins</span></div>
-              <div className="bg-[#141414] border border-zinc-800 rounded-xl p-2.5 text-center"><span className="text-xs font-bold text-zinc-300 block">🔒 Confidential</span></div>
-              <div className="bg-[#141414] border border-zinc-800 rounded-xl p-2.5 text-center"><span className="text-xs font-bold text-zinc-300 block">💛 No judgment</span></div>
+              <div className="bg-[#171412] border border-white/5 rounded-[14px] p-2.5 text-center"><span className="text-xs font-bold text-[#B8B0A9] block">⏱ ~10 mins</span></div>
+              <div className="bg-[#171412] border border-white/5 rounded-[14px] p-2.5 text-center"><span className="text-xs font-bold text-[#B8B0A9] block">🔒 Confidential</span></div>
+              <div className="bg-[#171412] border border-white/5 rounded-[14px] p-2.5 text-center"><span className="text-xs font-bold text-[#B8B0A9] block">💛 No judgment</span></div>
             </div>
-            <div className="bg-[#141414] border-l-4 border-[#FF6A1A] border-y border-r border-zinc-800 rounded-2xl p-4 text-left">
-              <p className="text-xs sm:text-sm text-zinc-300 italic">"Every pregnancy is unique. Be as detailed as possible — this helps me build the safest plan for you and your baby."</p>
+            <div className="bg-[#171412] border-l-4 border-[#FF6A1A] border-y border-r border-white/5 rounded-[22px] p-4 text-left">
+              <p className="text-xs sm:text-sm text-[#B8B0A9] italic">"Every pregnancy is unique. Be as detailed as possible — this helps me build the safest plan for you and your baby."</p>
               <p className="text-xs font-bold text-[#FF6A1A] text-right mt-1">— Coach Aman Khurana</p>
             </div>
-            <button onClick={handleNext} className="w-full py-4 rounded-2xl bg-[#FF6A1A] text-sm font-extrabold uppercase tracking-wider text-black shadow-[0_0_20px_rgba(255,106,26,0.4)]">Start My Journey 🌸</button>
-            <p className="text-xs text-zinc-500 font-mono">69 questions • Saves automatically</p>
+            <button onClick={handleNext} className="w-full py-4 rounded-[22px] bg-[#FF6A1A] text-sm font-extrabold uppercase tracking-wider text-black shadow-[0_0_20px_rgba(255,106,26,0.4)]">Start My Journey 🌸</button>
+            <p className="text-xs text-[#9A918A] font-mono">69 questions • Saves automatically</p>
           </div>
         )}
 
@@ -276,8 +276,8 @@ export default function AntenatalOnboardingPage() {
         {step === 6 && (
           <QuestionWrapper title="Age & Date of Birth" subtitle="Age and DOB baseline metrics.">
             <div className="space-y-4">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">DATE OF BIRTH</label><TextInputDark type="date" value={form.q6_dob} onChange={v => set("q6_dob", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">AGE (YEARS)</label><NumberStepper value={form.q6_age} onChange={v => set("q6_age", v)} min={16} max={60} unit="years" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">DATE OF BIRTH</label><TextInputDark type="date" value={form.q6_dob} onChange={v => set("q6_dob", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">AGE (YEARS)</label><NumberStepper value={form.q6_age} onChange={v => set("q6_age", v)} min={16} max={60} unit="years" /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -303,10 +303,10 @@ export default function AntenatalOnboardingPage() {
         {step === 23 && (
           <QuestionWrapper title="Menstrual Health (Before Conception)" subtitle="Pre-conception hormonal baseline.">
             <div className="space-y-4">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">BLEEDING DURATION (DAYS)</label><TextInputDark value={form.q23_menstrual_duration} onChange={v => set("q23_menstrual_duration", v)} placeholder="e.g. 4-5 days" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">CYCLE FREQUENCY (DAYS)</label><TextInputDark value={form.q23_menstrual_frequency} onChange={v => set("q23_menstrual_frequency", v)} placeholder="e.g. 28-30 days" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">BLOOD LOSS AMOUNT</label><TextInputDark value={form.q23_menstrual_blood_loss} onChange={v => set("q23_menstrual_blood_loss", v)} placeholder="Light / Moderate / Heavy" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">INITIAL 1-4 DAYS SYMPTOMS</label><TextInputDark value={form.q23_menstrual_days_1_4} onChange={v => set("q23_menstrual_days_1_4", v)} placeholder="Cramps, fatigue..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">BLEEDING DURATION (DAYS)</label><TextInputDark value={form.q23_menstrual_duration} onChange={v => set("q23_menstrual_duration", v)} placeholder="e.g. 4-5 days" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">CYCLE FREQUENCY (DAYS)</label><TextInputDark value={form.q23_menstrual_frequency} onChange={v => set("q23_menstrual_frequency", v)} placeholder="e.g. 28-30 days" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">BLOOD LOSS AMOUNT</label><TextInputDark value={form.q23_menstrual_blood_loss} onChange={v => set("q23_menstrual_blood_loss", v)} placeholder="Light / Moderate / Heavy" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">INITIAL 1-4 DAYS SYMPTOMS</label><TextInputDark value={form.q23_menstrual_days_1_4} onChange={v => set("q23_menstrual_days_1_4", v)} placeholder="Cramps, fatigue..." /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -321,8 +321,8 @@ export default function AntenatalOnboardingPage() {
         {step === 30 && (
           <QuestionWrapper title="Wake up time / Sleep time" subtitle="Circadian rhythm.">
             <div className="space-y-4">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">WAKE UP TIME</label><TextInputDark type="time" value={form.q30_wake_time} onChange={v => set("q30_wake_time", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">SLEEP TIME</label><TextInputDark type="time" value={form.q30_sleep_time} onChange={v => set("q30_sleep_time", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">WAKE UP TIME</label><TextInputDark type="time" value={form.q30_wake_time} onChange={v => set("q30_wake_time", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">SLEEP TIME</label><TextInputDark type="time" value={form.q30_sleep_time} onChange={v => set("q30_sleep_time", v)} /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -347,12 +347,12 @@ export default function AntenatalOnboardingPage() {
         {step === 35 && (
           <QuestionWrapper title="Current daily diet — Morning/Breakfast/Mid-day/Lunch/Evening/Dinner" subtitle="Describe your typical food items during pregnancy.">
             <div className="space-y-3">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">EARLY MORNING</label><TextAreaDark rows={2} value={form.q35_diet_morning} onChange={v => set("q35_diet_morning", v)} placeholder="Warm water, soaked almonds..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">BREAKFAST</label><TextAreaDark rows={2} value={form.q35_diet_bf} onChange={v => set("q35_diet_bf", v)} placeholder="Paneer paratha / eggs..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">MID-DAY</label><TextAreaDark rows={2} value={form.q35_diet_midday} onChange={v => set("q35_diet_midday", v)} placeholder="Coconut water, fruit..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">LUNCH</label><TextAreaDark rows={2} value={form.q35_diet_lunch} onChange={v => set("q35_diet_lunch", v)} placeholder="Rice, dal, sabzi, curd..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">EVENING</label><TextAreaDark rows={2} value={form.q35_diet_eve} onChange={v => set("q35_diet_eve", v)} placeholder="Milk, roasted chana..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">DINNER</label><TextAreaDark rows={2} value={form.q35_diet_dinner} onChange={v => set("q35_diet_dinner", v)} placeholder="Roti, paneer/chicken..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">EARLY MORNING</label><TextAreaDark rows={2} value={form.q35_diet_morning} onChange={v => set("q35_diet_morning", v)} placeholder="Warm water, soaked almonds..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">BREAKFAST</label><TextAreaDark rows={2} value={form.q35_diet_bf} onChange={v => set("q35_diet_bf", v)} placeholder="Paneer paratha / eggs..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">MID-DAY</label><TextAreaDark rows={2} value={form.q35_diet_midday} onChange={v => set("q35_diet_midday", v)} placeholder="Coconut water, fruit..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">LUNCH</label><TextAreaDark rows={2} value={form.q35_diet_lunch} onChange={v => set("q35_diet_lunch", v)} placeholder="Rice, dal, sabzi, curd..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">EVENING</label><TextAreaDark rows={2} value={form.q35_diet_eve} onChange={v => set("q35_diet_eve", v)} placeholder="Milk, roasted chana..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">DINNER</label><TextAreaDark rows={2} value={form.q35_diet_dinner} onChange={v => set("q35_diet_dinner", v)} placeholder="Roti, paneer/chicken..." /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -373,11 +373,11 @@ export default function AntenatalOnboardingPage() {
         {step === 48 && (
           <QuestionWrapper title="Meal timings (Breakfast/Mid-day/Lunch/Evening/Dinner)" subtitle="Daily meal timing structure.">
             <div className="space-y-3">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">BREAKFAST</label><TextInputDark type="time" value={form.q48_meal_bf} onChange={v => set("q48_meal_bf", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">MID-DAY SNACK</label><TextInputDark type="time" value={form.q48_meal_midday} onChange={v => set("q48_meal_midday", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">LUNCH</label><TextInputDark type="time" value={form.q48_meal_lunch} onChange={v => set("q48_meal_lunch", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">EVENING SNACK</label><TextInputDark type="time" value={form.q48_meal_eve} onChange={v => set("q48_meal_eve", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">DINNER</label><TextInputDark type="time" value={form.q48_meal_dinner} onChange={v => set("q48_meal_dinner", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">BREAKFAST</label><TextInputDark type="time" value={form.q48_meal_bf} onChange={v => set("q48_meal_bf", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">MID-DAY SNACK</label><TextInputDark type="time" value={form.q48_meal_midday} onChange={v => set("q48_meal_midday", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">LUNCH</label><TextInputDark type="time" value={form.q48_meal_lunch} onChange={v => set("q48_meal_lunch", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">EVENING SNACK</label><TextInputDark type="time" value={form.q48_meal_eve} onChange={v => set("q48_meal_eve", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">DINNER</label><TextInputDark type="time" value={form.q48_meal_dinner} onChange={v => set("q48_meal_dinner", v)} /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -387,9 +387,9 @@ export default function AntenatalOnboardingPage() {
         {step === 50 && (
           <QuestionWrapper title="Resting BP — Morning / Afternoon / Night" subtitle="Sit relaxed for 2 mins before checking.">
             <div className="space-y-4">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">MORNING BP</label><TextInputDark value={form.q50_bp_morning} onChange={v => set("q50_bp_morning", v)} placeholder="115/75 mmHg" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">AFTERNOON BP</label><TextInputDark value={form.q50_bp_afternoon} onChange={v => set("q50_bp_afternoon", v)} placeholder="118/76 mmHg" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">NIGHT BP</label><TextInputDark value={form.q50_bp_night} onChange={v => set("q50_bp_night", v)} placeholder="112/72 mmHg" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">MORNING BP</label><TextInputDark value={form.q50_bp_morning} onChange={v => set("q50_bp_morning", v)} placeholder="115/75 mmHg" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">AFTERNOON BP</label><TextInputDark value={form.q50_bp_afternoon} onChange={v => set("q50_bp_afternoon", v)} placeholder="118/76 mmHg" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">NIGHT BP</label><TextInputDark value={form.q50_bp_night} onChange={v => set("q50_bp_night", v)} placeholder="112/72 mmHg" /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -397,11 +397,11 @@ export default function AntenatalOnboardingPage() {
         {step === 51 && (
           <QuestionWrapper title="Blood Glucose — Fasting / Post Prandial" subtitle="Glucose tracking for GDM management.">
             <div className="space-y-3">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">FASTING GLUCOSE</label><TextInputDark value={form.q51_glucose_fasting} onChange={v => set("q51_glucose_fasting", v)} placeholder="85 mg/dL" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">POST BREAKFAST (90-120 MINS)</label><TextInputDark value={form.q51_glucose_bf} onChange={v => set("q51_glucose_bf", v)} placeholder="110 mg/dL" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">POST LUNCH (90-120 MINS)</label><TextInputDark value={form.q51_glucose_lunch} onChange={v => set("q51_glucose_lunch", v)} placeholder="115 mg/dL" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">POST EVENING (90-120 MINS)</label><TextInputDark value={form.q51_glucose_eve} onChange={v => set("q51_glucose_eve", v)} placeholder="105 mg/dL" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">POST DINNER (90-120 MINS)</label><TextInputDark value={form.q51_glucose_dinner} onChange={v => set("q51_glucose_dinner", v)} placeholder="108 mg/dL" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">FASTING GLUCOSE</label><TextInputDark value={form.q51_glucose_fasting} onChange={v => set("q51_glucose_fasting", v)} placeholder="85 mg/dL" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">POST BREAKFAST (90-120 MINS)</label><TextInputDark value={form.q51_glucose_bf} onChange={v => set("q51_glucose_bf", v)} placeholder="110 mg/dL" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">POST LUNCH (90-120 MINS)</label><TextInputDark value={form.q51_glucose_lunch} onChange={v => set("q51_glucose_lunch", v)} placeholder="115 mg/dL" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">POST EVENING (90-120 MINS)</label><TextInputDark value={form.q51_glucose_eve} onChange={v => set("q51_glucose_eve", v)} placeholder="105 mg/dL" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">POST DINNER (90-120 MINS)</label><TextInputDark value={form.q51_glucose_dinner} onChange={v => set("q51_glucose_dinner", v)} placeholder="108 mg/dL" /></div>
             </div>
           </QuestionWrapper>
         )}

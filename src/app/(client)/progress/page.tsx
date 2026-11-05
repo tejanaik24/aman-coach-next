@@ -38,8 +38,8 @@ function CustomTooltip({
 }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="bg-white border border-accent-orange/40 rounded-xl p-3 text-xs shadow-xl">
-      <p className="text-gray-500 font-bold mb-1">{label}</p>
+    <div className="bg-[#201C19] border border-white/10 rounded-[14px] p-3 text-xs shadow-xl">
+      <p className="text-[#9A918A] font-bold mb-1">{label}</p>
       {payload.map((p) => (
         <p key={p.name} style={{ color: p.color }} className="font-bold">
           {p.name}: {p.value}
@@ -51,14 +51,14 @@ function CustomTooltip({
 
 function ProgressSkeleton() {
   return (
-    <div className="px-5 pt-3 space-y-5 bg-bg-primary min-h-screen">
-      <div className="h-7 w-40 bg-bg-card rounded-2xl skeleton-pulse" />
+    <div className="px-5 pt-3 space-y-5 bg-[#0E0C0B] min-h-screen">
+      <div className="h-7 w-40 bg-[#171412] rounded-[22px] skeleton-pulse" />
       <div className="grid grid-cols-2 gap-3.5">
         {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="h-[100px] bg-bg-card rounded-2xl skeleton-pulse" />
+          <div key={i} className="h-[100px] bg-[#171412] rounded-[22px] skeleton-pulse" />
         ))}
       </div>
-      <div className="bg-bg-card rounded-2xl h-48 skeleton-pulse" />
+      <div className="bg-[#171412] rounded-[22px] h-48 skeleton-pulse" />
     </div>
   )
 }
@@ -109,13 +109,13 @@ export default function ProgressPage() {
 
   if (checkins.length === 0) {
     return (
-      <div className="px-5 flex flex-col items-center justify-center min-h-[60vh] space-y-4 bg-bg-primary">
+      <div className="px-5 flex flex-col items-center justify-center min-h-[60vh] space-y-4 bg-[#0E0C0B]">
         <div className="size-16 rounded-full bg-accent-orange/10 border border-accent-orange/30 flex items-center justify-center">
           <TrendingUp className="size-8 text-accent-orange" />
         </div>
         <div className="text-center space-y-1">
-          <p className="text-text-primary font-heading font-bold text-lg">No progress data yet</p>
-          <p className="text-sm text-text-muted">Submit your first check-in to start tracking!</p>
+          <p className="text-white font-heading font-bold text-lg">No progress data yet</p>
+          <p className="text-sm text-[#9A918A]">Submit your first check-in to start tracking!</p>
         </div>
       </div>
     )
@@ -142,7 +142,7 @@ export default function ProgressPage() {
   const hasMeasurements = checkins.some((c) => c.form_data?.measurements)
 
   return (
-    <div className="relative min-h-screen bg-bg-primary">
+    <div className="relative min-h-screen bg-[#0E0C0B]">
       <div className="grain-overlay" />
       <div className="relative z-10 pt-3 flex flex-col gap-6 pb-28">
       {/* HERO — same cinematic language as home/workout/diet, full-bleed photo. */}
@@ -208,16 +208,16 @@ export default function ProgressPage() {
       </div>
 
       {/* Badges & Milestones Case */}
-      <div className="glass-card p-5 rounded-3xl z-10 shadow-2xl">
+      <div className="glass-card p-5 rounded-[22px] z-10 shadow-2xl">
         <BadgesGrid unlockedBadges={clientBadges} title="Unlocked Achievements" showAll={true} />
       </div>
 
       {/* Stats row — white surface cards, dense data promoted off the dark base (same rule as home) */}
       <div ref={statsRef} className="grid grid-cols-2 gap-3.5 select-none z-10">
-        <div className="reveal-item bg-white p-4.5 rounded-3xl flex flex-col justify-between h-[105px] shadow-[0_20px_40px_rgba(0,0,0,0.35)]">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total Weight Loss</span>
+        <div className="reveal-item bg-white p-4.5 rounded-[22px] flex flex-col justify-between h-[105px] ">
+          <span className="text-[10px] font-bold text-[#9A918A] uppercase tracking-widest">Total Weight Loss</span>
           <div className="flex flex-col mt-1">
-            <span className="font-heading font-bold text-2xl text-gray-900 leading-none">
+            <span className="font-heading font-bold text-2xl text-white leading-none">
               {totalLoss !== null ? `${totalLoss > 0 ? "-" : "+"}${Math.abs(totalLoss).toFixed(1)} kg` : "—"}
             </span>
             {totalLoss !== null && (
@@ -228,10 +228,10 @@ export default function ProgressPage() {
           </div>
         </div>
 
-        <div className="reveal-item bg-white p-4.5 rounded-3xl flex flex-col justify-between h-[100px] shadow-[0_20px_40px_rgba(0,0,0,0.35)]">
-          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Waist Change</span>
+        <div className="reveal-item bg-white p-4.5 rounded-[22px] flex flex-col justify-between h-[100px] ">
+          <span className="text-[10px] font-bold text-[#9A918A] uppercase tracking-widest">Waist Change</span>
           <div className="flex flex-col mt-1">
-            <span className="font-heading font-bold text-2xl text-gray-900 leading-none">
+            <span className="font-heading font-bold text-2xl text-white leading-none">
               {abdomenChange !== null ? `${abdomenChange > 0 ? "+" : ""}${abdomenChange.toFixed(1)} cm` : "—"}
             </span>
             {abdomenChange !== null && (
@@ -248,10 +248,10 @@ export default function ProgressPage() {
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-3xl p-5 z-10 shadow-[0_20px_40px_rgba(0,0,0,0.35)]"
+          className="bg-[#171412] rounded-[22px] p-5 z-10 "
         >
-          <p className="font-heading font-bold text-xs text-gray-900 uppercase tracking-widest mb-1">Weight Progression</p>
-          <p className="text-[10px] text-gray-400 mb-4">Body weight (kg) over check-in weeks</p>
+          <p className="font-heading font-bold text-xs text-white uppercase tracking-widest mb-1">Weight Progression</p>
+          <p className="text-[10px] text-[#9A918A] mb-4">Body weight (kg) over check-in weeks</p>
           <ResponsiveContainer width="100%" height={190}>
             <AreaChart data={chartData} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
               <defs>
@@ -285,18 +285,18 @@ export default function ProgressPage() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.05 }}
-          className="bg-white rounded-3xl p-5 z-10 shadow-[0_20px_40px_rgba(0,0,0,0.35)]"
+          className="bg-[#171412] rounded-[22px] p-5 z-10 "
         >
-          <p className="font-heading font-bold text-xs text-gray-900 uppercase tracking-widest mb-1">Adherence History</p>
-          <p className="text-[10px] text-gray-400 mb-3">Workout & nutrition adherence scores (out of 10)</p>
+          <p className="font-heading font-bold text-xs text-white uppercase tracking-widest mb-1">Adherence History</p>
+          <p className="text-[10px] text-[#9A918A] mb-3">Workout & nutrition adherence scores (out of 10)</p>
           <div className="flex items-center gap-4 mb-3">
             <div className="flex items-center gap-1.5">
               <div className="size-3 rounded-sm bg-accent-orange" />
-              <span className="text-[10px] text-gray-400 font-semibold">Workout</span>
+              <span className="text-[10px] text-[#9A918A] font-semibold">Workout</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="size-3 rounded-sm bg-gray-900" />
-              <span className="text-[10px] text-gray-400 font-semibold">Nutrition</span>
+              <div className="size-3 rounded-sm bg-white" />
+              <span className="text-[10px] text-[#9A918A] font-semibold">Nutrition</span>
             </div>
           </div>
           <ResponsiveContainer width="100%" height={180}>
@@ -305,29 +305,29 @@ export default function ProgressPage() {
               <YAxis tick={{ fill: "#9CA3AF", fontSize: 11 }} axisLine={false} tickLine={false} domain={[0, 10]} ticks={[0, 5, 10]} />
               <Tooltip content={<CustomTooltip />} />
               <Bar dataKey="workout" name="Workout" fill="#FF6A1A" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="nutrition" name="Nutrition" fill="#111827" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="nutrition" name="Nutrition" fill="#F2E8DC" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </motion.div>
       )}
 
       {/* Check-in History List */}
-      <div className="bg-white rounded-3xl overflow-hidden z-10 shadow-[0_20px_40px_rgba(0,0,0,0.35)]">
-        <div className="p-4 border-b border-gray-100">
-          <p className="font-heading font-bold text-xs text-gray-900 uppercase tracking-widest">Check-in Logs</p>
+      <div className="bg-[#171412] rounded-[22px] overflow-hidden z-10 ">
+        <div className="p-4 border-b border-white/5">
+          <p className="font-heading font-bold text-xs text-white uppercase tracking-widest">Check-in Logs</p>
         </div>
-        <div ref={historyRef} className="divide-y divide-gray-100">
+        <div ref={historyRef} className="divide-y divide-white/5">
           {[...checkins].reverse().map((c) => (
             <div key={c.id} className="reveal-item px-4 py-3.5 flex items-center justify-between">
               <div>
-                <p className="text-gray-900 text-sm font-bold">{c.week_number ? `Week ${c.week_number}` : "Check-in"}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">{format(new Date(c.submitted_at), "d MMM yyyy")}</p>
+                <p className="text-white text-sm font-bold">{c.week_number ? `Week ${c.week_number}` : "Check-in"}</p>
+                <p className="text-[10px] text-[#9A918A] mt-0.5">{format(new Date(c.submitted_at), "d MMM yyyy")}</p>
               </div>
               <div className="flex items-center gap-3 text-right">
                 {measurementWeight(c) !== null && (
                   <div>
-                    <p className="text-gray-900 text-sm font-bold">{measurementWeight(c)}kg</p>
-                    <p className="text-gray-400 text-[9px]">weight</p>
+                    <p className="text-white text-sm font-bold">{measurementWeight(c)}kg</p>
+                    <p className="text-[#9A918A] text-[9px]">weight</p>
                   </div>
                 )}
                 {c.adherence_workout !== null && (

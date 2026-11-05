@@ -7,7 +7,6 @@ import {
   TrendingUp,
   Utensils,
 } from "lucide-react";
-import { motion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useLang, type TKey } from "@/lib/i18n";
 
@@ -38,31 +37,24 @@ export default function ClientBottomNav() {
   };
 
   return (
-    <nav className="fixed bottom-4 left-4 right-4 max-w-[398px] mx-auto bg-[#0E0E11]/92 backdrop-blur-2xl border border-white/10 rounded-full p-1.5 flex justify-between items-center shadow-[0_12px_40px_rgba(0,0,0,0.8),0_0_20px_rgba(255,184,0,0.06)] z-50 select-none">
+    <nav className="fixed bottom-[18px] left-4 right-4 max-w-[398px] mx-auto bg-[rgba(30,26,23,0.94)] rounded-[33px] px-3 py-2 flex justify-between items-center shadow-[0_8px_32px_rgba(0,0,0,0.5)] z-50 select-none">
       {tabs.map(({ href, label, icon: Icon }) => {
         const isActive = pathname === href || pathname.startsWith(href + "/");
         return (
           <button
             key={href}
             onClick={() => handleTabClick(href)}
-            className="flex-1 relative flex flex-col items-center justify-center py-2 text-xs font-semibold focus:outline-none cursor-pointer"
+            className="flex-1 relative flex flex-col items-center justify-center py-1.5 min-h-[48px] text-xs font-semibold focus:outline-none cursor-pointer"
           >
-            {isActive && (
-              <motion.div
-                layoutId="client-active-pill"
-                className="absolute inset-0 bg-[#FFB800]/12 border border-[#FFB800]/30 rounded-full shadow-[0_0_15px_rgba(255,184,0,0.15)]"
-                transition={{ type: "spring", stiffness: 420, damping: 32 }}
-              />
-            )}
             <span
               className={`relative z-10 flex flex-col items-center gap-1 transition-colors duration-200 ${
                 isActive
-                  ? "text-[#FFB800]"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "text-[#FF6A1A]"
+                  : "text-[#9A918A]"
               }`}
             >
               <Icon className="w-5 h-5 transition-transform duration-200" />
-              <span className="text-xs tracking-tight font-medium">
+              <span className="text-[11px] tracking-tight font-medium">
                 {t(label)}
               </span>
             </span>

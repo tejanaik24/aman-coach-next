@@ -102,17 +102,17 @@ const defaultCheckinForm: CheckinFormData = {
 
 function CheckinSkeleton() {
   return (
-    <div className="px-5 pt-16 pb-24 space-y-5 bg-bg-primary min-h-screen">
-      <div className="h-7 w-40 mx-auto bg-bg-card rounded-2xl skeleton-pulse" />
-      <div className="h-20 w-20 mx-auto bg-bg-card rounded-full skeleton-pulse" />
-      <div className="h-8 w-56 mx-auto bg-bg-card rounded-2xl skeleton-pulse" />
+    <div className="px-5 pt-16 pb-24 space-y-5 bg-[#0E0C0B] min-h-screen">
+      <div className="h-7 w-40 mx-auto bg-[#171412] rounded-[22px] skeleton-pulse" />
+      <div className="h-20 w-20 mx-auto bg-[#171412] rounded-full skeleton-pulse" />
+      <div className="h-8 w-56 mx-auto bg-[#171412] rounded-[22px] skeleton-pulse" />
       <div className="grid grid-cols-3 gap-2.5">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="h-9 bg-bg-card rounded-full skeleton-pulse" />
+          <div key={i} className="h-9 bg-[#171412] rounded-full skeleton-pulse" />
         ))}
       </div>
-      <div className="bg-bg-card rounded-2xl h-24 skeleton-pulse" />
-      <div className="bg-bg-card rounded-full h-14 skeleton-pulse" />
+      <div className="bg-[#171412] rounded-[22px] h-24 skeleton-pulse" />
+      <div className="bg-[#171412] rounded-full h-14 skeleton-pulse" />
     </div>
   )
 }
@@ -438,12 +438,12 @@ export default function CheckinFormPage() {
             <AlertTriangle className="size-8 text-amber-500" />
           </div>
           <h2 className="font-heading text-2xl text-white mb-2">CHECK-IN COOLDOWN ACTIVE</h2>
-          <p className="text-sm text-zinc-400 max-w-xs mb-6">
+          <p className="text-sm text-[#9A918A] max-w-xs mb-6">
             You have already submitted a check-in recently. Your next check-in unlocks in <strong className="text-[#FF6A1A]">{cooldownDaysLeft} day(s)</strong>.
           </p>
           <button
             onClick={() => router.push("/home")}
-            className="px-6 py-3 rounded-full bg-zinc-800 text-xs font-bold uppercase tracking-wider text-zinc-300 hover:text-white transition-all"
+            className="px-6 py-3 rounded-full bg-zinc-800 text-xs font-bold uppercase tracking-wider text-[#B8B0A9] hover:text-white transition-all"
           >
             Return to Home
           </button>
@@ -468,7 +468,7 @@ export default function CheckinFormPage() {
             <h2 className="font-heading text-3xl sm:text-4xl text-white font-extrabold tracking-wide">
               GREAT JOB THIS WEEK! 🎉
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400 max-w-xs mx-auto mt-3 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#9A918A] max-w-xs mx-auto mt-3 leading-relaxed">
               Your coach will review your details and build your updated plan within 24 hours. Till then keep pushing hard!
             </p>
           </div>
@@ -476,13 +476,13 @@ export default function CheckinFormPage() {
           <div className="flex flex-col gap-3 w-full max-w-xs pt-4">
             <button
               onClick={generatePDF}
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-[#FF6A1A] text-[#FF6A1A] text-xs font-bold uppercase tracking-wider hover:bg-[#FF6A1A]/10 transition-all"
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-[22px] border border-[#FF6A1A] text-[#FF6A1A] text-xs font-bold uppercase tracking-wider hover:bg-[#FF6A1A]/10 transition-all"
             >
               <Download className="size-4" /> Download PDF Report
             </button>
             <button
               onClick={() => router.push("/home")}
-              className="w-full py-4 rounded-2xl bg-[#FF6A1A] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FF8540] transition-all shadow-xl shadow-[#FF6A1A]/20"
+              className="w-full py-4 rounded-[22px] bg-[#FF6A1A] text-xs font-bold uppercase tracking-wider text-white hover:bg-[#FF8540] transition-all shadow-xl shadow-[#FF6A1A]/20"
             >
               Go to Home
             </button>
@@ -515,7 +515,7 @@ export default function CheckinFormPage() {
       >
         {/* STEP 0: WELCOME INTRO SCREEN */}
         {step === 0 && (
-          <div className="w-full rounded-3xl bg-[#111111]/95 border border-[#FF6A1A]/25 p-6 sm:p-8 space-y-6 text-center shadow-2xl backdrop-blur-xl">
+          <div className="w-full rounded-[22px] bg-[#171412]/95 border border-[#FF6A1A]/25 p-6 sm:p-8 space-y-6 text-center shadow-2xl ">
             <div>
               <span className="inline-block text-xs font-heading font-extrabold text-[#FF6A1A] uppercase tracking-widest bg-[#FF6A1A]/10 px-3 py-1 rounded-full border border-[#FF6A1A]/30">
                 CHECK IN / FEEDBACK
@@ -524,21 +524,21 @@ export default function CheckinFormPage() {
             <div className="text-6xl sm:text-7xl animate-bounce pt-2">🔥</div>
             <div>
               <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">Time to Check In 🔥</h1>
-              <p className="text-xs sm:text-sm text-zinc-400 mt-2 max-w-sm mx-auto">Good weeks or tough weeks — your coach needs the truth to keep your plan on track.</p>
+              <p className="text-xs sm:text-sm text-[#9A918A] mt-2 max-w-sm mx-auto">Good weeks or tough weeks — your coach needs the truth to keep your plan on track.</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <div className="bg-[#141414] border border-zinc-800 rounded-xl p-2.5 text-center"><span className="text-xs font-bold text-zinc-300 block">⏱ ~5 mins</span></div>
-              <div className="bg-[#141414] border border-zinc-800 rounded-xl p-2.5 text-center"><span className="text-xs font-bold text-zinc-300 block">📸 Photos</span></div>
-              <div className="bg-[#141414] border border-zinc-800 rounded-xl p-2.5 text-center"><span className="text-xs font-bold text-zinc-300 block">💬 Coach reads</span></div>
+              <div className="bg-[#171412] border border-white/5 rounded-[14px] p-2.5 text-center"><span className="text-xs font-bold text-[#B8B0A9] block">⏱ ~5 mins</span></div>
+              <div className="bg-[#171412] border border-white/5 rounded-[14px] p-2.5 text-center"><span className="text-xs font-bold text-[#B8B0A9] block">📸 Photos</span></div>
+              <div className="bg-[#171412] border border-white/5 rounded-[14px] p-2.5 text-center"><span className="text-xs font-bold text-[#B8B0A9] block">💬 Coach reads</span></div>
             </div>
-            <div className="bg-[#141414] border-l-4 border-[#FF6A1A] border-y border-r border-zinc-800 rounded-2xl p-4 text-left space-y-1">
-              <p className="text-xs sm:text-sm text-zinc-300 italic">"Don't sugarcoat it. If you had a bad week, tell me why — that's how we fix it together."</p>
+            <div className="bg-[#171412] border-l-4 border-[#FF6A1A] border-y border-r border-white/5 rounded-[22px] p-4 text-left space-y-1">
+              <p className="text-xs sm:text-sm text-[#B8B0A9] italic">"Don't sugarcoat it. If you had a bad week, tell me why — that's how we fix it together."</p>
               <p className="text-xs font-bold text-[#FF6A1A] text-right">— Coach Aman Khurana</p>
             </div>
-            <button onClick={handleNext} className="w-full py-4 rounded-2xl bg-[#FF6A1A] text-sm font-extrabold uppercase tracking-wider text-white hover:bg-[#FF8540] shadow-[0_0_20px_rgba(255,106,26,0.4)] transition-all">
+            <button onClick={handleNext} className="w-full py-4 rounded-[22px] bg-[#FF6A1A] text-sm font-extrabold uppercase tracking-wider text-white hover:bg-[#FF8540] shadow-[0_0_20px_rgba(255,106,26,0.4)] transition-all">
               Let's Go 💪
             </button>
-            <p className="text-xs text-zinc-500 font-mono">28 questions • Your coach will review within 24hrs</p>
+            <p className="text-xs text-[#9A918A] font-mono">28 questions • Your coach will review within 24hrs</p>
           </div>
         )}
 

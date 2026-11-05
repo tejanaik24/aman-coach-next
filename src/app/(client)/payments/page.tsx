@@ -120,13 +120,13 @@ export default function ClientPaymentsPage() {
   const activeBill = activeBills[0] ?? null
 
   return (
-    <div className="min-h-screen bg-bg-primary text-text-primary p-4 md:p-6 pb-28 max-w-3xl mx-auto space-y-6">
+    <div className="min-h-screen bg-[#0E0C0B] text-white p-4 md:p-6 pb-28 max-w-3xl mx-auto space-y-6">
 
       {/* Top Header */}
-      <div className="border-b border-border-subtle pb-4">
+      <div className="border-b border-white/5 pb-4">
         <span className="text-[10px] font-bold text-accent-orange uppercase tracking-widest">Client Portal</span>
-        <h1 className="font-heading text-2xl text-text-primary tracking-wide mt-0.5">PAYMENTS &amp; SUBSCRIPTION</h1>
-        <p className="text-xs text-text-muted mt-1">
+        <h1 className="font-heading text-2xl text-white tracking-wide mt-0.5">PAYMENTS &amp; SUBSCRIPTION</h1>
+        <p className="text-xs text-[#9A918A] mt-1">
           View your coaching fee details, pay via UPI, and download your invoice or receipt.
         </p>
       </div>
@@ -146,32 +146,32 @@ export default function ClientPaymentsPage() {
             ? `Invoices ${activeBills.map((b) => `#${b.invoiceNumber}`).join(", ")}`
             : `Invoice #${activeBill.invoiceNumber}`
         return (
-          <div className={`rounded-2xl border p-6 space-y-4 shadow-xl ${
+          <div className={`rounded-[22px] p-5 space-y-4 ${
             hasOverdue
-              ? "border-red-500/50 bg-red-950/20"
-              : "border-accent-orange/50 bg-gradient-to-br from-accent-orange/10 to-bg-card"
+              ? "bg-[#171412] ring-1 ring-[#FF5A4E]/50"
+              : "bg-[#171412] ring-1 ring-[#FF6A1A]/40"
           }`}>
             <div className="flex items-center justify-between gap-2">
               <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                 hasOverdue
-                  ? "bg-red-500/20 text-red-400 border border-red-500/40"
-                  : "bg-accent-orange/20 text-accent-orange border border-accent-orange/40"
+                  ? "bg-[#FF5A4E]/15 text-[#FF5A4E]"
+                  : "bg-[#FF6A1A]/15 text-[#FF6A1A]"
               }`}>
                 {hasOverdue ? "Overdue Fee" : "Payment Due"}
                 {activeBills.length > 1 ? ` (${activeBills.length} Bills)` : ""}
               </span>
-              <span className="text-xs text-text-muted font-mono">{invLabel}</span>
+              <span className="text-xs text-[#9A918A] font-mono">{invLabel}</span>
             </div>
 
             {activeBill.packageName && (
-              <p className="text-sm font-semibold text-text-primary">{activeBill.packageName}</p>
+              <p className="text-sm font-semibold text-white">{activeBill.packageName}</p>
             )}
 
             {/* Fee Breakdown */}
-            <div className="rounded-xl bg-bg-primary/60 border border-border-subtle p-4 space-y-2 text-sm">
-              <div className="flex items-center justify-between text-text-muted">
+            <div className="rounded-[14px] bg-[#0E0C0B]/60 border border-white/5 p-4 space-y-2 text-sm">
+              <div className="flex items-center justify-between text-[#9A918A]">
                 <span>Coaching Fee</span>
-                <span className="text-text-primary font-semibold">₹{pkgFee.toLocaleString("en-IN")}</span>
+                <span className="text-white font-semibold">₹{pkgFee.toLocaleString("en-IN")}</span>
               </div>
               {disc > 0 && (
                 <div className="flex items-center justify-between text-emerald-400">
@@ -180,54 +180,54 @@ export default function ClientPaymentsPage() {
                 </div>
               )}
               {paidAmt > 0 && (
-                <div className="flex items-center justify-between text-text-muted">
+                <div className="flex items-center justify-between text-[#9A918A]">
                   <span>Already Paid</span>
-                  <span className="text-text-primary font-semibold">₹{paidAmt.toLocaleString("en-IN")}</span>
+                  <span className="text-white font-semibold">₹{paidAmt.toLocaleString("en-IN")}</span>
                 </div>
               )}
-              <div className="border-t border-border-subtle pt-2 flex items-center justify-between">
-                <span className="font-bold text-text-primary">Amount Due</span>
+              <div className="border-t border-white/5 pt-2 flex items-center justify-between">
+                <span className="font-bold text-white">Amount Due</span>
                 <span className="font-heading text-2xl text-accent-orange font-bold">₹{dueAmt.toLocaleString("en-IN")}</span>
               </div>
-              <div className="flex items-center justify-between text-xs text-text-muted pt-1">
+              <div className="flex items-center justify-between text-xs text-[#9A918A] pt-1">
                 <span>Due Date</span>
-                <span className="text-text-primary font-semibold">
+                <span className="text-white font-semibold">
                   {format(new Date(activeBill.dueDate + "T00:00:00"), "dd MMMM yyyy")}
                 </span>
               </div>
             </div>
 
             {/* UPI ID + Copy */}
-            <div className="rounded-xl bg-bg-elevated border border-border-subtle px-4 py-3 flex items-center justify-between gap-2">
+            <div className="rounded-[14px] bg-[#201C19] border border-white/5 px-4 py-3 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <span className="text-[11px] text-text-muted block">Pay by UPI to Aman Khurana Fitness</span>
-                <span className="text-sm font-mono font-bold text-text-primary">{COACH_UPI_ID}</span>
+                <span className="text-[11px] text-[#9A918A] block">Pay by UPI to Aman Khurana Fitness</span>
+                <span className="text-sm font-mono font-bold text-white">{COACH_UPI_ID}</span>
               </div>
               <button
                 type="button"
                 onClick={handleCopyUpi}
-                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-text-primary flex items-center gap-1.5 shrink-0 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1.5 shrink-0 cursor-pointer"
               >
                 <Copy className="size-3.5 text-accent-orange" /> Copy UPI ID
               </button>
             </div>
 
             {/* Bank transfer */}
-            <div className="rounded-xl bg-bg-elevated border border-border-subtle px-4 py-3 space-y-2">
-              <span className="text-[11px] text-text-muted block">Or pay by bank transfer ({COACH_BANK.bank})</span>
+            <div className="rounded-[14px] bg-[#201C19] border border-white/5 px-4 py-3 space-y-2">
+              <span className="text-[11px] text-[#9A918A] block">Or pay by bank transfer ({COACH_BANK.bank})</span>
               {[
                 { label: "Account number", value: COACH_BANK.accountNo },
                 { label: "IFSC", value: COACH_BANK.ifsc },
               ].map((row) => (
                 <div key={row.label} className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="text-[11px] text-text-muted block">{row.label}</span>
-                    <span className="text-sm font-mono font-bold text-text-primary break-all">{row.value}</span>
+                    <span className="text-[11px] text-[#9A918A] block">{row.label}</span>
+                    <span className="text-sm font-mono font-bold text-white break-all">{row.value}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleCopy(row.label, row.value)}
-                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-text-primary flex items-center gap-1.5 shrink-0 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <Copy className="size-3.5 text-accent-orange" /> Copy
                   </button>
@@ -241,7 +241,7 @@ export default function ClientPaymentsPage() {
                 amount={dueAmt}
                 note={`Coaching Fee ${clientName || "Client"}`}
                 label={`Pay by UPI (₹${dueAmt.toLocaleString("en-IN")})`}
-                className="flex-1 min-w-0 py-3.5 px-5 rounded-full bg-accent-orange text-black font-heading font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:brightness-110 transition-all"
+                className="flex-1 min-w-0 min-h-[48px] py-3 px-5 rounded-[14px] bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 hover:brightness-110 transition-all"
               />
               {/* Card / netbanking / any UPI app via Razorpay. One fee per order; server sets the amount. */}
               {process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_live_") && (
@@ -251,14 +251,14 @@ export default function ClientPaymentsPage() {
                   clientName={activeBill.clientName}
                   clientPhone={activeBill.clientPhone || undefined}
                   buttonText={`Pay online · card / UPI / netbanking (₹${amountDue(activeBill).toLocaleString("en-IN")})`}
-                  className="flex-1 min-w-0 py-3.5 px-5 rounded-full bg-white text-black font-heading font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:brightness-95 transition-all cursor-pointer disabled:opacity-60"
+                  className="flex-1 min-w-0 min-h-[48px] py-3 px-5 rounded-[14px] bg-white text-black font-bold text-sm text-center flex items-center justify-center gap-2 hover:brightness-95 transition-all cursor-pointer disabled:opacity-60"
                   onSuccess={() => fetchPayments()}
                 />
               )}
               <button
                 type="button"
                 onClick={() => handleDownloadInvoice(activeBill)}
-                className="py-3.5 px-4 rounded-full bg-bg-elevated border border-border-subtle text-text-primary text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 hover:border-accent-orange transition-colors cursor-pointer"
+                className="min-h-[48px] py-3 px-4 rounded-[14px] bg-[#201C19] text-white text-sm font-bold flex items-center justify-center gap-2 hover:border-accent-orange transition-colors cursor-pointer"
               >
                 <Download className="size-4 text-accent-orange" /> Bill / Receipt
               </button>
@@ -266,7 +266,7 @@ export default function ClientPaymentsPage() {
                 href={`https://wa.me/${COACH_WHATSAPP}?text=${encodeURIComponent(`Hi Aman, I have paid my coaching fee of Rs ${dueAmt} via UPI (${COACH_UPI_ID}).`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-3.5 px-4 rounded-full bg-[#25D366] text-black text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
+                className="min-h-[48px] py-3 px-4 rounded-[14px] bg-[#25D366] text-black text-sm font-bold text-center flex items-center justify-center gap-2"
               >
                 <MessageCircle className="size-4" /> I have paid
               </a>
@@ -274,27 +274,27 @@ export default function ClientPaymentsPage() {
           </div>
         )
       })() : (
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/10 p-6 flex items-center gap-4 text-emerald-400">
+        <div className="rounded-[22px] border border-emerald-500/30 bg-emerald-950/10 p-6 flex items-center gap-4 text-emerald-400">
           <CheckCircle2 className="size-8 flex-shrink-0" />
           <div>
-            <h3 className="font-bold text-base text-text-primary">Subscription Active &amp; Up to Date!</h3>
-            <p className="text-xs text-text-muted mt-0.5">You have no pending or overdue coaching fees.</p>
+            <h3 className="font-bold text-base text-white">Subscription Active &amp; Up to Date!</h3>
+            <p className="text-xs text-[#9A918A] mt-0.5">You have no pending or overdue coaching fees.</p>
           </div>
         </div>
       )}
 
       {/* Payment & Bill History */}
-      <div className="rounded-2xl border border-border-subtle bg-bg-card p-5 space-y-4">
-        <h3 className="font-heading text-sm text-text-primary uppercase tracking-wider">Bills &amp; Payment History</h3>
+      <div className="rounded-[22px] border border-white/5 bg-[#171412] p-5 space-y-4">
+        <h3 className="font-heading text-sm text-white uppercase tracking-wider">Bills &amp; Payment History</h3>
 
         {loading ? (
           <div className="flex justify-center py-8">
             <div className="size-6 border-2 border-accent-orange border-t-transparent rounded-full animate-spin" />
           </div>
         ) : bills.length === 0 ? (
-          <p className="text-xs text-text-muted text-center py-6">No billing records yet</p>
+          <p className="text-xs text-[#9A918A] text-center py-6">No billing records yet</p>
         ) : (
-          <div className="divide-y divide-border-subtle">
+          <div className="divide-y divide-white/5">
             {bills.map((inv) => {
               const pkgFee = Number(inv.packageFee ?? inv.amount)
               const disc = Number(inv.discount ?? 0)
@@ -304,7 +304,7 @@ export default function ClientPaymentsPage() {
                 <div key={inv.id} className="py-3.5 flex items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-text-primary">Invoice #{inv.invoiceNumber}</span>
+                      <span className="font-bold text-sm text-white">Invoice #{inv.invoiceNumber}</span>
                       <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
                         inv.status === "paid"
                           ? "bg-emerald-500/15 text-emerald-400"
@@ -315,7 +315,7 @@ export default function ClientPaymentsPage() {
                         {inv.status}
                       </span>
                     </div>
-                    <p className="text-xs text-text-muted mt-0.5">
+                    <p className="text-xs text-[#9A918A] mt-0.5">
                       {inv.packageName ? `${inv.packageName} · ` : ""}Due: {format(new Date(inv.dueDate + "T00:00:00"), "d MMM yyyy")}
                     </p>
                     {disc > 0 && (
@@ -324,7 +324,7 @@ export default function ClientPaymentsPage() {
                       </p>
                     )}
                     {paidAmt > 0 && inv.status !== "paid" && (
-                      <p className="text-[11px] text-text-muted mt-0.5">
+                      <p className="text-[11px] text-[#9A918A] mt-0.5">
                         Paid ₹{paidAmt.toLocaleString("en-IN")} · Balance Due ₹{rowDue.toLocaleString("en-IN")}
                       </p>
                     )}
@@ -337,7 +337,7 @@ export default function ClientPaymentsPage() {
                     <button
                       type="button"
                       onClick={() => handleDownloadInvoice(inv)}
-                      className="p-2 rounded-lg bg-bg-elevated border border-border-subtle text-text-muted hover:text-text-primary transition-colors cursor-pointer"
+                      className="p-2 rounded-lg bg-[#201C19] border border-white/5 text-[#9A918A] hover:text-white transition-colors cursor-pointer"
                       title="Download Bill / Receipt PDF"
                     >
                       <Download className="size-4" />

@@ -230,9 +230,9 @@ export default function StandardOnboardingPage() {
           <div>
             <span className="text-[#FF6A1A] font-heading font-extrabold text-2xl tracking-widest block mb-2">#teamAKF</span>
             <h2 className="font-heading text-3xl font-extrabold text-white">WELCOME TO #teamAKF! 🎉</h2>
-            <p className="text-xs text-zinc-400 max-w-xs mx-auto mt-3">Coach Aman will review your details personally. He will take roughly 7 – 15 days to get back to you with your customised plans.</p>
+            <p className="text-xs text-[#9A918A] max-w-xs mx-auto mt-3">Coach Aman will review your details personally. He will take roughly 7 – 15 days to get back to you with your customised plans.</p>
           </div>
-          <button onClick={() => router.push("/home")} className="w-full max-w-xs py-4 rounded-2xl bg-[#FF6A1A] text-xs font-bold uppercase tracking-wider text-black">Go to Home</button>
+          <button onClick={() => router.push("/home")} className="w-full max-w-xs py-4 rounded-[22px] bg-[#FF6A1A] text-xs font-bold uppercase tracking-wider text-black">Go to Home</button>
         </div>
       </ClientLayout>
     )
@@ -261,25 +261,25 @@ export default function StandardOnboardingPage() {
 
       <div className="min-h-[85vh] pt-16 pb-36 flex flex-col justify-center px-4 max-w-xl mx-auto w-full">
         {step === 0 && (
-          <div className="w-full rounded-3xl bg-[#111111]/95 border border-[#FF6A1A]/25 p-6 sm:p-8 space-y-6 text-center shadow-2xl backdrop-blur-xl">
+          <div className="w-full rounded-[22px] bg-[#171412]/95 border border-[#FF6A1A]/25 p-6 sm:p-8 space-y-6 text-center shadow-2xl ">
             <div><span className="inline-block text-xs font-heading font-extrabold text-[#FF6A1A] tracking-widest bg-[#FF6A1A]/10 px-3 py-1 rounded-full border border-[#FF6A1A]/30">#teamAKF</span></div>
             <div className="text-6xl sm:text-7xl animate-bounce pt-2">👊</div>
             <div>
               <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-white leading-tight">Hi, I warmly welcome you to #teamAKF 👊</h1>
-              <p className="text-xs sm:text-sm text-zinc-200 mt-2 max-w-sm mx-auto">Pleased to have you in the team 😊 Please fill out the details below. After getting all the details, I shall take roughly 7 – 15 days to get back to you with your customised plans.</p>
-              <p className="text-xs sm:text-sm text-zinc-400 mt-2 max-w-sm mx-auto">Coach Aman reviews every answer personally to build your custom training & nutrition plan.</p>
+              <p className="text-xs sm:text-sm text-[#B8B0A9] mt-2 max-w-sm mx-auto">Pleased to have you in the team 😊 Please fill out the details below. After getting all the details, I shall take roughly 7 – 15 days to get back to you with your customised plans.</p>
+              <p className="text-xs sm:text-sm text-[#9A918A] mt-2 max-w-sm mx-auto">Coach Aman reviews every answer personally to build your custom training & nutrition plan.</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              <div className="bg-[#141414] border border-zinc-800 rounded-xl p-2.5 text-center"><span className="text-xs font-bold text-zinc-300 block">⏱ ~10 mins</span></div>
-              <div className="bg-[#141414] border border-zinc-800 rounded-xl p-2.5 text-center"><span className="text-xs font-bold text-zinc-300 block">💾 Auto-saves</span></div>
-              <div className="bg-[#141414] border border-zinc-800 rounded-xl p-2.5 text-center"><span className="text-xs font-bold text-zinc-300 block">🔄 Resume</span></div>
+              <div className="bg-[#171412] border border-white/5 rounded-[14px] p-2.5 text-center"><span className="text-xs font-bold text-[#B8B0A9] block">⏱ ~10 mins</span></div>
+              <div className="bg-[#171412] border border-white/5 rounded-[14px] p-2.5 text-center"><span className="text-xs font-bold text-[#B8B0A9] block">💾 Auto-saves</span></div>
+              <div className="bg-[#171412] border border-white/5 rounded-[14px] p-2.5 text-center"><span className="text-xs font-bold text-[#B8B0A9] block">🔄 Resume</span></div>
             </div>
-            <div className="bg-[#141414] border-l-4 border-[#FF6A1A] border-y border-r border-zinc-800 rounded-2xl p-4 text-left">
-              <p className="text-xs sm:text-sm text-zinc-300 italic">"Fill every section honestly — the more detail you give, the better your plan. No judgment here."</p>
+            <div className="bg-[#171412] border-l-4 border-[#FF6A1A] border-y border-r border-white/5 rounded-[22px] p-4 text-left">
+              <p className="text-xs sm:text-sm text-[#B8B0A9] italic">"Fill every section honestly — the more detail you give, the better your plan. No judgment here."</p>
               <p className="text-xs font-bold text-[#FF6A1A] text-right mt-1">— Coach Aman Khurana</p>
             </div>
-            <button onClick={handleNext} className="w-full py-4 rounded-2xl bg-[#FF6A1A] text-sm font-extrabold uppercase tracking-wider text-black shadow-[0_0_20px_rgba(255,106,26,0.4)]">Let's Begin 💪</button>
-            <p className="text-xs text-zinc-500 font-mono">64 questions • Saves automatically</p>
+            <button onClick={handleNext} className="w-full py-4 rounded-[22px] bg-[#FF6A1A] text-sm font-extrabold uppercase tracking-wider text-black shadow-[0_0_20px_rgba(255,106,26,0.4)]">Let's Begin 💪</button>
+            <p className="text-xs text-[#9A918A] font-mono">64 questions • Saves automatically</p>
           </div>
         )}
 
@@ -293,8 +293,8 @@ export default function StandardOnboardingPage() {
         {step === 6 && (
           <QuestionWrapper title="Your Age & Date of Birth" subtitle="Used to calculate metabolic rate & macro targets.">
             <div className="space-y-4">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">DATE OF BIRTH</label><TextInputDark type="date" value={form.q6_dob} onChange={v => set("q6_dob", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">AGE (YEARS)</label><NumberStepper value={form.q6_age} onChange={v => set("q6_age", v)} min={12} max={100} unit="years" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">DATE OF BIRTH</label><TextInputDark type="date" value={form.q6_dob} onChange={v => set("q6_dob", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">AGE (YEARS)</label><NumberStepper value={form.q6_age} onChange={v => set("q6_age", v)} min={12} max={100} unit="years" /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -323,10 +323,10 @@ export default function StandardOnboardingPage() {
         {step === 25 && (
           <QuestionWrapper title="Menstrual Health (For Women)" subtitle="Hormonal cycle impacts fluid retention & strength.">
             <div className="space-y-4">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">BLEEDING DURATION (DAYS)</label><TextInputDark value={form.q25_menstrual_duration} onChange={v => set("q25_menstrual_duration", v)} placeholder="e.g. 4-5 days" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">CYCLE FREQUENCY (DAYS)</label><TextInputDark value={form.q25_menstrual_frequency} onChange={v => set("q25_menstrual_frequency", v)} placeholder="e.g. 28-30 days" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">BLOOD LOSS AMOUNT</label><TextInputDark value={form.q25_menstrual_blood_loss} onChange={v => set("q25_menstrual_blood_loss", v)} placeholder="Light / Moderate / Heavy" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">INITIAL 1-4 DAYS SYMPTOMS</label><TextInputDark value={form.q25_menstrual_days_1_4} onChange={v => set("q25_menstrual_days_1_4", v)} placeholder="Cramps, fatigue, bloating..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">BLEEDING DURATION (DAYS)</label><TextInputDark value={form.q25_menstrual_duration} onChange={v => set("q25_menstrual_duration", v)} placeholder="e.g. 4-5 days" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">CYCLE FREQUENCY (DAYS)</label><TextInputDark value={form.q25_menstrual_frequency} onChange={v => set("q25_menstrual_frequency", v)} placeholder="e.g. 28-30 days" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">BLOOD LOSS AMOUNT</label><TextInputDark value={form.q25_menstrual_blood_loss} onChange={v => set("q25_menstrual_blood_loss", v)} placeholder="Light / Moderate / Heavy" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">INITIAL 1-4 DAYS SYMPTOMS</label><TextInputDark value={form.q25_menstrual_days_1_4} onChange={v => set("q25_menstrual_days_1_4", v)} placeholder="Cramps, fatigue, bloating..." /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -340,11 +340,11 @@ export default function StandardOnboardingPage() {
         {step === 30 && (
           <QuestionWrapper title="Your present meal timings" subtitle="Structure your typical daily meal schedule.">
             <div className="space-y-3">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">BREAKFAST</label><TextInputDark type="time" value={form.q30_meal_bf} onChange={v => set("q30_meal_bf", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">MID-DAY SNACK</label><TextInputDark type="time" value={form.q30_meal_midday} onChange={v => set("q30_meal_midday", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">LUNCH</label><TextInputDark type="time" value={form.q30_meal_lunch} onChange={v => set("q30_meal_lunch", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">EVENING SNACK</label><TextInputDark type="time" value={form.q30_meal_eve} onChange={v => set("q30_meal_eve", v)} /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">DINNER</label><TextInputDark type="time" value={form.q30_meal_dinner} onChange={v => set("q30_meal_dinner", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">BREAKFAST</label><TextInputDark type="time" value={form.q30_meal_bf} onChange={v => set("q30_meal_bf", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">MID-DAY SNACK</label><TextInputDark type="time" value={form.q30_meal_midday} onChange={v => set("q30_meal_midday", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">LUNCH</label><TextInputDark type="time" value={form.q30_meal_lunch} onChange={v => set("q30_meal_lunch", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">EVENING SNACK</label><TextInputDark type="time" value={form.q30_meal_eve} onChange={v => set("q30_meal_eve", v)} /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">DINNER</label><TextInputDark type="time" value={form.q30_meal_dinner} onChange={v => set("q30_meal_dinner", v)} /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -369,12 +369,12 @@ export default function StandardOnboardingPage() {
         {step === 36 && (
           <QuestionWrapper title="Share your current daily diet from morning to night" subtitle="Describe your typical food & drink items.">
             <div className="space-y-3">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">EARLY MORNING</label><TextAreaDark rows={2} value={form.q36_diet_morning} onChange={v => set("q36_diet_morning", v)} placeholder="Warm water, almonds..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">BREAKFAST</label><TextAreaDark rows={2} value={form.q36_diet_bf} onChange={v => set("q36_diet_bf", v)} placeholder="4 eggs, toast, tea..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">MID-DAY</label><TextAreaDark rows={2} value={form.q36_diet_midday} onChange={v => set("q36_diet_midday", v)} placeholder="Fruit, whey..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">LUNCH</label><TextAreaDark rows={2} value={form.q36_diet_lunch} onChange={v => set("q36_diet_lunch", v)} placeholder="Rice, chicken/paneer, dal..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">EVENING</label><TextAreaDark rows={2} value={form.q36_diet_eve} onChange={v => set("q36_diet_eve", v)} placeholder="Coffee, makhana..." /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">DINNER</label><TextAreaDark rows={2} value={form.q36_diet_dinner} onChange={v => set("q36_diet_dinner", v)} placeholder="Roti, sabzi, salad..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">EARLY MORNING</label><TextAreaDark rows={2} value={form.q36_diet_morning} onChange={v => set("q36_diet_morning", v)} placeholder="Warm water, almonds..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">BREAKFAST</label><TextAreaDark rows={2} value={form.q36_diet_bf} onChange={v => set("q36_diet_bf", v)} placeholder="4 eggs, toast, tea..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">MID-DAY</label><TextAreaDark rows={2} value={form.q36_diet_midday} onChange={v => set("q36_diet_midday", v)} placeholder="Fruit, whey..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">LUNCH</label><TextAreaDark rows={2} value={form.q36_diet_lunch} onChange={v => set("q36_diet_lunch", v)} placeholder="Rice, chicken/paneer, dal..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">EVENING</label><TextAreaDark rows={2} value={form.q36_diet_eve} onChange={v => set("q36_diet_eve", v)} placeholder="Coffee, makhana..." /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">DINNER</label><TextAreaDark rows={2} value={form.q36_diet_dinner} onChange={v => set("q36_diet_dinner", v)} placeholder="Roti, sabzi, salad..." /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -392,9 +392,9 @@ export default function StandardOnboardingPage() {
         {step === 46 && (
           <QuestionWrapper title="Resting Blood Pressure" subtitle="Sit relaxed for 2 mins before checking.">
             <div className="space-y-4">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">MORNING BP</label><TextInputDark value={form.q46_bp_morning} onChange={v => set("q46_bp_morning", v)} placeholder="120/80 mmHg" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">AFTERNOON BP</label><TextInputDark value={form.q46_bp_afternoon || ""} onChange={v => set("q46_bp_afternoon", v)} placeholder="122/82 mmHg" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">NIGHT BP</label><TextInputDark value={form.q46_bp_night || ""} onChange={v => set("q46_bp_night", v)} placeholder="118/78 mmHg" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">MORNING BP</label><TextInputDark value={form.q46_bp_morning} onChange={v => set("q46_bp_morning", v)} placeholder="120/80 mmHg" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">AFTERNOON BP</label><TextInputDark value={form.q46_bp_afternoon || ""} onChange={v => set("q46_bp_afternoon", v)} placeholder="122/82 mmHg" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">NIGHT BP</label><TextInputDark value={form.q46_bp_night || ""} onChange={v => set("q46_bp_night", v)} placeholder="118/78 mmHg" /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -420,8 +420,8 @@ export default function StandardOnboardingPage() {
         {step === 62 && (
           <QuestionWrapper title="Lowest body weight in last 3–5 years + when?" subtitle="Historical weight low.">
             <div className="space-y-4">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">LOWEST WEIGHT (KG)</label><TextInputDark value={form.q62_lowest_weight} onChange={v => set("q62_lowest_weight", v)} placeholder="e.g. 68 kg" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">WHEN (MONTH/YEAR)</label><TextInputDark value={form.q62_lowest_when} onChange={v => set("q62_lowest_when", v)} placeholder="e.g. June 2023" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">LOWEST WEIGHT (KG)</label><TextInputDark value={form.q62_lowest_weight} onChange={v => set("q62_lowest_weight", v)} placeholder="e.g. 68 kg" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">WHEN (MONTH/YEAR)</label><TextInputDark value={form.q62_lowest_when} onChange={v => set("q62_lowest_when", v)} placeholder="e.g. June 2023" /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -429,8 +429,8 @@ export default function StandardOnboardingPage() {
         {step === 63 && (
           <QuestionWrapper title="Heaviest body weight in last 3–5 years + when?" subtitle="Historical weight high.">
             <div className="space-y-4">
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">HEAVIEST WEIGHT (KG)</label><TextInputDark value={form.q63_heaviest_weight} onChange={v => set("q63_heaviest_weight", v)} placeholder="e.g. 84 kg" /></div>
-              <div><label className="text-xs font-bold text-zinc-400 block mb-1">WHEN (MONTH/YEAR)</label><TextInputDark value={form.q63_heaviest_when} onChange={v => set("q63_heaviest_when", v)} placeholder="e.g. December 2022" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">HEAVIEST WEIGHT (KG)</label><TextInputDark value={form.q63_heaviest_weight} onChange={v => set("q63_heaviest_weight", v)} placeholder="e.g. 84 kg" /></div>
+              <div><label className="text-xs font-bold text-[#9A918A] block mb-1">WHEN (MONTH/YEAR)</label><TextInputDark value={form.q63_heaviest_when} onChange={v => set("q63_heaviest_when", v)} placeholder="e.g. December 2022" /></div>
             </div>
           </QuestionWrapper>
         )}
@@ -442,7 +442,7 @@ export default function StandardOnboardingPage() {
           </QuestionWrapper>
         )}
         {REQUIRED_BY_STEP[step] && (
-          <p className="mt-4 text-xs text-zinc-400"><span className="text-[#FF6A1A] font-bold">*</span> Required</p>
+          <p className="mt-4 text-xs text-[#9A918A]"><span className="text-[#FF6A1A] font-bold">*</span> Required</p>
         )}
       </div>
 
