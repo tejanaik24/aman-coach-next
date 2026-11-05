@@ -9,6 +9,7 @@ import { COACH_WHATSAPP } from "@/lib/coach-contact"
 import { useLang, type TKey } from "@/lib/i18n"
 import ProfileMenu from "@/components/shared/ProfileMenu"
 import { amountDue } from "@/lib/fee-math"
+import { useCare } from "@/components/shared/ClientCareShell"
 
 // The whole client app in three buttons. Everything extra lives behind "More".
 interface PendingFeeSummary {
@@ -40,6 +41,7 @@ function greetingKey(): TKey {
 export default function ClientHomePage() {
   const router = useRouter()
   const { t, toggle } = useLang()
+  const care = useCare()
   const [data, setData] = useState<HomeData | null>(null)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   // Set after mount: the page is pre-built, so a build-time greeting would be wrong.
@@ -94,9 +96,15 @@ export default function ClientHomePage() {
       <div className="max-w-lg mx-auto space-y-5">
         <div>
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="flex items-center gap-3 min-w-0">
+              {care === "anpn" && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/images/aman/anpn-logo.png" alt="AN-PN" className="size-12 rounded-full shrink-0 object-cover" />
+              )}
+              <div className="min-w-0">
               <p className="text-[#9A918A] text-base">{greeting ? t(greeting) : "\u00a0"}</p>
               <h1 className="font-heading font-bold text-3xl mt-1 leading-tight">{first || t("welcome")}</h1>
+              </div>
             </div>
             <div className="flex items-center gap-2">
               <button type="button" onClick={toggle} className="h-11 px-4 rounded-full bg-[#201C19] text-white text-base font-semibold cursor-pointer">{t("langButton")}</button>

@@ -259,6 +259,34 @@ export default function ClientsPage() {
           </div>
         </div>
 
+        <div className="rounded-[22px] p-4 flex items-center justify-between gap-3 bg-[#171412] text-white">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">Pregnancy care questionnaire</p>
+            <p className="text-xs text-[#9A918A] mt-0.5">For antenatal / postnatal leads</p>
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText("https://amankhuranafitness.com/questionnaire/pregnancy")
+                toast.success("Link copied")
+              }}
+              className="size-12 rounded-full bg-[#201C19] text-white flex items-center justify-center cursor-pointer"
+              aria-label="Copy pregnancy questionnaire link"
+            >
+              <LinkIcon className="size-5" />
+            </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent("Please fill this pregnancy care questionnaire before we begin: https://amankhuranafitness.com/questionnaire/pregnancy")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="size-12 rounded-full bg-[#FF6A1A] flex items-center justify-center text-black"
+              aria-label="Share pregnancy questionnaire on WhatsApp"
+            >
+              <Send className="size-5" />
+            </a>
+          </div>
+        </div>
+
       </div>
 
       <AddClientModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSuccess={fetchClients} />

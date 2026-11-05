@@ -21,6 +21,10 @@ export async function POST(request: Request) {
         { status: 403 }
       )
     }
+    const formType = body.formType === undefined ? "standard_joining" : body.formType
+    if (formType !== "standard_joining" && formType !== "antenatal_joining") {
+      return NextResponse.json({ error: "Unknown form type" }, { status: 400 })
+    }
     const name = String(body.name || "").trim()
     const tel = String(body.tel || "").trim()
 
@@ -33,7 +37,7 @@ export async function POST(request: Request) {
       supabase.from("form_submissions").insert({
         user_id: null,
         client_id: null,
-        form_type: "standard_joining",
+        form_type: formType,
         form_data: { name, tel, ...body },
         status: "submitted",
         submitted_at: new Date().toISOString(),
@@ -53,7 +57,7 @@ export async function POST(request: Request) {
         const { isCoachNotificationsEnabled } = await import("@/lib/automation-delivery")
         if (await isCoachNotificationsEnabled(coachTarget)) {
           const coachPhone = coachPhoneRaw.replace(/\D/g, "")
-          const alertRes = await sendCoachFormAlert(coachPhone, "standard_joining", name, coachTarget)
+          const alertRes = await sendCoachFormAlert(coachPhone, formType, name, coachTarget)
           if (alertRes?.success && !alertRes?.dryRun && insertedQuestId) {
             await withRetry(() =>
               supabase

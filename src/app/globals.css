@@ -356,3 +356,34 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* AN-PN (antenatal / postnatal) look: remaps the orange accent to the logo's teal and peach.
+   Set once by ClientCareShell (client app) or directly on the pregnancy form. Standard clients never match. */
+[data-care="anpn"] {
+  --anpn-teal: #7FDCD3;
+  --anpn-teal-deep: #2F7F7A;
+  --anpn-peach: #F4A99B;
+  --anpn-blush: #FBE3DC;
+  color: #F7EEE8;
+}
+[data-care="anpn"] [class*="bg-[#FF6A1A]"]:not([class*="bg-[#FF6A1A]/"]),
+[data-care="anpn"] [class*="bg-accent-orange"]:not([class*="bg-accent-orange/"]),
+[data-care="anpn"] [class*="bg-[#FF8540]"] { background-color: var(--anpn-teal); }
+[data-care="anpn"] [class*="bg-[#FF6A1A]/"],
+[data-care="anpn"] [class*="bg-accent-orange/"] { background-color: rgba(127, 220, 211, 0.14); }
+[data-care="anpn"] [class*="text-[#FF6A1A]"]:not([class*="bg-[#FF6A1A]"]),
+[data-care="anpn"] [class*="text-accent-orange"]:not([class*="bg-accent-orange"]) { color: var(--anpn-teal); }
+[data-care="anpn"] [class*="border-[#FF6A1A]"]:not([class*=":border-"]),
+[data-care="anpn"] [class*="border-accent-orange"]:not([class*=":border-"]) { border-color: rgba(127, 220, 211, 0.45); }
+[data-care="anpn"] [class*="focus:border-accent-orange"]:focus { border-color: var(--anpn-teal); }
+[data-care="anpn"] [class*="ring-[#FF6A1A]"] { --tw-ring-color: rgba(127, 220, 211, 0.4); }
+[data-care="anpn"] [class*="shadow-[0_0_20px_rgba(255,106,26"] { box-shadow: none; }
+/* very subtle warm tint on the dark surfaces */
+[data-care="anpn"] [class*="bg-[#0E0C0B]"] { background-color: #120E0E; }
+[data-care="anpn"] [class*="bg-[#171412]"] { background-color: #1A1514; }
+[data-care="anpn"] [class*="bg-[#201C19]"] { background-color: #241D1D; }
+[data-care="anpn"] [class*="bg-[rgba(30,26,23"] { background-color: rgba(34, 27, 27, 0.94); }
+[data-care="anpn"] .ghost-bg,
+[data-care="anpn"] .grain-overlay { display: none; }
+[data-care="anpn"] .bg-bg-primary { background-color: #120E0E; }
+[data-care="anpn"] .ledger { background: #1A1514; border-color: rgba(244, 169, 155, 0.14); }

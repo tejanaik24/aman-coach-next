@@ -206,7 +206,7 @@ export default function AntenatalOnboardingPage() {
   if (done) {
     return (
       <ClientLayout>
-        <div className="flex flex-col items-center justify-center min-h-[85vh] text-center px-4 space-y-6">
+        <div data-care="anpn" className="flex flex-col items-center justify-center min-h-[85vh] text-center px-4 space-y-6">
           <div className="size-20 rounded-full bg-[#FF6A1A]/20 flex items-center justify-center border border-[#FF6A1A]/40 animate-bounce">
             <Heart className="size-10 text-[#FF6A1A]" />
           </div>
@@ -223,6 +223,7 @@ export default function AntenatalOnboardingPage() {
 
   return (
     <ClientLayout>
+      <div data-care="anpn">
       {showResumeBanner && (
         <ResumeDraftBanner
           onResume={() => {
@@ -439,6 +440,7 @@ export default function AntenatalOnboardingPage() {
           onSkip={handleNext}
         />
       )}
+      </div>
     </ClientLayout>
   )
 }
