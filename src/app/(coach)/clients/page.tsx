@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, useMemo } from "react"
-import { useRouter } from "next/navigation"
+import Link from "next/link"
 import { Search, Users, Plus, Link as LinkIcon, Send, MessageCircle, CalendarPlus } from "lucide-react"
 import { format, differenceInCalendarDays } from "date-fns"
 import { createClient } from "@/lib/supabase/client"
@@ -9,6 +9,7 @@ import AddClientModal from "@/components/coach/AddClientModal"
 import AddFollowupSheet from "@/components/coach/AddFollowupSheet"
 import toast from "react-hot-toast"
 import { waLink } from "@/lib/quick-manage"
+import { cacheGet, cacheSet } from "@/lib/page-cache"
 import type { ClientWithProfile } from "@/types"
 
 type FilterTab = "active" | "ending" | "late" | "all"
@@ -26,17 +27,17 @@ function initialsOf(name: string): string {
 }
 
 export default function ClientsPage() {
-  const router = useRouter()
-  const [clients, setClients] = useState<ClientWithProfile[]>([])
-  const [lateIds, setLateIds] = useState<Set<string>>(new Set())
-  const [isLoading, setIsLoading] = useState(true)
+  const cached = cacheGet<{ clients: ClientWithProfile[]; lateIds: Set<string> }>("clients")
+  const [clients, setClients] = useState<ClientWithProfile[]>(cached?.clients ?? [])
+  const [lateIds, setLateIds] = useState<Set<string>>(cached?.lateIds ?? new Set())
+  const [isLoading, setIsLoading] = useState(!cached)
   const [search, setSearch] = useState("")
   const [filterTab, setFilterTab] = useState<FilterTab>("active")
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [followupFor, setFollowupFor] = useState<{ id: string; name: string; phone: string | null } | null>(null)
 
   const fetchClients = useCallback(async () => {
-    setIsLoading(true)
+    if (!cacheGet("clients")) setIsLoading(true)
     const supabase = createClient()
     const { data: { session } } = await supabase.auth.getSession()
     const user = session?.user ?? (await supabase.auth.getUser()).data.user
@@ -53,8 +54,11 @@ export default function ClientsPage() {
     ])
 
     if (clientsRes.error) console.error("fetchClients failed:", clientsRes.error.message)
-    setClients((clientsRes.data ?? []) as unknown as ClientWithProfile[])
-    setLateIds(new Set((feesRes.data ?? []).map((f: { client_id: string }) => f.client_id)))
+    const nextClients = (clientsRes.data ?? []) as unknown as ClientWithProfile[]
+    const nextLate = new Set<string>((feesRes.data ?? []).map((f: { client_id: string }) => f.client_id))
+    if (!clientsRes.error) cacheSet("clients", { clients: nextClients, lateIds: nextLate })
+    setClients(nextClients)
+    setLateIds(nextLate)
     setIsLoading(false)
   }, [])
 
@@ -174,9 +178,9 @@ export default function ClientsPage() {
                     : { label: "Stopped", cls: "bg-white/10 text-[#B8B0A9]" }
               return (
                 <div key={c.id} className="rounded-[22px] bg-[#171412] p-4 min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => router.push(`/clients/${c.id}`)}
+                  {/* Link (not router.push) so Next prefetches the page shell when the card scrolls into view: tap opens at once */}
+                  <Link
+                    href={`/clients/${c.id}`}
                     className="text-left w-full cursor-pointer flex items-start gap-3"
                   >
                     {c.profile?.avatar_url ? (
@@ -202,7 +206,7 @@ export default function ClientsPage() {
                         <span className="inline-block mt-2 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#FF5A4E]/15 text-[#FF5A4E]">Payment late</span>
                       )}
                     </div>
-                  </button>
+                  </Link>
                   <div className="grid grid-cols-2 gap-2 mt-3">
                     {wa ? (
                       <a

@@ -14,6 +14,7 @@ import { waLink } from "@/lib/quick-manage"
 import PaymentModal from "@/components/coach/PaymentModal"
 import { PACKAGES } from "@/lib/package-goal"
 import type { Fee } from "@/types"
+import { cacheGet, cacheSet } from "@/lib/page-cache"
 
 interface ClientSummaryRow {
   id: string
@@ -57,13 +58,15 @@ function Stat({ label, value, count, tone }: { label: string; value: number; cou
 
 export default function FeesPage() {
   const supabase = createClient()
-  const [fees, setFees] = useState<FeeWithClient[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  type FeesCache = { fees: FeeWithClient[]; clientOptions: { id: string; name: string; packageName?: string | null; startDate?: string | null; endDate?: string | null; feeAmount?: number | null }[]; packageFeesDraft: Record<string, string> }
+  const cached = cacheGet<FeesCache>("fees")
+  const [fees, setFees] = useState<FeeWithClient[]>(cached?.fees ?? [])
+  const [isLoading, setIsLoading] = useState(!cached)
 
   const [upiModalFee, setUpiModalFee] = useState<FeeWithClient | null>(null)
   const [filter, setFilter] = useState<FilterKey>("pending")
   const [expanded, setExpanded] = useState<string | null>(null)
-  const [clientOptions, setClientOptions] = useState<{ id: string; name: string; packageName?: string | null; startDate?: string | null; endDate?: string | null; feeAmount?: number | null }[]>([])
+  const [clientOptions, setClientOptions] = useState<{ id: string; name: string; packageName?: string | null; startDate?: string | null; endDate?: string | null; feeAmount?: number | null }[]>(cached?.clientOptions ?? [])
   const [paymentModalOpen, setPaymentModalOpen] = useState(false)
   const [editingFee, setEditingFee] = useState<FeeWithClient | null>(null)
   const [remindingId, setRemindingId] = useState<string | null>(null)
@@ -71,11 +74,11 @@ export default function FeesPage() {
 
   // Package fixed fees modal state (#3)
   const [packageFeesModalOpen, setPackageFeesModalOpen] = useState(false)
-  const [packageFeesDraft, setPackageFeesDraft] = useState<Record<string, string>>({})
+  const [packageFeesDraft, setPackageFeesDraft] = useState<Record<string, string>>(cached?.packageFeesDraft ?? {})
   const [isSavingPackageFees, setIsSavingPackageFees] = useState(false)
 
   const fetchData = useCallback(async () => {
-    setIsLoading(true)
+    if (!cacheGet("fees")) setIsLoading(true)
     try {
       const { data: { session } } = await supabase.auth.getSession()
       const user = session?.user ?? (await supabase.auth.getUser()).data.user
@@ -96,8 +99,8 @@ export default function FeesPage() {
           .order("due_date", { ascending: true }),
       ])
 
+      const draft: Record<string, string> = {}
       if (pkgFeesRes.data) {
-        const draft: Record<string, string> = {}
         for (const row of pkgFeesRes.data as { package_name: string; fee_amount: number }[]) {
           draft[row.package_name] = String(row.fee_amount ?? "")
         }
@@ -121,9 +124,7 @@ export default function FeesPage() {
           const profile = resolveProfile(client)
           return mapFeeToBill(f, client, profile)
         })
-      setFees(mapped)
-      setClientOptions(
-        clients.map((c) => ({
+      const options = clients.map((c) => ({
           id: c.id,
           name: resolveProfile(c)?.name ?? "Unknown",
           packageName: c.package_name,
@@ -131,7 +132,9 @@ export default function FeesPage() {
           endDate: c.end_date,
           feeAmount: c.fee_amount,
         }))
-      )
+      if (!feeRes.error && !clientRes.error) cacheSet("fees", { fees: mapped, clientOptions: options, packageFeesDraft: draft })
+      setFees(mapped)
+      setClientOptions(options)
     } catch {
       toast.error("Failed to load fees")
     } finally {

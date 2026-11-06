@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/client"
 import { openUrl } from "@/lib/utils"
 import GiveToClientsModal from "@/components/coach/GiveToClientsModal"
 import HomeSheet from "@/components/coach/HomeSheet"
+import { cacheGet, cacheSet } from "@/lib/page-cache"
 
 type Kind = "workout" | "diet"
 
@@ -28,7 +29,7 @@ export default function PlansLibraryPage() {
   const router = useRouter()
   const fileRef = useRef<HTMLInputElement>(null)
   const [kind, setKind] = useState<Kind>("workout")
-  const [templates, setTemplates] = useState<Template[] | null>(null)
+  const [templates, setTemplates] = useState<Template[] | null>(cacheGet<Template[]>("plans") ?? null)
   const [pending, setPending] = useState<{ file: File; kind: Kind } | null>(null)
   const [title, setTitle] = useState("")
   const [busy, setBusy] = useState(false)
@@ -41,6 +42,7 @@ export default function PlansLibraryPage() {
       .select("id, kind, title, note, created_at")
       .eq("is_template", true)
       .order("created_at", { ascending: false })
+    if (data) cacheSet("plans", data)
     setTemplates((data ?? []) as Template[])
   }, [])
 

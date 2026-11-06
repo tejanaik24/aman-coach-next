@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
+import { cacheGet, cacheSet } from "@/lib/page-cache"
 import { motion, AnimatePresence } from "motion/react"
 import {
   Plus,
@@ -81,16 +82,26 @@ function getInitials(name: string): string {
   return name.slice(0, 2).toUpperCase()
 }
 
+type HomeCache = {
+  rows: QMRow[]; coachId: string; coachEmail: string | null; coachName: string; coachAvatar: string | null
+  collectedAmount: number; followupsDoneToday: number; checkinsReviewedToday: number
+  weekStats: { dateStr: string; label: string; jobs: number; isToday: boolean }[]
+  reminderStats: { delivered: number; read: number; failed: number; sent: number }
+  todayFailedLogs: { id: string; reminder_type: string; error: string | null; phone: string | null }[]
+}
+
 export default function QuickManagePage() {
   const router = useRouter()
   const searchParams = useSearchParams()
 
-  const [rows, setRows] = useState<QMRow[] | null>(null)
+  // Last Home data from this app session: shown instantly on return, refreshed by load() behind it.
+  const hc = cacheGet<HomeCache>("home")
+  const [rows, setRows] = useState<QMRow[] | null>(hc?.rows ?? null)
   const [openSheetTile, setOpenSheetTile] = useState<TileKey | null>(null)
-  const [coachId, setCoachId] = useState<string | null>(null)
-  const [coachName, setCoachName] = useState("Aman")
-  const [coachEmail, setCoachEmail] = useState<string | null>(null)
-  const [coachAvatar, setCoachAvatar] = useState<string | null>(null)
+  const [coachId, setCoachId] = useState<string | null>(hc?.coachId ?? null)
+  const [coachName, setCoachName] = useState(hc?.coachName ?? "Aman")
+  const [coachEmail, setCoachEmail] = useState<string | null>(hc?.coachEmail ?? null)
+  const [coachAvatar, setCoachAvatar] = useState<string | null>(hc?.coachAvatar ?? null)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isBroadcastOpen, setIsBroadcastOpen] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
@@ -100,7 +111,7 @@ export default function QuickManagePage() {
   const [dateRow, setDateRow] = useState<QMRow | null>(null)
   const [busy, setBusy] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [unreadMsgs, setUnreadMsgs] = useState(0)
+  const [unreadMsgs, setUnreadMsgs] = useState(cacheGet<number>("home_unread") ?? 0)
   const [isMessageAnyOpen, setIsMessageAnyOpen] = useState(false)
   const [isPayLinkOpen, setIsPayLinkOpen] = useState(false)
 
@@ -108,15 +119,15 @@ export default function QuickManagePage() {
   const [showTip, setShowTip] = useState(false)
 
   // Three rings & week stats data
-  const [collectedAmount, setCollectedAmount] = useState<number | null>(null)
-  const [followupsDoneToday, setFollowupsDoneToday] = useState<number | null>(null)
-  const [checkinsReviewedToday, setCheckinsReviewedToday] = useState<number | null>(null)
+  const [collectedAmount, setCollectedAmount] = useState<number | null>(hc?.collectedAmount ?? null)
+  const [followupsDoneToday, setFollowupsDoneToday] = useState<number | null>(hc?.followupsDoneToday ?? null)
+  const [checkinsReviewedToday, setCheckinsReviewedToday] = useState<number | null>(hc?.checkinsReviewedToday ?? null)
   const [showRingExplanations, setShowRingExplanations] = useState(false)
-  const [weekStats, setWeekStats] = useState<{ dateStr: string; label: string; jobs: number; isToday: boolean }[] | null>(null)
+  const [weekStats, setWeekStats] = useState<HomeCache["weekStats"] | null>(hc?.weekStats ?? null)
 
   // WhatsApp reminder stats
-  const [reminderStats, setReminderStats] = useState({ delivered: 0, read: 0, failed: 0, sent: 0 })
-  const [todayFailedLogs, setTodayFailedLogs] = useState<{ id: string; reminder_type: string; error: string | null; phone: string | null }[]>([])
+  const [reminderStats, setReminderStats] = useState(hc?.reminderStats ?? { delivered: 0, read: 0, failed: 0, sent: 0 })
+  const [todayFailedLogs, setTodayFailedLogs] = useState<HomeCache["todayFailedLogs"]>(hc?.todayFailedLogs ?? [])
   const [showFailedLogs, setShowFailedLogs] = useState(false)
 
   // Session-local state for Remind buttons
@@ -165,7 +176,7 @@ export default function QuickManagePage() {
       .from("whatsapp_inbound")
       .select("id", { count: "exact", head: true })
       .is("read_by_coach_at", null)
-      .then(({ count }: { count: number | null }) => setUnreadMsgs(count ?? 0))
+      .then(({ count }: { count: number | null }) => { cacheSet("home_unread", count ?? 0); setUnreadMsgs(count ?? 0) })
   }, [])
 
   useEffect(() => {
@@ -271,6 +282,14 @@ export default function QuickManagePage() {
       }
       setReminderStats({ delivered, read, failed, sent: rLogs.length })
       setTodayFailedLogs(failedList)
+
+      cacheSet("home", {
+        rows: list, coachId: cId, coachEmail: user.email ?? null,
+        coachName: profileRes.data?.name || "Aman",
+        coachAvatar: profileRes.data ? profileRes.data.avatar_url || "/images/aman/aman-avatar.jpg" : null,
+        collectedAmount: collected, followupsDoneToday: fToday, checkinsReviewedToday: cToday, weekStats: days,
+        reminderStats: { delivered, read, failed, sent: rLogs.length }, todayFailedLogs: failedList,
+      } satisfies HomeCache)
 
     } catch (e) {
       console.error("Quick Manage load failed:", e)
