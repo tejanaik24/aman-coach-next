@@ -8,6 +8,7 @@ import { format } from "date-fns"
 import toast from "react-hot-toast"
 import { COACH_UPI_ID, COACH_UPI_NAME, COACH_BANK, COACH_RAZORPAY_LINK } from "@/lib/upi"
 import { generatePaymentReceiptPdf, DEFAULT_UPI_ID, type Invoice } from "@/lib/payments"
+import type { EmiSummary } from "@/lib/fee-math"
 import { RazorpayCheckoutButton } from "@/components/payments/RazorpayCheckoutButton"
 
 interface BillData {
@@ -29,6 +30,7 @@ interface BillData {
   status: "pending" | "paid" | "overdue"
   emiNo: number | null
   emiTotal: number | null
+  emi: EmiSummary | null
   createdAt: string
 }
 
@@ -99,6 +101,7 @@ export default function PublicBillPage() {
         otherCharges: bill.otherCharges,
         discount: bill.discount,
         amountPaid: bill.amountPaid,
+        emi: bill.emi ?? null,
       }
       const doc = await generatePaymentReceiptPdf(invObj)
       doc.save(`Invoice_${bill.invoiceNumber}_${bill.clientName.replace(/\s+/g, "_")}.pdf`)

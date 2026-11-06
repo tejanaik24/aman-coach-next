@@ -1996,6 +1996,25 @@ export default function PlanEditor({
           </div>
         )}
 
+        {d.diet && (
+          <div className="mt-6 rounded-3xl bg-bg-card border border-border-subtle p-4">
+            <Label>Water intake per day</Label>
+            <input
+              value={d.diet.water ?? ""}
+              onChange={(e) =>
+                data((pd) => {
+                  pd.diet!.water = e.target.value
+                })
+              }
+              placeholder="e.g. 4 or 4-5 Litres"
+              className={`${inputCls} h-12`}
+            />
+            <p className="mt-2 text-xs text-text-muted">
+              Prints as the last row of every diet table, with the thirst and urine-colour lines. Leave empty to use your own Water row.
+            </p>
+          </div>
+        )}
+
         {/* Rules pages & sign-off collapsible */}
         <details className="mt-6 rounded-3xl bg-bg-card border border-border-subtle p-4 group">
           <summary className="cursor-pointer font-semibold flex items-center gap-2 list-none">

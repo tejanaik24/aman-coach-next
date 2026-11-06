@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { automationSupabase } from "@/lib/automation"
-import { finalAmount, paidSoFar, amountDue } from "@/lib/fee-math"
+import { finalAmount, paidSoFar, amountDue, summarizeEmi, type EmiRow } from "@/lib/fee-math"
 
 export async function GET(
   _request: NextRequest,
@@ -53,6 +53,16 @@ export async function GET(
       fee.invoice_number ||
       (c?.member_number ? String(c.member_number).padStart(5, "0") : `INV-${fee.id.slice(0, 6).toUpperCase()}`)
 
+    let emi = null
+    if (fee.emi_group) {
+      const { data: rows } = await automationSupabase
+        .from("fees")
+        .select("id, emi_no, notes, amount, amount_paid, status")
+        .eq("emi_group", fee.emi_group)
+        .eq("client_id", fee.client_id)
+      emi = rows ? summarizeEmi(rows as EmiRow[], fee.id) : null
+    }
+
     const emiSuffix = fee.emi_no && fee.emi_total ? ` (EMI ${fee.emi_no} of ${fee.emi_total})` : ""
     const packageName = (fee.package_name || c?.package_name || "Personal Coaching") + emiSuffix
 
@@ -76,6 +86,7 @@ export async function GET(
         status: isPaid ? "paid" : fee.status,
         emiNo: fee.emi_no,
         emiTotal: fee.emi_total,
+        emi,
         createdAt: fee.created_at,
       },
     })

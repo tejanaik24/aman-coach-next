@@ -474,6 +474,10 @@ function Cover({ doc, logo }: { doc: PlanDoc; logo: string }) {
       : ""
   // Aman 26 Oct: no "Coaching Week" on the PDF (older plans still have the row saved)
   const filled = h.rows.filter((r) => r.value.trim() && !/coaching\s*week/i.test(r.label))
+  // Aman 5 Nov: 9 check-in dates cut to "25/0" at the page edge. Many dates = slimmer label + tight cells.
+  const many = h.dates.length > 5
+  const mLabelW = many ? "20%" : "34%"
+  const mCell = many ? { paddingHorizontal: 1, fontSize: h.dates.length > 8 ? 7.5 : 8.5, letterSpacing: 0 } : {}
   return (
     <View>
       <View style={s.band}>
@@ -507,21 +511,22 @@ function Cover({ doc, logo }: { doc: PlanDoc; logo: string }) {
       {h.show && h.dates.length > 0 && (
         <View style={s.card} wrap={false}>
           <View style={{ flexDirection: "row" }}>
-            <Text style={[s.th, { width: "34%" }]}>MEASUREMENTS</Text>
+            <Text style={[s.th, { width: mLabelW }]}>MEASUREMENTS</Text>
             {h.dates.map((d, i) => (
-              <Text key={i} style={[s.th, { flex: 1, textAlign: "center" }]}>
+              <Text key={i} style={[s.th, mCell, { flex: 1, textAlign: "center" }]}>
                 {d}
               </Text>
             ))}
           </View>
           {h.measures.map((m, i) => (
             <View key={i} style={s.tr}>
-              <Text style={[s.td, { width: "34%", color: C.mute }]}>{m.label}</Text>
+              <Text style={[s.td, { width: mLabelW, color: C.mute }]}>{m.label}</Text>
               {h.dates.map((_, j) => (
                 <Text
                   key={j}
                   style={[
                     s.td,
+                    mCell,
                     {
                       flex: 1,
                       textAlign: "center",
@@ -870,12 +875,37 @@ function MealRow({ r, changed }: { r: DietRow; changed: (k: string, t: string) =
   )
 }
 
-function Diet({ plan, changed }: { plan: DietPlan; changed: (k: string, t: string) => boolean }) {
+/** Aman 1 Nov: "fixed column for tentative water intake" — one box in the editor, printed at the end of every diet table */
+function waterRow(water: string): DietRow {
+  const w = water.trim()
+  const amount = /^\d+([.,]\d+)?(\s*-\s*\d+([.,]\d+)?)?$/.test(w) ? `${w} Litres` : w
+  return {
+    id: "water",
+    type: "meal",
+    label: "WATER INTAKE",
+    sub: "Per Day",
+    option: "",
+    items: [
+      { text: `Roughly ${amount} Per Day, 250-500ml + or - to be adjusted depending upon your Thirst` },
+      { text: "Monitor your urine colour regularly, shouldn't be Dark yellow except in the morning" },
+    ],
+    supplements: [],
+  }
+}
+
+function Diet({ plan, changed, water }: { plan: DietPlan; changed: (k: string, t: string) => boolean; water?: string }) {
   // Macros print only when Aman ticked "Show to client"
   const macros = plan.macros?.show ? MACRO_FIELDS.filter((f) => plan.macros?.[f.k]?.trim()) : []
+  // fixed water box replaces any hand-typed "Water Intake" row (old plans) so it never prints twice
+  const rows = water?.trim()
+    ? [...plan.rows.filter((r) => !/water\s*intake/i.test(r.label)), waterRow(water)]
+    : plan.rows
+  // Aman 5 Nov: "VEG DIET PLAN" + table header sat at a page bottom with the meals on the next page.
+  // Same as workout days: title + header + first meal never split, other rows flow (each unbreakable).
+  const rest = rows.slice(1)
   return (
     <View style={{ marginBottom: 12 }}>
-      <View wrap={false} minPresenceAhead={140}>
+      <View wrap={false}>
         <Text style={[s.h2, { fontSize: 19 }]}>{plan.title}</Text>
         {macros.length > 0 && (
           <View style={{ flexDirection: "row", flexWrap: "wrap", backgroundColor: C.tint, borderRadius: 6, paddingVertical: 6, paddingHorizontal: 8, marginBottom: 8 }}>
@@ -887,17 +917,27 @@ function Diet({ plan, changed }: { plan: DietPlan; changed: (k: string, t: strin
             ))}
           </View>
         )}
-      </View>
-      <View style={s.card}>
-        <View style={{ flexDirection: "row" }}>
-          <Text style={[s.th, { width: "21%" }]}>MEALS</Text>
-          <Text style={[s.th, { width: "55%" }]}>DIET</Text>
-          <Text style={[s.th, { width: "24%", textAlign: "center" }]}>SUPPLEMENTS</Text>
+        <View style={[s.card, rest.length ? { marginBottom: 0, borderBottomWidth: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 } : {}]}>
+          <View style={{ flexDirection: "row" }}>
+            <Text style={[s.th, { width: "21%" }]}>MEALS</Text>
+            <Text style={[s.th, { width: "55%" }]}>DIET</Text>
+            <Text style={[s.th, { width: "24%", textAlign: "center" }]}>SUPPLEMENTS</Text>
+          </View>
+          {rows[0] ? <MealRow r={rows[0]} changed={changed} /> : null}
         </View>
-        {plan.rows.map((r) => (
-          <MealRow key={r.id} r={r} changed={changed} />
-        ))}
       </View>
+      {rest.map((r, i) => (
+        <View
+          key={r.id}
+          wrap={false}
+          style={[
+            { borderLeftWidth: 0.8, borderRightWidth: 0.8, borderColor: C.rule },
+            i === rest.length - 1 ? { borderBottomWidth: 0.8, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, overflow: "hidden" } : {},
+          ]}
+        >
+          <MealRow r={r} changed={changed} />
+        </View>
+      ))}
     </View>
   )
 }
@@ -1043,7 +1083,7 @@ export function PlanPdf({ doc, assetBase }: { doc: PlanDoc; assetBase: string })
         />
       ))}
       {d.diet?.plans.map((p) => (
-        <Diet key={p.id} plan={p} changed={changed} />
+        <Diet key={p.id} plan={p} changed={changed} water={d.diet?.water} />
       ))}
       {d.diet?.cardio ? (
         // its title band jumps to a new page by itself when there is no room (minPresenceAhead)

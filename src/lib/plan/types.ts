@@ -99,6 +99,8 @@ export interface DietData {
   plans: DietPlan[]
   cardio: string
   closing: string
+  /** Aman 1 Nov: fixed water intake box, e.g. "4 Litres"; printed at the end of every diet table */
+  water?: string
 }
 
 export interface PlanDocData {

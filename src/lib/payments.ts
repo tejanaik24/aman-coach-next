@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js"
 import type { jsPDF as JsPDFType } from "jspdf"
 import { createClient as createSessionClient } from "@/lib/supabase/client"
 import { COACH_UPI_ID, COACH_UPI_NAME, COACH_BANK, generateUpiLink } from "@/lib/upi"
+import { summarizeEmi, type EmiSummary, type EmiRow } from "@/lib/fee-math"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
@@ -35,6 +36,8 @@ export type Invoice = {
   rewardPointsRedeemed?: number
   amountPaid?: number
   currency?: string
+  /** set when this bill is one EMI part: whole-package numbers */
+  emi?: EmiSummary | null
 }
 
 export const DEFAULT_UPI_ID = COACH_UPI_ID
@@ -156,7 +159,24 @@ function sanitizePdfText(s?: string | null): string {
  * established invoice format: Client Detail / Description / Billing Detail
  * sections, pending-amount line, and the real Terms & Conditions.
  */
+/** Logged-in coach/client: load the other EMI parts of this bill (RLS limits rows to what they may see). */
+async function loadEmiSummary(feeId: string): Promise<EmiSummary | null> {
+  try {
+    const sb = createSessionClient()
+    const { data: me } = await sb.from("fees").select("emi_group").eq("id", feeId).maybeSingle()
+    if (!me?.emi_group) return null
+    const { data: rows } = await sb
+      .from("fees")
+      .select("id, emi_no, notes, amount, amount_paid, status")
+      .eq("emi_group", me.emi_group)
+    return rows ? summarizeEmi(rows as EmiRow[], feeId) : null
+  } catch {
+    return null
+  }
+}
+
 export async function generatePaymentReceiptPdf(inv: Invoice): Promise<JsPDFType> {
+  const emi = inv.emi !== undefined ? inv.emi : await loadEmiSummary(inv.feeId || inv.id)
   const { jsPDF } = await import("jspdf")
   const doc = new jsPDF()
   const left = 14
@@ -168,20 +188,22 @@ export async function generatePaymentReceiptPdf(inv: Invoice): Promise<JsPDFType
   const gray: [number, number, number] = [95, 95, 95]
   const lightGray: [number, number, number] = [248, 248, 248]
 
-  const otherCharges = Number(inv.otherCharges ?? 0)
-  const discount = Number(inv.discount ?? 0)
-  const rewardPointsRedeemed = Number(inv.rewardPointsRedeemed ?? 0)
+  const otherCharges = emi ? emi.otherCharges : Number(inv.otherCharges ?? 0)
+  const discount = emi ? emi.discount : Number(inv.discount ?? 0)
+  const rewardPointsRedeemed = emi ? 0 : Number(inv.rewardPointsRedeemed ?? 0)
   const rawPaid = Number(inv.amountPaid ?? 0)
   // inv.amount is the final payable amount (packageFee - discount + otherCharges - rewardPointsRedeemed).
   // If packageFee is explicitly provided, use it; otherwise derive packageFee from amount + discount - otherCharges + rewardPointsRedeemed.
-  const basePackageFee =
-    inv.packageFee !== undefined && Number(inv.packageFee) > 0
+  const basePackageFee = emi
+    ? emi.packageFee
+    : inv.packageFee !== undefined && Number(inv.packageFee) > 0
       ? Number(inv.packageFee)
       : Number(inv.amount) + discount - otherCharges + rewardPointsRedeemed
   const finalAmount = Math.max(basePackageFee + otherCharges - discount - rewardPointsRedeemed, 0)
-  const effectivePaid = inv.status === "paid" ? Math.max(rawPaid, finalAmount) : rawPaid
-  const pendingAmount = inv.status === "paid" ? 0 : Math.max(finalAmount - effectivePaid, 0)
-  const isPaid = inv.status === "paid" || pendingAmount <= 0
+  // EMI: paid so far / balance are for the whole package, not just this part
+  const effectivePaid = emi ? emi.paid : inv.status === "paid" ? Math.max(rawPaid, finalAmount) : rawPaid
+  const pendingAmount = emi ? Math.max(emi.finalAmount - emi.paid, 0) : inv.status === "paid" ? 0 : Math.max(finalAmount - effectivePaid, 0)
+  const isPaid = emi ? pendingAmount <= 0 : inv.status === "paid" || pendingAmount <= 0
 
   const resolvedInvoiceNumber =
     (inv.invoiceNumber && inv.invoiceNumber.trim()) ||
@@ -386,8 +408,14 @@ export async function generatePaymentReceiptPdf(inv: Invoice): Promise<JsPDFType
   if (otherCharges > 0) totalRow("Other Charges:", fmtCurr(otherCharges))
   if (discount > 0) totalRow("Discount:", `- ${fmtCurr(discount)}`, false, [200, 40, 40])
   if (rewardPointsRedeemed > 0) totalRow("Reward Points:", `- ${fmtCurr(rewardPointsRedeemed)}`)
-  totalRow("Sub Total:", fmtCurr(finalAmount), true)
-  totalRow("Amount Paid:", fmtCurr(effectivePaid), true)
+  totalRow(emi ? "Total Package:" : "Sub Total:", fmtCurr(finalAmount), true)
+  if (emi) {
+    const partPaid = inv.status === "paid"
+    totalRow(`EMI ${emi.no} of ${emi.total}${partPaid ? " (Paid)" : " (Due)"}:`, fmtCurr(emi.partAmount))
+    totalRow("Paid So Far:", fmtCurr(effectivePaid), true)
+  } else {
+    totalRow("Amount Paid:", fmtCurr(effectivePaid), true)
+  }
   y += 1
 
   // Prominent Payment Status Pill
