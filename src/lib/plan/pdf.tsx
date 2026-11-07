@@ -305,7 +305,20 @@ const isChip = (t: string) =>
  * section card, "- " bullet, a bullet ending ":" = sub-heading, 4+ short bullets in a row = chip grid,
  * "LABEL: text" = callout. variant "cardio" turns each bullet into a stat card.
  */
-function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?: boolean }) {
+function RulesText({
+  md,
+  variant,
+  big,
+  box,
+  heading,
+}: {
+  md: string
+  variant?: "cardio"
+  big?: boolean
+  /** tinted side-bar box drawn around every piece (Important Points), instead of one breakable wrapper */
+  box?: boolean
+  heading?: ReactNode
+}) {
   // A "*CAPS*" line straight after an unfinished bullet is the rest of that bullet
   // (old text had "*DIGITAL FOOD*\n*WEIGHING SCALE.*" split over two lines).
   const lines: RuleLine[] = []
@@ -321,20 +334,29 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
     else lines.push({ t, i })
   })
 
-  const out: ReactNode[] = []
-  let band: ReactNode = null
+  // ROOT RULE (Aman 31 Oct - 7 Nov, 5 squashed PDFs): react-pdf squashes an unbreakable block that sits inside a
+  // breakable View instead of moving it to the next page. So this returns a FLAT list of pieces; each piece is
+  // one unbreakable View placed straight on the page. A heading/band always travels inside its first piece.
+  // Enforced by scripts/pdf-structure-check.mts (npm run check:pdf).
+  const pieces: { node: ReactNode; brk?: boolean; style?: Style }[] = []
+  let lead: ReactNode = heading ?? null // band / heading waiting to be glued to the next piece
+  const add = (node: ReactNode, style?: Style) => {
+    pieces.push({ node: lead ? <>{lead}{node}</> : node, style })
+    lead = null
+  }
+  const cardSide: Style = { borderLeftWidth: 0.8, borderRightWidth: 0.8, borderColor: C.rule, backgroundColor: "#FFFFFF", paddingHorizontal: 12 }
   let k = 0
   while (k < lines.length) {
-    const { t, i } = lines[k]
+    const { t } = lines[k]
     if (isBreakLine(t)) {
-      out.push(<View key={i} break />)
+      if (lead) add(null)
+      pieces.push({ node: null, brk: true })
       k++
       continue
     }
     if (isTitleLine(t)) {
-      // Aman 7 Nov: band alone at a page end got cut and the cards under it squashed flat (react-pdf ignores
-      // minPresenceAhead inside nested views). Now the band is glued to the first block under it (below).
-      band = <RulesBand text={t.slice(1, -1).trim()} />
+      if (lead) add(null)
+      lead = <RulesBand text={t.slice(1, -1).trim()} />
       k++
       continue
     }
@@ -343,60 +365,75 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
     // Body runs until the next section or title
     const body: RuleLine[] = []
     while (k < lines.length && !isSectionLine(lines[k].t) && !isTitleLine(lines[k].t) && !isBreakLine(lines[k].t)) body.push(lines[k++])
-    const glued = band
-    band = null
-    // Plain body: band + first block = one unbreakable piece, every other block is a direct child of the page
-    // (react-pdf squashes unbreakable blocks nested inside breakable wrappers instead of moving them).
+    const parts = ruleBody(body, variant, big)
     if (!sec) {
-      const parts = ruleBody(body, variant, big)
-      out.push(
-        <Fragment key={i}>
-          {glued ? (
-            <View wrap={false}>
-              {glued}
-              {parts.slice(0, 1)}
-            </View>
-          ) : (
-            parts.slice(0, 1)
-          )}
-          {parts.slice(1)}
-        </Fragment>,
+      parts.forEach((p) => add(p))
+      continue
+    }
+    const head = (
+      <View style={s.ruleCardHead}>
+        <Text style={s.ruleNum}>{sec[1]}</Text>
+        <Rich text={sec[2].replace(/:$/, "")} style={s.ruleCardTitle} />
+      </View>
+    )
+    if (parts.length <= 1) {
+      add(
+        <View style={s.ruleCard}>
+          {head}
+          <View style={{ paddingHorizontal: 12, paddingBottom: 9 }}>{parts}</View>
+        </View>,
       )
       continue
     }
-    if (glued) out.push(<Fragment key={"b" + i}>{glued}</Fragment>)
-    out.push(
-      sec ? (
-        // Short section = one piece, so a heading never sits alone at the bottom of a page
-        <View key={i} style={s.ruleCard} wrap={body.length > 12}>
-          {(() => {
-            // Heading + first block move as one piece: in a long (breakable) section the heading was left alone,
-            // half cut, at the bottom of a page (Aman 1 Nov, "4. VEGETABLES")
-            const parts = ruleBody(body, variant, big)
-            return (
-              <>
-                <View wrap={false}>
-                  <View style={s.ruleCardHead}>
-                    <Text style={s.ruleNum}>{sec[1]}</Text>
-                    <Rich text={sec[2].replace(/:$/, "")} style={s.ruleCardTitle} />
-                  </View>
-                  <View style={{ paddingHorizontal: 12, paddingBottom: parts.length > 1 ? 0 : 9 }}>{parts.slice(0, 1)}</View>
-                </View>
-                {parts.length > 1 && <View style={{ paddingHorizontal: 12, paddingBottom: 9 }}>{parts.slice(1)}</View>}
-              </>
-            )
-          })()}
-        </View>
-      ) : null,
+    // Card drawn in slices (top / sides / bottom) so it can break between lines like the diet table
+    add(
+      <View style={[s.ruleCard, { marginBottom: 0, borderBottomWidth: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }]}>
+        {head}
+        <View style={{ paddingHorizontal: 12 }}>{parts[0]}</View>
+      </View>,
+    )
+    parts.slice(1).forEach((p, j, rest) =>
+      add(
+        p,
+        j === rest.length - 1
+          ? { ...cardSide, borderBottomWidth: 0.8, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, paddingBottom: 9, marginBottom: 10 }
+          : cardSide,
+      ),
     )
   }
-  if (band) out.push(<Fragment key="band-end">{band}</Fragment>)
-  return <>{out}</>
+  if (lead) add(null)
+
+  return (
+    <>
+      {pieces.map((p, j) => {
+        if (p.brk) return <View key={j} break />
+        let style: Style | Style[] | undefined = p.style
+        let node = p.node
+        if (box) {
+          // box style goes on the outer piece, the card slice style on an inner View (both kept)
+          if (p.style) node = <View style={p.style}>{p.node}</View>
+          const first = j === 0 || !!pieces[j - 1].brk
+          const last = j === pieces.length - 1 || !!pieces[j + 1].brk
+          style = [
+            { backgroundColor: C.tint, borderLeftWidth: 3, borderLeftColor: C.orange, paddingHorizontal: 12 },
+            first ? { borderTopRightRadius: 6, paddingTop: 12 } : {},
+            last ? { borderBottomRightRadius: 6, paddingBottom: 12, marginBottom: 12 } : {},
+          ]
+        }
+        return (
+          <View key={j} wrap={false} style={style}>
+            {node}
+          </View>
+        )
+      })}
+    </>
+  )
 }
 
 function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean): ReactNode[] {
   const bulletStyle = big ? [s.ruleBullet, { fontSize: 11.5, lineHeight: 1.5, marginTop: 6 }] : s.ruleBullet
   const out: ReactNode[] = []
+  const subs = new Set<number>()
   let k = 0
   while (k < lines.length) {
     const { t, i } = lines[k]
@@ -408,16 +445,19 @@ function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean): ReactNo
       let j = k
       while (j < lines.length && isChip(lines[j].t)) j++
       if (j - k >= 4) {
-        out.push(
-          <View key={i} style={s.chipGrid}>
-            {lines.slice(k, j).map((c) => (
-              <View key={c.i} style={s.chip} wrap={false}>
-                <View style={s.dot} />
-                <Rich text={c.t.slice(2)} style={{ flex: 1 }} />
-              </View>
-            ))}
-          </View>,
-        )
+        // one row of 3 = one piece, so a long list breaks between rows instead of squashing
+        const chips = lines.slice(k, j)
+        for (let r = 0; r < chips.length; r += 3)
+          out.push(
+            <View key={chips[r].i} style={[s.chipGrid, r ? { marginTop: 0 } : {}]}>
+              {chips.slice(r, r + 3).map((c) => (
+                <View key={c.i} style={s.chip}>
+                  <View style={s.dot} />
+                  <Rich text={c.t.slice(2)} style={{ flex: 1 }} />
+                </View>
+              ))}
+            </View>,
+          )
         k = j
         continue
       }
@@ -425,6 +465,7 @@ function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean): ReactNo
     k++
 
     if (isBullet && text.endsWith(":")) {
+      subs.add(out.length)
       out.push(<Rich key={i} text={text} style={s.ruleSub} />)
     } else if (isBullet && variant === "cardio") {
       const st = cardioStat(text)
@@ -472,7 +513,13 @@ function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean): ReactNo
       else out.push(<Rich key={i} text={text} style={{ marginTop: 5 }} />)
     }
   }
-  return out
+  // a sub-heading ("Avoid:") never ends a page alone: it rides with the line under it
+  const merged: ReactNode[] = []
+  out.forEach((el, j) => {
+    if (subs.has(j - 1)) merged[merged.length - 1] = <Fragment key={"m" + j}>{merged[merged.length - 1]}{el}</Fragment>
+    else merged.push(el)
+  })
+  return merged
 }
 
 function Footer() {
@@ -503,7 +550,7 @@ function Cover({ doc, logo }: { doc: PlanDoc; logo: string }) {
   const mLabelW = many ? "20%" : "34%"
   const mCell = many ? { paddingHorizontal: 1, fontSize: h.dates.length > 8 ? 7.5 : 8.5, letterSpacing: 0 } : {}
   return (
-    <View>
+    <>
       <View style={s.band}>
         <Image src={logo} style={s.logo} />
         <View style={{ flex: 1 }}>
@@ -566,7 +613,7 @@ function Cover({ doc, logo }: { doc: PlanDoc; logo: string }) {
           ))}
         </View>
       )}
-    </View>
+    </>
   )
 }
 
@@ -851,8 +898,9 @@ function Day({
   // Day title + table header + first exercise never split (Aman 26 Oct: a day must not start at the
   // bottom of a page with its exercises on the next one). The rest of the rows may flow onto new pages.
   const rest = rowEls.slice(1)
+  // flat on purpose (no wrapper View): see ROOT RULE in RulesText
   return (
-    <View style={{ marginBottom: 12 }}>
+    <>
       <View wrap={false}>
         <View style={s.dayHead}>
           <Text style={s.dayNo}>{no}</Text>
@@ -864,7 +912,8 @@ function Day({
         </View>
       </View>
       {rest}
-    </View>
+      <View style={{ height: 12 }} />
+    </>
   )
 }
 
@@ -927,8 +976,9 @@ function Diet({ plan, changed, water }: { plan: DietPlan; changed: (k: string, t
   // Aman 5 Nov: "VEG DIET PLAN" + table header sat at a page bottom with the meals on the next page.
   // Same as workout days: title + header + first meal never split, other rows flow (each unbreakable).
   const rest = rows.slice(1)
+  // flat on purpose (no wrapper View): see ROOT RULE in RulesText
   return (
-    <View style={{ marginBottom: 12 }}>
+    <>
       <View wrap={false}>
         <Text style={[s.h2, { fontSize: 19 }]}>{plan.title}</Text>
         {macros.length > 0 && (
@@ -962,7 +1012,8 @@ function Diet({ plan, changed, water }: { plan: DietPlan; changed: (k: string, t
           <MealRow r={r} changed={changed} />
         </View>
       ))}
-    </View>
+      <View style={{ height: 12 }} />
+    </>
   )
 }
 
@@ -1079,10 +1130,7 @@ export function PlanPdf({ doc, assetBase }: { doc: PlanDoc; assetBase: string })
       <Cover doc={doc} logo={logo} />
       {d.showRules && d.workout?.rules ? (
         // Aman 26 Oct: highlight these points and make the text bigger
-        <View style={{ backgroundColor: C.tint, borderLeftWidth: 3, borderLeftColor: C.orange, borderRadius: 6, padding: 12, marginBottom: 12 }}>
-          <Text style={[s.h2, { fontSize: 20 }]}>Important Points</Text>
-          <RulesText md={d.workout.rules} big />
-        </View>
+        <RulesText md={d.workout.rules} big box heading={<Text style={[s.h2, { fontSize: 20 }]}>Important Points</Text>} />
       ) : null}
       {d.showRules && d.diet?.rules ? <RulesText md={d.diet.rules} /> : null}
     </>
