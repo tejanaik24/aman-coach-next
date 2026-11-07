@@ -71,6 +71,17 @@ docs.push(
     data: { header, showRules: true, markChanges: false, diet: { ...seedJson.diet, rules: allRules, cardio: seedJson.diet.cardio ?? "*CARDIO*\n- 8000 steps per day" } },
   } as PlanDoc,
 )
+// + every "Start on new page" switch on, stacked with Enter x3 / --- breaks (Aman 7 Nov: no blank pages)
+const sd = docs[docs.length - 1]
+docs.push({
+  ...sd,
+  id: "seedpage",
+  data: {
+    ...sd.data,
+    newPage: { rules: true, cardio: true, closing: true, ...Object.fromEntries(sd.data.diet!.plans.map((p) => ["diet:" + p.id, true])) },
+    diet: { ...sd.data.diet!, rules: sd.data.diet!.rules + "\n\n\n", cardio: "---\n\n\n" + sd.data.diet!.cardio },
+  },
+} as PlanDoc)
 fs.writeFileSync(process.argv[3] ?? path.join(path.dirname(process.argv[2]), "with-samples.json"), JSON.stringify(docs))
 for (const d of docs) walk(PlanPdf({ doc: { ...d, data: { ...d.data, showRules: true } }, assetBase: path.resolve("public") }), [], null)
 for (const h of hits.values()) console.log("VIOLATION  breakable:", h.where, "\n           contains:", h.path)

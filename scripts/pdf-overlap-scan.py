@@ -1,5 +1,5 @@
 """Scan rendered PDFs for squashed / overlapping text (react-pdf squash bug). Usage: python pdf-overlap-scan.py <pdf...>
-Flags: two text lines on a page whose boxes overlap (one drawn over another), and text running into the footer.
+Flags: two text lines on a page whose boxes overlap (one drawn over another), text running into the footer, and blank pages.
 Exit 1 if any PDF has a problem."""
 import sys, glob, pymupdf
 
@@ -23,6 +23,9 @@ def scan(f):
                     bad.append(f"p{pno} overlap: '{ta[:40]}' / '{tb[:40]}'")
         # footer text ("www.AmanKhuranaFitness.com  5 / 6"); its rule line sits ~10pt above it
         foot = [r for r, t in lines if "AmanKhuranaFitness" in t]
+        # blank page (only the footer on it): react-pdf break bug, Aman 7 Nov page switches
+        if not [t for r, t in lines if "AmanKhuranaFitness" not in t and not (foot and abs(r.y0 - foot[0].y0) < 2)] and not page.get_images():
+            bad.append(f"p{pno} blank page")
         footer_y = (foot[0].y0 if foot else H - 30) - 8
         for r, t in lines:
             if r.y1 > footer_y and "AmanKhuranaFitness" not in t and not (foot and abs(r.y0 - foot[0].y0) < 2):

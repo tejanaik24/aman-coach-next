@@ -47,6 +47,26 @@ export function Sheet({
   )
 }
 
+/** Aman 7 Nov: "Start on new page" switch for one PDF section (like a page break in Google Docs) */
+export function NewPageToggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className={`min-h-[44px] px-3 rounded-full text-xs font-bold flex items-center gap-2 cursor-pointer border ${
+        on ? "bg-accent-orange/15 border-accent-orange text-accent-orange" : "bg-white/5 border-transparent text-text-muted"
+      }`}
+    >
+      <span className={`w-8 h-5 rounded-full p-0.5 transition-colors ${on ? "bg-accent-orange" : "bg-white/20"}`}>
+        <span className={`block size-4 rounded-full bg-white transition-transform ${on ? "translate-x-3" : ""}`} />
+      </span>
+      Start on new page
+    </button>
+  )
+}
+
 export function Label({ children, hint }: { children: ReactNode; hint?: string }) {
   return (
     <p className="text-xs font-semibold text-text-muted mb-1.5">

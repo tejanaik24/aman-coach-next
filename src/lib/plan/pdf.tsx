@@ -2,7 +2,7 @@
 // day tables / meal tables, red banners, linked products and videos), cleaner look.
 import { Document, Page, View, Text, Link, Image, Font, StyleSheet, Svg, Polygon, pdf } from "@react-pdf/renderer"
 import type { Style } from "@react-pdf/types"
-import { Fragment, type ReactNode } from "react"
+import { Fragment, isValidElement, type ReactNode } from "react"
 import { format } from "date-fns"
 import {
   tokenize,
@@ -296,6 +296,9 @@ const isTitleLine = (t: string) => /^\*[^*]+\*$/.test(t) && t === t.toUpperCase(
 const isSectionLine = (t: string) => /^(\d+)\.\s*(.+:)$/.test(t)
 // Aman 31 Oct: "---" alone on a line = start a new PDF page
 const isBreakLine = (t: string) => /^-{3,}$/.test(t)
+/** marker in the PDF item list: start a real new page here (see toPages) */
+const PAGE = { page: true } as const
+type Item = ReactNode | typeof PAGE
 // Short name like "Broccoli" or "Green Peas (use less)": 3 words or fewer outside brackets
 const isChip = (t: string) =>
   t.startsWith("- ") && !t.endsWith(":") && t.slice(2).replace(/\([^)]*\)/g, "").trim().split(/\s+/).length <= 3
@@ -305,19 +308,25 @@ const isChip = (t: string) =>
  * section card, "- " bullet, a bullet ending ":" = sub-heading, 4+ short bullets in a row = chip grid,
  * "LABEL: text" = callout. variant "cardio" turns each bullet into a stat card.
  */
-function RulesText({
+function rulesItems({
   md,
   variant,
   big,
   box,
   heading,
+  newPage,
+  k: key,
 }: {
+  /** key prefix: pieces of several sections share one page list */
+  k: string
   md: string
   variant?: "cardio"
   big?: boolean
   /** tinted side-bar box drawn around every piece (Important Points), instead of one breakable wrapper */
   box?: boolean
   heading?: ReactNode
+  /** Aman 7 Nov: "Start on new page" switch in the editor */
+  newPage?: boolean
 }) {
   // A "*CAPS*" line straight after an unfinished bullet is the rest of that bullet
   // (old text had "*DIGITAL FOOD*\n*WEIGHING SCALE.*" split over two lines).
@@ -327,12 +336,20 @@ function RulesText({
     const t = l.trim()
     if (!t) return void blanks++
     // Aman 31 Oct: he pressed Enter to push the next section down. Enter 3 times (2+ empty lines) = new page.
-    if (blanks >= 2 && lines.length) lines.push({ t: "---", i: -i })
+    // (also at the very start: Aman 7 Nov pressed Enter above CARDIO and nothing happened)
+    if (blanks >= 2) lines.push({ t: "---", i: -i })
     blanks = 0
     const prev = lines[lines.length - 1]
     if (prev && prev.t.startsWith("- ") && !/[.:!?)]$/.test(prev.t) && /^\*[^*]+\*$/.test(t)) prev.t += " " + t
     else lines.push({ t, i })
   })
+
+  // a break before any text = this section starts on a new page (same as the switch; never two breaks = blank page)
+  let startBreak = !!newPage
+  while (lines.length && isBreakLine(lines[0].t)) {
+    lines.shift()
+    startBreak = true
+  }
 
   // ROOT RULE (Aman 31 Oct - 7 Nov, 5 squashed PDFs): react-pdf squashes an unbreakable block that sits inside a
   // breakable View instead of moving it to the next page. So this returns a FLAT list of pieces; each piece is
@@ -350,7 +367,7 @@ function RulesText({
     const { t } = lines[k]
     if (isBreakLine(t)) {
       if (lead) add(null)
-      pieces.push({ node: null, brk: true })
+      if (!pieces[pieces.length - 1]?.brk) pieces.push({ node: null, brk: true })
       k++
       continue
     }
@@ -402,11 +419,10 @@ function RulesText({
     )
   }
   if (lead) add(null)
+  if (startBreak && pieces.length) pieces.unshift({ node: null, brk: true })
 
-  return (
-    <>
-      {pieces.map((p, j) => {
-        if (p.brk) return <View key={j} break />
+  return pieces.map((p, j) => {
+        if (p.brk) return PAGE
         let style: Style | Style[] | undefined = p.style
         let node = p.node
         if (box) {
@@ -421,13 +437,11 @@ function RulesText({
           ]
         }
         return (
-          <View key={j} wrap={false} style={style}>
+          <View key={key + j} wrap={false} style={style}>
             {node}
           </View>
         )
-      })}
-    </>
-  )
+      })
 }
 
 function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean): ReactNode[] {
@@ -897,11 +911,13 @@ function Day({
 
   // Day title + table header + first exercise never split (Aman 26 Oct: a day must not start at the
   // bottom of a page with its exercises on the next one). The rest of the rows may flow onto new pages.
+  // The 12pt gap after a section is a margin on its LAST piece, never an empty spacer View: a spacer that
+  // falls past a page end lands alone on a new page = blank page before a "Start on new page" section (7 Nov).
   const rest = rowEls.slice(1)
   // flat on purpose (no wrapper View): see ROOT RULE in RulesText
   return (
     <>
-      <View wrap={false}>
+      <View wrap={false} style={rest.length ? undefined : { marginBottom: 12 }}>
         <View style={s.dayHead}>
           <Text style={s.dayNo}>{no}</Text>
           <Text style={s.dayTitle}>{name}</Text>
@@ -911,8 +927,12 @@ function Day({
           {rowEls[0]}
         </View>
       </View>
-      {rest}
-      <View style={{ height: 12 }} />
+      {rest.slice(0, -1)}
+      {rest.length > 0 && (
+        <View wrap={false} style={{ marginBottom: 12 }}>
+          {rest[rest.length - 1]}
+        </View>
+      )}
     </>
   )
 }
@@ -979,7 +999,7 @@ function Diet({ plan, changed, water }: { plan: DietPlan; changed: (k: string, t
   // flat on purpose (no wrapper View): see ROOT RULE in RulesText
   return (
     <>
-      <View wrap={false}>
+      <View wrap={false} style={rest.length ? undefined : { marginBottom: 12 }}>
         <Text style={[s.h2, { fontSize: 19 }]}>{plan.title}</Text>
         {macros.length > 0 && (
           <View style={{ flexDirection: "row", flexWrap: "wrap", backgroundColor: C.tint, borderRadius: 6, paddingVertical: 6, paddingHorizontal: 8, marginBottom: 8 }}>
@@ -1006,13 +1026,12 @@ function Diet({ plan, changed, water }: { plan: DietPlan; changed: (k: string, t
           wrap={false}
           style={[
             { borderLeftWidth: 0.8, borderRightWidth: 0.8, borderColor: C.rule },
-            i === rest.length - 1 ? { borderBottomWidth: 0.8, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, overflow: "hidden" } : {},
+            i === rest.length - 1 ? { borderBottomWidth: 0.8, borderBottomLeftRadius: 8, borderBottomRightRadius: 8, overflow: "hidden", marginBottom: 12 } : {},
           ]}
         >
           <MealRow r={r} changed={changed} />
         </View>
       ))}
-      <View style={{ height: 12 }} />
     </>
   )
 }
@@ -1120,80 +1139,70 @@ export function PlanPdf({ doc, assetBase }: { doc: PlanDoc; assetBase: string })
   const logo = assetBase + "/images/aman/logo.jpg"
   const d = doc.data
   const changed = makeChanged(d)
+  const np = d.newPage ?? {} // Aman 7 Nov: per-section "Start on new page" switches
 
   // Compute age from DOB row in header if present
   const dobRow = d.header.rows.find((r) => r.label.toLowerCase().includes("birth") || r.label.toLowerCase().includes("dob"))
   const clientAge = calcAge(dobRow?.value)
 
-  const intro = (
-    <>
-      <Cover doc={doc} logo={logo} />
-      {d.showRules && d.workout?.rules ? (
-        // Aman 26 Oct: highlight these points and make the text bigger
-        <RulesText md={d.workout.rules} big box heading={<Text style={[s.h2, { fontSize: 20 }]}>Important Points</Text>} />
-      ) : null}
-      {d.showRules && d.diet?.rules ? <RulesText md={d.diet.rules} /> : null}
-    </>
-  )
-  const body = (
-    <>
-      {/* Technique Guide Box before Day 1 */}
-      {d.workout && <TechniqueGuide doc={doc} />}
+  // Aman 7 Nov: "Start on new page" = a real new <Page>, never react-pdf's break prop (that one always breaks,
+  // even at the top of a page, so two breaks in a row or a section landing at a page top left a blank page).
+  const on = (flag?: boolean): Item[] => (flag ? [PAGE] : [])
+  const closing = d.workout?.closing ?? d.diet?.closing ?? ""
+  const intro: Item[] = [
+    <Cover key="cover" doc={doc} logo={logo} />,
+    // Aman 26 Oct: highlight these points and make the text bigger
+    ...(d.showRules && d.workout?.rules
+      ? rulesItems({ k: "ip", md: d.workout.rules, big: true, box: true, newPage: np.rules, heading: <Text style={[s.h2, { fontSize: 20 }]}>Important Points</Text> })
+      : []),
+    ...(d.showRules && d.diet?.rules ? rulesItems({ k: "dr", md: d.diet.rules, newPage: np.rules }) : []),
+  ]
+  const body: Item[] = [
+    // Technique Guide Box before Day 1
+    d.workout ? <TechniqueGuide key="tech" doc={doc} /> : null,
+    ...(d.workout?.days.map((day, i) => (
+      <Day key={day.id} day={day} idx={i} changed={changed} showWhy={d.showWhy !== false} clientAge={clientAge} />
+    )) ?? []),
+    ...(d.diet?.plans.flatMap((p) => [...on(np["diet:" + p.id]), <Diet key={p.id} plan={p} changed={changed} water={d.diet?.water} />]) ?? []),
+    // flat on purpose: band + first card move to the next page together (Aman 7 Nov squash)
+    ...(d.diet?.cardio?.trim() ? [<View key="cs" style={{ height: 6 }} />, ...rulesItems({ k: "ca", md: d.diet.cardio, variant: "cardio", newPage: np.cardio })] : []),
+    d.workout?.note ? (
+      <Text key="note" style={{ color: C.red, fontWeight: 700, textAlign: "center", marginTop: 12 }}>
+        {d.workout.note}
+      </Text>
+    ) : null,
+    ...(closing.trim() ? [...on(np.closing), <Closing key="closing" text={closing} />] : []),
+  ]
 
-      {d.workout?.days.map((day, i) => (
-        <Day
-          key={day.id}
-          day={day}
-          idx={i}
-          changed={changed}
-          showWhy={d.showWhy !== false}
-          clientAge={clientAge}
-        />
-      ))}
-      {d.diet?.plans.map((p) => (
-        <Diet key={p.id} plan={p} changed={changed} water={d.diet?.water} />
-      ))}
-      {d.diet?.cardio ? (
-        // flat on purpose: band + first card move to the next page together (Aman 7 Nov squash)
-        <>
-          <View style={{ height: 6 }} />
-          <RulesText md={d.diet.cardio} variant="cardio" />
-        </>
-      ) : null}
-      {d.workout?.note ? (
-        <Text style={{ color: C.red, fontWeight: 700, textAlign: "center", marginTop: 12 }}>
-          {d.workout.note}
-        </Text>
-      ) : null}
-      <Closing text={d.workout?.closing ?? d.diet?.closing ?? ""} />
-    </>
-  )
-
+  // workout: cover + Important Points on page 1, plan from page 2. Diet: flows straight on after the rules
+  // (3 Nov: a forced new page left half-empty pages); Aman adds pages with the switches / --- / Enter x3.
+  const items = d.workout ? [...intro, PAGE, ...body] : [...intro, ...body]
   return (
     <Document title={doc.title} author="Aman Khurana Fitness">
-      {d.workout ? (
-        <>
-          <Page size="A4" style={s.page}>
-            {intro}
-            <Footer />
-          </Page>
-          <Page size="A4" style={s.page}>
-            {body}
-            <Footer />
-          </Page>
-        </>
-      ) : (
-        // 3 Nov: diet plans flow straight on after the rules. The forced new page left half-empty pages
-        // ("too much negative space"); Aman can still force one with --- or Enter x3 in the rules.
-        <Page size="A4" style={s.page}>
-          {intro}
-          {body}
+      {toPages(items).map((chunk, i) => (
+        <Page key={i} size="A4" style={s.page}>
+          {chunk}
           <Footer />
         </Page>
-      )}
+      ))}
     </Document>
   )
 }
+
+/** Splits the item list at PAGE markers. Empty pages are dropped, so 2 markers in a row = 1 new page. */
+function toPages(items: Item[]): ReactNode[][] {
+  const pages: ReactNode[][] = [[]]
+  for (const it of items) {
+    if (it === PAGE) {
+      const cur = pages[pages.length - 1]
+      while (cur.length && isSpacer(cur[cur.length - 1])) cur.pop() // a spacer at a page end could spill onto a blank page
+      if (cur.length) pages.push([])
+    } else if (it) pages[pages.length - 1].push(it as ReactNode)
+  }
+  if (pages.length > 1 && !pages[pages.length - 1].some((n) => !isSpacer(n))) pages.pop()
+  return pages
+}
+const isSpacer = (n: ReactNode) => isValidElement(n) && n.key === "cs"
 
 /** Builds the PDF on the phone itself. Slow there (~8s on a mid phone); used only as a fallback. */
 export async function renderPlanPdfLocally(doc: PlanDoc): Promise<Blob> {

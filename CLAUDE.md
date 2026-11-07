@@ -324,3 +324,24 @@ Pending: DB CHECK on fees (needs Teja "YES-CONSTRAINT"); Aman's real photos (her
 - Aman 4 Nov ask: sent plan card has "Edit plan & resend" -> plan maker; re-send UPDATES the same client_documents row (note prefilled), old PDF stays in storage.
 - Coach photo: profiles.avatar_url is empty and there's no upload -> Home falls back to /images/aman/aman-avatar.jpg (crop of aman-11.jpeg).
 - NOT done: client-side pages (home, workout, diet, checkin, payments, progress, schedule, more, onboarding), plan editor screens, CoachPushCard style.
+
+## 2026-11-06 — Aman's 5 Nov asks (DEPLOYED 33f3aef9, not pushed)
+- Done: EMI invoice shows the whole package (fee, discount, total, this EMI, paid so far, balance) via `summarizeEmi` in fee-math.ts; diet PDF measurements fit with many dates; diet plan title/header never stranded at a page bottom; fixed "Water intake per day" box in the plan editor (prints last row of each diet table).
+- Pending: slow taps (network clean on 6 Nov → look at app side, time it logged in on a phone); "consult call" water box meaning; feedback form questions from Aman.
+
+## 2026-11-06 night - speed fix (b4cdcf71, LIVE)
+- Root cause (phone-measured via CDP on Teja's OPPO, coach login): every coach page threw its data away and refetched on every visit; Home = 33 VPS calls + 110 ms long task, ~0.8 s to show.
+- Fix: src/lib/page-cache.ts (in-memory last data). Home/Clients/Plans/Money show last data instantly, refresh quietly behind. Client cards are now <Link> (prefetch).
+- Verified live at 4x CPU throttle: return to Home 170-205 ms, Clients 167-210 ms (first visit still ~1.3 s).
+- Pending: client detail page (10 queries on open) not cached; first open after app start still full load; test on Aman's phone.
+
+- **PDF LAYOUT GATE (mandatory, 2026-11-07):** before deploying ANY change to src/lib/plan/pdf.tsx run `npm run check:pdf` (~16 min): 8 latest real plans x ~100 page positions, scans for squashed/overlapping text. FAIL = no deploy. Root cause of the 5 repeat bugs: react-pdf squashes unbreakable blocks nested inside breakable Views and ignores minPresenceAhead there -> keep blocks as direct page children, glue headings to their first block. Fix live a73afdd2.
+- 2026-11-07 root fix d255c9f5: STRUCTURE RULE = no wrap={false} block inside a breakable View anywhere in pdf.tsx; scripts/pdf-structure-check.mts enforces it (step 1 of npm run check:pdf).
+
+## 2026-11-07 night — "Start on new page" switches + page preview (Aman voice note 18:59)
+- Aman: pushing CARDIO to its own page dragged the water row along; Enter at the top of the cardio text did nothing; wasted 15-20 min. (His plan was made on the pre-18:50 build.)
+- Editor: "Start on new page" switch on Rules, each diet table, Cardio, Sign-off (data.newPage keys rules / diet:<planId> / cardio / closing). Enter x3 or --- at the very START of a text now = new page too (was ignored).
+- PDF ROOT RULE #2: a new page is a real new <Page> (toPages splits the item list at PAGE markers; 2 markers in a row = 1 page). NEVER use react-pdf's `break` prop: it breaks even at a page top -> blank pages. NEVER end a section with an empty spacer View (it spills alone onto a blank page) — the gap is marginBottom on the last piece.
+- Gate: overlap scan now also fails on blank pages; structure check adds a "seedpage" sample with every switch on + stacked breaks. Full gate PASS (11 plans).
+- Page preview: "Pages" card at the bottom of the editor (PagePreview.tsx) — pdf.js draws the server PDF as thumbnails, refresh 2 s after editing, tap = big view. Worker self-hosted at public/pdf.worker.min.mjs (pdfjs-dist 4.10.38 pinned; copy the worker again if pdfjs is upgraded).
+- Verified locally in Chromium as coach on Amandeep's plan (all saves blocked): 4 switches, cardio switch -> 7 pages, water on p6, cardio alone on p7. NOT verified on Aman's phone yet.

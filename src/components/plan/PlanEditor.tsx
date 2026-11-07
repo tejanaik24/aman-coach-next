@@ -46,7 +46,7 @@ import {
   type WorkoutRow,
 } from "@/lib/plan/types"
 import { deleteUnsentPlan, saveDoc, saveToLibrary } from "@/lib/plan/store"
-import { inputCls, Label } from "./parts"
+import { inputCls, Label, NewPageToggle } from "./parts"
 import {
   ActionSheet,
   AddRowsPicker,
@@ -59,6 +59,7 @@ import {
   type Action,
 } from "./sheets"
 import SendSheet from "./SendSheet"
+import PagePreview from "./PagePreview"
 import CopyDaySheet from "./CopyDaySheet"
 import QuickFoodPickerSheet from "./QuickFoodPickerSheet"
 import QuantityChips from "./QuantityChips"
@@ -191,6 +192,17 @@ export default function PlanEditor({
   }
 
   const d = doc.data
+  // Aman 7 Nov: per-section "Start on new page" switches (read by the PDF)
+  const newPage = (k: string) => (
+    <NewPageToggle
+      on={!!d.newPage?.[k]}
+      onChange={(v) =>
+        data((pd) => {
+          pd.newPage = { ...pd.newPage, [k]: v }
+        })
+      }
+    />
+  )
 
   // Calculate client age from DOB row in header if present
   const clientAge = useMemo(() => {
@@ -1620,6 +1632,7 @@ export default function PlanEditor({
                     <MoreHorizontal className="size-5" />
                   </button>
                 </div>
+                <div className="-mt-2">{newPage("diet:" + plan.id)}</div>
 
                 {/* Day macros: hidden from the client unless "Show to client" is on */}
                 <div className="px-4 py-3 bg-bg-card border border-border-subtle rounded-2xl space-y-3">
@@ -2022,10 +2035,13 @@ export default function PlanEditor({
           </summary>
           <div className="mt-4 space-y-4">
             <p className="text-xs text-text-muted">
-              “- ” makes a bullet, “1. ” a number, *stars* make text red, press Enter 3 times (or type “---”) to start a new PDF page.
+              “- ” makes a bullet, “1. ” a number, *stars* make text red. “Start on new page” moves a whole section to a fresh page. Inside the text, press Enter 3 times (or type “---”) to start a new page there.
             </p>
             <div>
-              <Label>Rules</Label>
+              <div className="flex items-center justify-between gap-2 mb-1 [&>p]:mb-0">
+                <Label>Rules</Label>
+                {newPage("rules")}
+              </div>
               <textarea
                 value={d.workout?.rules ?? d.diet?.rules ?? ""}
                 onChange={(e) =>
@@ -2040,7 +2056,10 @@ export default function PlanEditor({
             </div>
             {d.diet && (
               <div>
-                <Label>Cardio, steps & breathing page</Label>
+                <div className="flex items-center justify-between gap-2 mb-1 [&>p]:mb-0">
+                  <Label>Cardio, steps & breathing</Label>
+                  {newPage("cardio")}
+                </div>
                 <textarea
                   value={d.diet.cardio}
                   onChange={(e) =>
@@ -2069,7 +2088,10 @@ export default function PlanEditor({
               </div>
             )}
             <div>
-              <Label>Sign-off</Label>
+              <div className="flex items-center justify-between gap-2 mb-1 [&>p]:mb-0">
+                <Label>Sign-off</Label>
+                {newPage("closing")}
+              </div>
               <textarea
                 value={d.workout?.closing ?? d.diet?.closing ?? ""}
                 onChange={(e) =>
@@ -2084,6 +2106,8 @@ export default function PlanEditor({
             </div>
           </div>
         </details>
+
+        <PagePreview doc={doc} />
       </div>
 
       {/* ================= SINGLE STICKY BOTTOM BAR ================= */}
