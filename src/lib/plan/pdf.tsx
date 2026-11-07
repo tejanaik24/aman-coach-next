@@ -2,7 +2,7 @@
 // day tables / meal tables, red banners, linked products and videos), cleaner look.
 import { Document, Page, View, Text, Link, Image, Font, StyleSheet, Svg, Polygon, pdf } from "@react-pdf/renderer"
 import type { Style } from "@react-pdf/types"
-import type { ReactNode } from "react"
+import { Fragment, type ReactNode } from "react"
 import { format } from "date-fns"
 import {
   tokenize,
@@ -276,7 +276,7 @@ function Bullets({
 /** "*CARDIO, STEPS & BREATHING*" = page title band. */
 function RulesBand({ text }: { text: string }) {
   return (
-    <View style={s.rulesBand} wrap={false} minPresenceAhead={90}>
+    <View style={s.rulesBand}>
       <Text style={s.rulesBandTitle}>{text}</Text>
       <View style={s.rulesBandBar} />
     </View>
@@ -322,6 +322,7 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
   })
 
   const out: ReactNode[] = []
+  let band: ReactNode = null
   let k = 0
   while (k < lines.length) {
     const { t, i } = lines[k]
@@ -331,7 +332,9 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
       continue
     }
     if (isTitleLine(t)) {
-      out.push(<RulesBand key={i} text={t.slice(1, -1).trim()} />)
+      // Aman 7 Nov: band alone at a page end got cut and the cards under it squashed flat (react-pdf ignores
+      // minPresenceAhead inside nested views). Now the band is glued to the first block under it (below).
+      band = <RulesBand text={t.slice(1, -1).trim()} />
       k++
       continue
     }
@@ -340,6 +343,28 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
     // Body runs until the next section or title
     const body: RuleLine[] = []
     while (k < lines.length && !isSectionLine(lines[k].t) && !isTitleLine(lines[k].t) && !isBreakLine(lines[k].t)) body.push(lines[k++])
+    const glued = band
+    band = null
+    // Plain body: band + first block = one unbreakable piece, every other block is a direct child of the page
+    // (react-pdf squashes unbreakable blocks nested inside breakable wrappers instead of moving them).
+    if (!sec) {
+      const parts = ruleBody(body, variant, big)
+      out.push(
+        <Fragment key={i}>
+          {glued ? (
+            <View wrap={false}>
+              {glued}
+              {parts.slice(0, 1)}
+            </View>
+          ) : (
+            parts.slice(0, 1)
+          )}
+          {parts.slice(1)}
+        </Fragment>,
+      )
+      continue
+    }
+    if (glued) out.push(<Fragment key={"b" + i}>{glued}</Fragment>)
     out.push(
       sec ? (
         // Short section = one piece, so a heading never sits alone at the bottom of a page
@@ -362,12 +387,11 @@ function RulesText({ md, variant, big }: { md: string; variant?: "cardio"; big?:
             )
           })()}
         </View>
-      ) : (
-        <View key={i}>{ruleBody(body, variant, big)}</View>
-      ),
+      ) : null,
     )
   }
-  return <View>{out}</View>
+  if (band) out.push(<Fragment key="band-end">{band}</Fragment>)
+  return <>{out}</>
 }
 
 function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean): ReactNode[] {
@@ -1060,11 +1084,7 @@ export function PlanPdf({ doc, assetBase }: { doc: PlanDoc; assetBase: string })
           <RulesText md={d.workout.rules} big />
         </View>
       ) : null}
-      {d.showRules && d.diet?.rules ? (
-        <View>
-          <RulesText md={d.diet.rules} />
-        </View>
-      ) : null}
+      {d.showRules && d.diet?.rules ? <RulesText md={d.diet.rules} /> : null}
     </>
   )
   const body = (
@@ -1086,10 +1106,11 @@ export function PlanPdf({ doc, assetBase }: { doc: PlanDoc; assetBase: string })
         <Diet key={p.id} plan={p} changed={changed} water={d.diet?.water} />
       ))}
       {d.diet?.cardio ? (
-        // its title band jumps to a new page by itself when there is no room (minPresenceAhead)
-        <View style={{ marginTop: 6 }}>
+        // flat on purpose: band + first card move to the next page together (Aman 7 Nov squash)
+        <>
+          <View style={{ height: 6 }} />
           <RulesText md={d.diet.cardio} variant="cardio" />
-        </View>
+        </>
       ) : null}
       {d.workout?.note ? (
         <Text style={{ color: C.red, fontWeight: 700, textAlign: "center", marginTop: 12 }}>

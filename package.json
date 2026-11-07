@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "dev:trigger": "trigger dev",
-    "deploy:trigger": "trigger deploy"
+    "deploy:trigger": "trigger deploy",
+    "check:pdf": "node scripts/check-pdf-layout.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
