@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useEffect, useCallback, useMemo } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { cacheGet, cacheSet } from "@/lib/page-cache"
 import { motion, AnimatePresence } from "motion/react"
 import {
@@ -91,7 +92,6 @@ type HomeCache = {
 }
 
 export default function QuickManagePage() {
-  const router = useRouter()
   const searchParams = useSearchParams()
 
   // Last Home data from this app session: shown instantly on return, refreshed by load() behind it.
@@ -704,14 +704,14 @@ export default function QuickManagePage() {
           {/* Messages */}
           <div className="flex flex-col items-center gap-1.5">
             <div className="relative">
-              <button
-                type="button"
-                onClick={() => router.push("/messages")}
+              <Link
+                href="/messages"
+                prefetch
                 aria-label="Messages"
                 className="w-[58px] h-[58px] rounded-full bg-[#201C19] text-white flex items-center justify-center cursor-pointer hover:bg-white/10 active:scale-95 transition-all"
               >
                 <MessageCircle className="w-5 h-5 text-white" />
-              </button>
+              </Link>
               {unreadMsgs > 0 && (
                 <span className="absolute -top-1 -right-1 px-1.5 py-0.5 rounded-full bg-[#25D366] text-black font-bold text-[10px] tabular-nums pointer-events-none">
                   {unreadMsgs}
@@ -1004,15 +1004,15 @@ export default function QuickManagePage() {
             { href: "/submissions", label: "Questionnaires, forms & enquiries" },
             { href: "/coach/schedule", label: "Call bookings" },
           ].map((l) => (
-            <button
+            <Link
               key={l.href}
-              type="button"
-              onClick={() => router.push(l.href)}
+              href={l.href}
+              prefetch
               className="w-full h-13 rounded-2xl bg-[#201C19] hover:bg-white/10 text-white font-medium text-sm px-4 flex items-center justify-between cursor-pointer min-h-[44px] transition-colors"
             >
               <span>{l.label}</span>
               <ChevronRight className="w-4 h-4 text-[#9A918A] shrink-0" />
-            </button>
+            </Link>
           ))}
         </div>
       </div>
@@ -1076,25 +1076,40 @@ export default function QuickManagePage() {
                     const wa = waLink(r.phone, r.waText)
                     return (
                       <div key={r.id} className="rounded-[18px] bg-[#201C19] p-4 text-white">
-                        <button
-                          type="button"
-                          onClick={() => r.clientId && router.push(`/clients/${r.clientId}`)}
-                          className="text-left w-full cursor-pointer"
-                        >
-                          <p className="text-base font-semibold leading-tight text-white">{r.name}</p>
-                          <p className="text-sm text-[#B8B0A9] mt-1">{r.reason}</p>
-                        </button>
+                        {r.clientId ? (
+                          <Link
+                            href={`/clients/${r.clientId}`}
+                            prefetch={false}
+                            className="text-left w-full block cursor-pointer"
+                          >
+                            <p className="text-base font-semibold leading-tight text-white">{r.name}</p>
+                            <p className="text-sm text-[#B8B0A9] mt-1">{r.reason}</p>
+                          </Link>
+                        ) : (
+                          <div className="text-left w-full">
+                            <p className="text-base font-semibold leading-tight text-white">{r.name}</p>
+                            <p className="text-sm text-[#B8B0A9] mt-1">{r.reason}</p>
+                          </div>
+                        )}
 
                         <div className="grid grid-cols-2 gap-2 mt-3.5">
                           {r.tile === "plans" ? (
-                            <button
-                              type="button"
-                              disabled={!r.clientId}
-                              onClick={() => r.clientId && router.push(`/clients/${r.clientId}?tab=plans`)}
-                              className="h-12 rounded-xl bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 min-h-[44px]"
-                            >
-                              Open plans
-                            </button>
+                            r.clientId ? (
+                              <Link
+                                href={`/clients/${r.clientId}?tab=plans`}
+                                prefetch={false}
+                                className="h-12 rounded-xl bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[44px]"
+                              >
+                                Open plans
+                              </Link>
+                            ) : (
+                              <div
+                                aria-disabled="true"
+                                className="h-12 rounded-xl bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 opacity-40 min-h-[44px]"
+                              >
+                                Open plans
+                              </div>
+                            )
                           ) : wa ? (
                             <a
                               href={wa}
@@ -1136,22 +1151,39 @@ export default function QuickManagePage() {
                               <Check className="w-5 h-5" /> Done
                             </button>
                           ) : r.action.kind === "renewal" ? (
-                            <button
-                              type="button"
-                              onClick={() => r.clientId && router.push(`/clients/${r.clientId}?renew=true`)}
-                              className="h-12 rounded-xl bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[44px]"
-                            >
-                              Renew
-                            </button>
+                            r.clientId ? (
+                              <Link
+                                href={`/clients/${r.clientId}?renew=true`}
+                                prefetch={false}
+                                className="h-12 rounded-xl bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 cursor-pointer min-h-[44px]"
+                              >
+                                Renew
+                              </Link>
+                            ) : (
+                              <div
+                                aria-disabled="true"
+                                className="h-12 rounded-xl bg-[#FF6A1A] text-black font-bold text-sm flex items-center justify-center gap-2 opacity-40 min-h-[44px]"
+                              >
+                                Renew
+                              </div>
+                            )
                           ) : (
-                            <button
-                              type="button"
-                              disabled={!r.clientId}
-                              onClick={() => r.clientId && router.push(`/clients/${r.clientId}`)}
-                              className="h-12 rounded-xl bg-white/10 text-white font-bold text-sm cursor-pointer disabled:opacity-40 min-h-[44px]"
-                            >
-                              Open
-                            </button>
+                            r.clientId ? (
+                              <Link
+                                href={`/clients/${r.clientId}`}
+                                prefetch={false}
+                                className="h-12 rounded-xl bg-white/10 text-white font-bold text-sm flex items-center justify-center cursor-pointer min-h-[44px]"
+                              >
+                                Open
+                              </Link>
+                            ) : (
+                              <div
+                                aria-disabled="true"
+                                className="h-12 rounded-xl bg-white/10 text-white font-bold text-sm flex items-center justify-center opacity-40 min-h-[44px]"
+                              >
+                                Open
+                              </div>
+                            )
                           )}
                         </div>
 
