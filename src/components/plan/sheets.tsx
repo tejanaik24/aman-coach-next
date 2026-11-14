@@ -1401,8 +1401,8 @@ export function ActionSheet({
             key={a.label}
             type="button"
             onClick={() => {
-              a.run()
               onClose()
+              a.run()
             }}
             className={`h-14 min-h-[52px] rounded-xl font-semibold text-base text-left px-4 cursor-pointer active:scale-[0.99] transition-transform ${
               a.danger ? "bg-danger/10 text-danger" : "bg-white/5 text-white hover:bg-white/10"

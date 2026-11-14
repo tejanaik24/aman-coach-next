@@ -64,6 +64,7 @@ import CopyDaySheet from "./CopyDaySheet"
 import QuickFoodPickerSheet from "./QuickFoodPickerSheet"
 import QuantityChips from "./QuantityChips"
 import { normalizeMealOptions, copyItemsToMeal } from "@/lib/plan/meal-options"
+import { copyRowToDay } from "@/lib/plan/workout-copy"
 import exerciseDb from "@/lib/plan/exercise-db.json"
 
 type Open =
@@ -689,6 +690,36 @@ export default function PlanEditor({
           findDay(pd, day.id).rows.splice(i + 1, 0, { ...structuredClone(r), id: uid() })
         }),
     },
+    ...((d.workout?.days.length ?? 0) >= 2
+      ? [
+          {
+            label: "Copy to another day...",
+            run: () => {
+              const allDays = d.workout?.days ?? []
+              const otherDays = allDays
+                .map((targetDay, idx) => ({ targetDay, idx }))
+                .filter(({ targetDay }) => targetDay.id !== day.id)
+              setOpen({
+                k: "actions",
+                title: `Copy ${plain(r.name) || "Exercise"} to...`,
+                actions: otherDays.map(({ targetDay, idx }) => {
+                  const targetTitle = plain(targetDay.title).trim() || `Day ${idx + 1}`
+                  const shortDay = targetTitle.match(/^DAY\s*\d+/i)?.[0] ?? targetTitle
+                  return {
+                    label: targetTitle,
+                    run: () => {
+                      data((pd) => {
+                        pd.workout!.days = copyRowToDay(pd.workout!.days, day.id, r.id, targetDay.id, uid())
+                      })
+                      toast.success(`Copied to ${shortDay}`)
+                    },
+                  }
+                }),
+              })
+            },
+          },
+        ]
+      : []),
     {
       label: "Add red line below",
       run: () => {
