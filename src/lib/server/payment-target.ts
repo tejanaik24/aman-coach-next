@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+import { resilientFetch } from "@/lib/resilient-fetch"
 import { amountDue, finalAmount } from "@/lib/fee-math"
 import { getRazorpayInstance } from "@/lib/razorpay"
 
@@ -28,7 +29,10 @@ function serviceClient(): SupabaseClient {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY
   if (!url || !key) throw new Error("Supabase service credentials are not configured")
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } })
+  return createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: resilientFetch },
+  })
 }
 
 export async function getOwnedPaymentTarget(

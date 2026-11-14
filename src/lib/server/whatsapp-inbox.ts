@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+import { resilientFetch } from "@/lib/resilient-fetch"
 import {
   sendClientMessageAlert,
   sendWhatsAppText,
@@ -33,6 +34,7 @@ const RANK: Record<ForwardStatus, number> = { pending: 0, failed: 1, sent: 2, de
 export function adminDb(): SupabaseClient {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: resilientFetch },
   })
 }
 

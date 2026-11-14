@@ -1,5 +1,6 @@
 import webpush from "web-push"
 import { createClient } from "@supabase/supabase-js"
+import { resilientFetch } from "@/lib/resilient-fetch"
 
 export type CoachPushResult = {
   phones: number
@@ -25,7 +26,9 @@ export async function sendCoachPush(title: string, body: string, url = "/dashboa
     }
     webpush.setVapidDetails(process.env.VAPID_EMAIL || "mailto:coach@akfitness.in", pub, priv)
 
-    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", process.env.SUPABASE_SERVICE_ROLE_KEY || "")
+    const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", process.env.SUPABASE_SERVICE_ROLE_KEY || "", {
+      global: { fetch: resilientFetch },
+    })
     const { data: rows, error } = await sb.from("push_subscriptions").select("id, subscription").is("client_id", null)
     if (error) {
       out.errors.push("could not read phones: " + error.message)
