@@ -10,6 +10,7 @@ import { sendCheckinReminder, sendWhatsAppText } from "@/lib/whatsapp"
 import { sendFollowupReminderEmail } from "@/lib/email"
 import { isPlaceholderEmail } from "@/lib/phone-login"
 import { buildFollowupWaText } from "@/lib/quick-manage"
+import { reconcileFeeOrders } from "@/lib/server/payment-target"
 
 // Daily job (Vercel cron, ~9am IST):
 //  1. closes an old auto-created check-in follow-up once the client has checked in
@@ -96,6 +97,22 @@ async function run(request: Request) {
       : new Date().toISOString()
 
   const since = new Date(Date.parse(`${today}T00:00:00Z`) - 90 * 86_400_000).toISOString()
+
+  if (!dryRun) {
+    try {
+      const { data: unpaidFees } = await db
+        .from("fees")
+        .select("id")
+        .neq("status", "paid")
+        .not("razorpay_order_id", "is", null)
+        .limit(20)
+      if (unpaidFees && unpaidFees.length > 0) {
+        await reconcileFeeOrders(unpaidFees.map((f: { id: string }) => f.id))
+      }
+    } catch (reconcileErr) {
+      console.error("Reconciliation error in followups cron:", reconcileErr)
+    }
+  }
 
   let clientsQuery = db.from("clients").select("id, coach_id, start_date, user_id, email").eq("status", "active")
   let openQuery = db

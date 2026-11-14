@@ -63,6 +63,7 @@ import PagePreview from "./PagePreview"
 import CopyDaySheet from "./CopyDaySheet"
 import QuickFoodPickerSheet from "./QuickFoodPickerSheet"
 import QuantityChips from "./QuantityChips"
+import { normalizeMealOptions, copyItemsToMeal } from "@/lib/plan/meal-options"
 import exerciseDb from "@/lib/plan/exercise-db.json"
 
 type Open =
@@ -111,7 +112,14 @@ export default function PlanEditor({
   onLibraryChange: () => void
 }) {
   const router = useRouter()
-  const [doc, setDoc] = useState(initial)
+  const [doc, setDoc] = useState(() => {
+    if (!initial?.data?.diet?.plans) return initial
+    const cloned = structuredClone(initial)
+    cloned.data.diet!.plans.forEach((p) => {
+      p.rows = normalizeMealOptions(p.rows)
+    })
+    return cloned
+  })
   const [past, setPast] = useState<PlanDoc[]>([])
   const [saved, setSaved] = useState<"saved" | "saving" | "error">("saved")
   const [open, setOpen] = useState<Open>(null)
@@ -764,7 +772,7 @@ export default function PlanEditor({
       const opts = rows.filter((x) => x.type === "meal" && x.label === r.label && x.option).length || 1
       const next = opts + 1
       const copy: DietRow = { ...structuredClone(r), id: uid(), option: `Option ${next}` }
-      const orText = `*OR (Either Complete ${Array.from({ length: next }, (_, k) => `Option ${k + 1}`).join(" OR ")})*`
+      const orText = `*OR (Either Complete ${Array.from({ length: next }, (_, k) => `Option ${k + 1}`).join(" OR Complete ")})*`
       if (!r.option) rows[i] = { ...rows[i], option: "Option 1" }
       let at = i + 1
       while (
@@ -799,7 +807,7 @@ export default function PlanEditor({
                 const orText = `*OR (Either Complete ${Array.from(
                   { length: next },
                   (_, k) => `Option ${k + 1}`,
-                ).join(" OR ")})*`
+                ).join(" OR Complete ")})*`
                 if (!r.option) rows[i] = { ...rows[i], option: "Option 1" }
                 let at = i + 1
                 while (
@@ -817,6 +825,34 @@ export default function PlanEditor({
                 )
               }),
           },
+          ...(p.rows.filter((x) => x.type === "meal" && x.id !== r.id).length > 0
+            ? [
+                {
+                  label: "Copy whole meal to...",
+                  run: () => {
+                    const otherMeals = p.rows.filter((x) => x.type === "meal" && x.id !== r.id)
+                    setOpen({
+                      k: "actions",
+                      title: `Copy ${r.label || "Meal"} to...`,
+                      actions: otherMeals.map((targetMeal) => {
+                        const targetLabel = targetMeal.label + (targetMeal.option ? ` (${targetMeal.option})` : "")
+                        return {
+                          label: targetLabel,
+                          run: () => {
+                            const count = (r.items?.length || 0) + (r.supplements?.length || 0)
+                            data((pd) => {
+                              const planToUpdate = findPlan(pd, p.id)
+                              planToUpdate.rows = copyItemsToMeal(planToUpdate.rows, r.id, "all", targetMeal.id)
+                            })
+                            toast.success(`Copied ${count} item${count === 1 ? "" : "s"} to ${targetLabel}`)
+                          },
+                        }
+                      }),
+                    })
+                  },
+                },
+              ]
+            : []),
         ]
       : []),
     { label: "Move up", run: () => data((pd) => move(findPlan(pd, p.id).rows, i, -1)) },
@@ -851,7 +887,9 @@ export default function PlanEditor({
       danger: true,
       run: () =>
         data((pd) => {
-          findPlan(pd, p.id).rows.splice(i, 1)
+          const planToUpdate = findPlan(pd, p.id)
+          planToUpdate.rows.splice(i, 1)
+          planToUpdate.rows = normalizeMealOptions(planToUpdate.rows)
         }),
     },
   ]
@@ -1841,6 +1879,38 @@ export default function PlanEditor({
                                   />
                                   <button
                                     type="button"
+                                    onClick={() => {
+                                      const otherMeals = plan.rows.filter((m) => m.type === "meal" && m.id !== r.id)
+                                      if (otherMeals.length === 0) {
+                                        toast("No other meals in this diet plan")
+                                        return
+                                      }
+                                      setOpen({
+                                        k: "actions",
+                                        title: "Copy food to...",
+                                        actions: otherMeals.map((targetMeal) => {
+                                          const targetLabel = targetMeal.label + (targetMeal.option ? ` (${targetMeal.option})` : "")
+                                          return {
+                                            label: targetLabel,
+                                            run: () => {
+                                              data((pd) => {
+                                                const planToUpdate = findPlan(pd, plan.id)
+                                                planToUpdate.rows = copyItemsToMeal(planToUpdate.rows, r.id, itemIdx, targetMeal.id)
+                                              })
+                                              toast.success(`Copied to ${targetLabel}`)
+                                            },
+                                          }
+                                        }),
+                                      })
+                                    }}
+                                    aria-label="Copy to another meal"
+                                    title="Copy to..."
+                                    className="size-10 min-h-[40px] grid place-items-center rounded-xl bg-white/5 text-text-muted hover:text-white hover:bg-white/10 shrink-0 cursor-pointer"
+                                  >
+                                    <Copy className="size-4" />
+                                  </button>
+                                  <button
+                                    type="button"
                                     onClick={() =>
                                       data((pd) => {
                                         const row = findPlan(pd, plan.id).rows.find((x) => x.id === r.id)
@@ -1920,6 +1990,43 @@ export default function PlanEditor({
                                       })
                                     }
                                   />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const otherMeals = plan.rows.filter((m) => m.type === "meal" && m.id !== r.id)
+                                      if (otherMeals.length === 0) {
+                                        toast("No other meals in this diet plan")
+                                        return
+                                      }
+                                      setOpen({
+                                        k: "actions",
+                                        title: "Copy supplement to...",
+                                        actions: otherMeals.map((targetMeal) => {
+                                          const targetLabel = targetMeal.label + (targetMeal.option ? ` (${targetMeal.option})` : "")
+                                          return {
+                                            label: targetLabel,
+                                            run: () => {
+                                              data((pd) => {
+                                                const planToUpdate = findPlan(pd, plan.id)
+                                                planToUpdate.rows = copyItemsToMeal(
+                                                  planToUpdate.rows,
+                                                  r.id,
+                                                  { type: "supplement", index: sIdx },
+                                                  targetMeal.id
+                                                )
+                                              })
+                                              toast.success(`Copied to ${targetLabel}`)
+                                            },
+                                          }
+                                        }),
+                                      })
+                                    }}
+                                    aria-label="Copy supplement to another meal"
+                                    title="Copy to..."
+                                    className="size-9 grid place-items-center rounded-lg bg-white/5 text-text-muted hover:text-white hover:bg-white/10 shrink-0 cursor-pointer"
+                                  >
+                                    <Copy className="size-3.5" />
+                                  </button>
                                   <button
                                     type="button"
                                     onClick={() =>

@@ -95,6 +95,12 @@ export default function ClientPaymentsPage() {
 
   useEffect(() => {
     fetchPayments()
+    fetch("/api/payments/razorpay/reconcile", { method: "POST" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.marked > 0) fetchPayments()
+      })
+      .catch(() => {})
   }, [])
 
   async function handleDownloadInvoice(inv: Invoice) {

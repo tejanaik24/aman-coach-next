@@ -61,7 +61,19 @@ export default function PublicBillPage() {
         setLoading(false)
       }
     }
-    if (token) load()
+    if (token) {
+      load()
+      fetch("/api/payments/razorpay/reconcile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ billToken: token }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data?.marked > 0) load()
+        })
+        .catch(() => {})
+    }
   }, [token])
 
   function copyText(txt: string, isUpi: boolean) {

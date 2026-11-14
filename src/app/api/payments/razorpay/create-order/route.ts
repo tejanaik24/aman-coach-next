@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { getRazorpayInstance, getRazorpayKeyId } from "@/lib/razorpay"
-import { getBillPaymentTarget, getOwnedPaymentTarget, type PaymentTarget, type PaymentTargetKind } from "@/lib/server/payment-target"
+import { getBillPaymentTarget, getOwnedPaymentTarget, markPaymentTargetPaid, saveFeeOrderId, type PaymentTarget, type PaymentTargetKind } from "@/lib/server/payment-target"
 
 export async function POST(req: Request) {
   try {
@@ -58,10 +58,32 @@ export async function POST(req: Request) {
     if (!target) return NextResponse.json({ error: "Payment record not found" }, { status: 404 })
     if (target.status === "paid") return NextResponse.json({ error: "This payment is already complete" }, { status: 409 })
 
+    const razorpay = getRazorpayInstance()
+
+    // If fee already has a razorpay_order_id, verify whether it was already paid
+    if (target.kind === "fee" && target.razorpayOrderId) {
+      try {
+        const existingOrder = await razorpay.orders.fetch(target.razorpayOrderId)
+        if (existingOrder.status === "paid") {
+          const duePaise = Math.round(target.amount * 100)
+          if (Number(existingOrder.amount) === duePaise) {
+            const payments = await razorpay.orders.fetchPayments(target.razorpayOrderId)
+            const captured = payments.items?.find((p) => p.status === "captured")
+            const paymentId = captured?.id
+            if (paymentId) {
+              await markPaymentTargetPaid(target, target.razorpayOrderId, paymentId)
+              return NextResponse.json({ error: "This payment is already complete" }, { status: 409 })
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not check existing order for fee:", err)
+      }
+    }
+
     // Convert amount in INR to paise (1 INR = 100 paise)
     const amountInPaise = Math.round(target.amount * 100)
 
-    const razorpay = getRazorpayInstance()
     const receipt = `rcpt_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`
 
     const orderOptions = {
@@ -77,6 +99,10 @@ export async function POST(req: Request) {
     }
 
     const order = await razorpay.orders.create(orderOptions)
+
+    if (target.kind === "fee") {
+      await saveFeeOrderId(target.id, order.id)
+    }
 
     return NextResponse.json({
       success: true,

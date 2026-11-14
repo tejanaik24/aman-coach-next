@@ -298,7 +298,15 @@ export default function QuickManagePage() {
     }
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load()
+    fetch("/api/payments/razorpay/reconcile", { method: "POST" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.marked > 0) load()
+      })
+      .catch(() => {})
+  }, [load])
 
   const counts = useMemo(() => {
     const c = {} as Record<TileKey, number>
