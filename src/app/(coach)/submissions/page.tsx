@@ -383,84 +383,87 @@ export default function CoachSubmissionsPage() {
         >
           {activeSubmission && (
             <div className="space-y-4 text-sm">
-              {orderedEntries(activeSubmission.formData).map(([key, value]) => {
-                if (!value || (Array.isArray(value) && value.length === 0)) return null
+              {(() => {
+                const measureUnit = typeof activeSubmission.formData?.measure_unit === "string" ? activeSubmission.formData.measure_unit : undefined
+                return orderedEntries(activeSubmission.formData).map(([key, value]) => {
+                  if (!value || (Array.isArray(value) && value.length === 0)) return null
 
-                if (typeof value === "string" && value.startsWith("data:image")) {
-                  return (
-                    <div key={key} className="space-y-2">
-                      <p className="text-xs font-semibold text-[#FF6A1A]">{fieldLabel(key)}</p>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={value} alt={key} className="max-h-60 max-w-full rounded-[14px] object-contain bg-[#201C19]" />
-                    </div>
-                  )
-                }
-
-                if (typeof value === "string" && isPhotoPathValue(value)) {
-                  return (
-                    <div key={key} className="space-y-2">
-                      <p className="text-xs font-semibold text-[#FF6A1A]">{fieldLabel(key)}</p>
-                      <SignedImage path={value} alt={key} className="max-h-60 max-w-full rounded-[14px] object-contain bg-[#201C19]" />
-                    </div>
-                  )
-                }
-
-                if (Array.isArray(value) && value.some(v => typeof v === "string" && (v.startsWith("data:") || isPhotoPathValue(v) || /^[^/]+\/[^/]+\.pdf$/i.test(v)))) {
-                  return (
-                    <div key={key} className="space-y-2">
-                      <p className="text-xs font-semibold text-[#FF6A1A]">{fieldLabel(key)} ({value.length} files)</p>
-                      <div className="flex flex-wrap gap-2">
-                        {value.map((f, i) => (
-                          f.startsWith("data:image") ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img key={i} src={f} alt={`File ${i}`} className="size-24 rounded-[12px] object-cover" />
-                          ) : isPhotoPathValue(f) ? (
-                            <SignedImage key={i} path={f} alt={`File ${i}`} className="size-24 rounded-[12px] object-cover" />
-                          ) : (
-                            <button
-                              key={i}
-                              type="button"
-                              onClick={async () => {
-                                const res = await fetch(`/api/checkin/photo-url?path=${encodeURIComponent(f)}`)
-                                const d = await res.json().catch(() => ({}))
-                                if (d.url) openUrl(d.url)
-                              }}
-                              className="min-h-[44px] px-3 rounded-[12px] bg-[#201C19] text-xs text-[#FF6A1A] flex items-center gap-2 cursor-pointer"
-                            >
-                              <FileText className="size-4" /> Open document #{i + 1}
-                            </button>
-                          )
-                        ))}
+                  if (typeof value === "string" && value.startsWith("data:image")) {
+                    return (
+                      <div key={key} className="space-y-2">
+                        <p className="text-xs font-semibold text-[#FF6A1A]">{fieldLabel(key, measureUnit)}</p>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={value} alt={key} className="max-h-60 max-w-full rounded-[14px] object-contain bg-[#201C19]" />
                       </div>
-                    </div>
-                  )
-                }
+                    )
+                  }
 
-                if (typeof value === "object" && !Array.isArray(value)) {
-                  return (
-                    <div key={key} className="p-4 rounded-[18px] bg-[#201C19] space-y-3">
-                      <h4 className="font-semibold text-sm text-[#FF6A1A]">{fieldLabel(key)}</h4>
-                      <div className="grid grid-cols-1 gap-3 text-xs">
-                        {orderedEntries(value as Record<string, unknown>).map(([subK, subV]) => (
-                          subV ? (
-                            <div key={subK} className="space-y-1">
-                              <span className="text-[#9A918A] text-xs font-medium block">{fieldLabel(subK)}</span>
-                              <span className="text-white font-medium block break-words">{String(subV)}</span>
-                            </div>
-                          ) : null
-                        ))}
+                  if (typeof value === "string" && isPhotoPathValue(value)) {
+                    return (
+                      <div key={key} className="space-y-2">
+                        <p className="text-xs font-semibold text-[#FF6A1A]">{fieldLabel(key, measureUnit)}</p>
+                        <SignedImage path={value} alt={key} className="max-h-60 max-w-full rounded-[14px] object-contain bg-[#201C19]" />
                       </div>
+                    )
+                  }
+
+                  if (Array.isArray(value) && value.some(v => typeof v === "string" && (v.startsWith("data:") || isPhotoPathValue(v) || /^[^/]+\/[^/]+\.pdf$/i.test(v)))) {
+                    return (
+                      <div key={key} className="space-y-2">
+                        <p className="text-xs font-semibold text-[#FF6A1A]">{fieldLabel(key, measureUnit)} ({value.length} files)</p>
+                        <div className="flex flex-wrap gap-2">
+                          {value.map((f, i) => (
+                            f.startsWith("data:image") ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img key={i} src={f} alt={`File ${i}`} className="size-24 rounded-[12px] object-cover" />
+                            ) : isPhotoPathValue(f) ? (
+                              <SignedImage key={i} path={f} alt={`File ${i}`} className="size-24 rounded-[12px] object-cover" />
+                            ) : (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={async () => {
+                                  const res = await fetch(`/api/checkin/photo-url?path=${encodeURIComponent(f)}`)
+                                  const d = await res.json().catch(() => ({}))
+                                  if (d.url) openUrl(d.url)
+                                }}
+                                className="min-h-[44px] px-3 rounded-[12px] bg-[#201C19] text-xs text-[#FF6A1A] flex items-center gap-2 cursor-pointer"
+                              >
+                                <FileText className="size-4" /> Open document #{i + 1}
+                              </button>
+                            )
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  }
+
+                  if (typeof value === "object" && !Array.isArray(value)) {
+                    return (
+                      <div key={key} className="p-4 rounded-[18px] bg-[#201C19] space-y-3">
+                        <h4 className="font-semibold text-sm text-[#FF6A1A]">{fieldLabel(key, measureUnit)}</h4>
+                        <div className="grid grid-cols-1 gap-3 text-xs">
+                          {orderedEntries(value as Record<string, unknown>).map(([subK, subV]) => (
+                            subV ? (
+                              <div key={subK} className="space-y-1">
+                                <span className="text-[#9A918A] text-xs font-medium block">{fieldLabel(subK, measureUnit)}</span>
+                                <span className="text-white font-medium block break-words">{String(subV)}</span>
+                              </div>
+                            ) : null
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  }
+
+                  return (
+                    <div key={key} className="border-b border-white/5 pb-3">
+                      <span className="text-xs font-medium text-[#9A918A] block">{fieldLabel(key, measureUnit)}</span>
+                      <p className="text-sm font-medium text-white mt-0.5 whitespace-pre-wrap break-words">{String(value)}</p>
                     </div>
                   )
-                }
-
-                return (
-                  <div key={key} className="border-b border-white/5 pb-3">
-                    <span className="text-xs font-medium text-[#9A918A] block">{fieldLabel(key)}</span>
-                    <p className="text-sm font-medium text-white mt-0.5 whitespace-pre-wrap break-words">{String(value)}</p>
-                  </div>
-                )
-              })}
+                })
+              })()}
             </div>
           )}
         </HomeSheet>

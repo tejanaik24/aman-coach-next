@@ -232,7 +232,7 @@ export default function ProgressPage() {
           <span className="text-[10px] font-bold text-[#9A918A] uppercase tracking-widest">Waist Change</span>
           <div className="flex flex-col mt-1">
             <span className="font-heading font-bold text-2xl text-white leading-none">
-              {abdomenChange !== null ? `${abdomenChange > 0 ? "+" : ""}${abdomenChange.toFixed(1)} cm` : "—"}
+              {abdomenChange !== null ? `${abdomenChange > 0 ? "+" : ""}${abdomenChange.toFixed(1)} in` : "—"}
             </span>
             {abdomenChange !== null && (
               <span className="text-[9px] font-bold text-accent-orange bg-accent-orange/10 border border-accent-orange/30 px-2 py-0.5 rounded-full w-max mt-1 uppercase tracking-wider">

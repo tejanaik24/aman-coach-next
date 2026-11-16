@@ -902,8 +902,8 @@ export default function ClientDetailPage() {
                               <tr key={c.id}>
                                 <td className="py-2.5 text-[#9A918A]">{c.week_number ? `W${c.week_number}` : format(new Date(c.submitted_at), "d MMM")}</td>
                                 <td className="py-2.5">{m?.weight ?? c.weight ?? "—"}{(m?.weight ?? c.weight) ? " kg" : ""}</td>
-                                <td className="py-2.5">{abdomen ? `${abdomen} cm` : "—"}</td>
-                                <td className="py-2.5">{hips ? `${hips} cm` : "—"}</td>
+                                <td className="py-2.5">{abdomen ? `${abdomen} in` : "—"}</td>
+                                <td className="py-2.5">{hips ? `${hips} in` : "—"}</td>
                               </tr>
                             )
                           })}

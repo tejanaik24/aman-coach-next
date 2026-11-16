@@ -2,6 +2,11 @@ import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { withRetry } from "@/lib/db-retry"
 import { isRateLimited } from "@/lib/request-guards"
+import {
+  isHoneypotFilled,
+  isFakePhone,
+  FAKE_PHONE_MESSAGE,
+} from "@/lib/spam-guard"
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -20,12 +25,21 @@ export async function POST(request: Request) {
         { status: 403 }
       )
     }
+
+    if (isHoneypotFilled(body)) {
+      return NextResponse.json({ ok: true, success: true }, { status: 200 })
+    }
+
     const clientName = String(body.clientName || "").trim()
     const tel = String(body.tel || "").trim()
     const agreed = Boolean(body.agreed)
 
     if (!clientName || !tel || !agreed) {
       return NextResponse.json({ error: "Name, phone and agreement checkbox are required" }, { status: 400 })
+    }
+
+    if (isFakePhone(tel)) {
+      return NextResponse.json({ error: FAKE_PHONE_MESSAGE }, { status: 400 })
     }
 
     const { error: insertError } = await withRetry(() =>

@@ -5,6 +5,12 @@ import { CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { PublicPageShell } from "@/components/shared/PublicPageShell"
 import PublicUploadField from "@/components/forms/PublicUploadField"
+import {
+  isFakePhone,
+  isFakeEmail,
+  FAKE_PHONE_MESSAGE,
+  FAKE_EMAIL_MESSAGE,
+} from "@/lib/spam-guard"
 
 // Same questions and SAME field keys as the logged-in pregnancy form (onboarding/antenatal),
 // so the coach sees the answers exactly the same way.
@@ -43,7 +49,7 @@ const SECTIONS: Section[] = [
       { key: "q5_alt_phone", label: "Alternate Contact Number", kind: "tel" },
       { key: "q6_dob", label: "Date of Birth", kind: "date" },
       { key: "q6_age", label: "Age (years)", kind: "number" },
-      { key: "q7_height", label: "Height", placeholder: "e.g. 165 cm or 5'5" },
+      { key: "q7_height", label: "Height (ft-in)", placeholder: "e.g. 5'5\"" },
     ],
   },
   {
@@ -178,9 +184,9 @@ const SECTIONS: Section[] = [
     title: "Measurements & Weight History",
     questions: [
       { key: "q59_weight", label: "Present weight (kg)", kind: "number", sub: "Empty stomach, morning" },
-      { key: "q60_abdomen", label: "Abdomen at navel (cm)", kind: "number" },
-      { key: "q61_waist_pelvic", label: "Waist around pelvic bone (cm)", kind: "number" },
-      { key: "q62_hips", label: "Hips (cm)", kind: "number" },
+      { key: "q60_abdomen", label: "Abdomen at navel (inches)", kind: "number" },
+      { key: "q61_waist_pelvic", label: "Waist around pelvic bone (inches)", kind: "number" },
+      { key: "q62_hips", label: "Hips (inches)", kind: "number" },
       { key: "q63_preconception_weight", label: "Average weight before conceiving (kg)", kind: "number" },
       { key: "q64_preconception_weight_duration", label: "Since how long have you maintained that weight?", placeholder: "e.g. 2 years" },
       { key: "q65_heaviest_weight", label: "Heaviest weight till date (kg)", kind: "number" },
@@ -222,6 +228,7 @@ export default function PregnancyQuestionnairePage() {
   const [restored, setRestored] = useState(false)
   const [droppedPhotos, setDroppedPhotos] = useState(false)
   const [uploadReset, setUploadReset] = useState(0)
+  const [website, setWebsite] = useState("")
   const [submitting, setSubmitting] = useState(false)
   const [done, setDone] = useState(false)
   const hydrated = useRef(false)
@@ -284,12 +291,22 @@ export default function PregnancyQuestionnairePage() {
       toast.error("Please fill your name, email and phone", { id: "missing-answers" })
       return
     }
+
+    if (isFakePhone(form.q3_phone)) {
+      toast.error(FAKE_PHONE_MESSAGE)
+      return
+    }
+    if (form.q2_email && isFakeEmail(form.q2_email)) {
+      toast.error(FAKE_EMAIL_MESSAGE)
+      return
+    }
+
     setSubmitting(true)
     try {
       const res = await fetch("/api/public/questionnaire", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formType: "antenatal_joining", name: form.q1_name, tel: form.q3_phone, ...form, ...uploads }),
+        body: JSON.stringify({ formType: "antenatal_joining", name: form.q1_name, tel: form.q3_phone, ...form, ...uploads, website, measure_unit: "in" }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -346,6 +363,17 @@ export default function PregnancyQuestionnairePage() {
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+            style={{ display: "none" }}
+          />
           {SECTIONS.map((section) => (
             <div key={section.title} className="ledger p-5 space-y-4">
               <h2 className="font-heading italic text-lg text-accent-orange">{section.title}</h2>

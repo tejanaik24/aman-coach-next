@@ -205,7 +205,7 @@ export default function StandardOnboardingPage() {
           userId: user.id,
           clientId: clientObj?.id,
           formType: "standard_joining",
-          formData: form
+          formData: { ...form, measure_unit: "in" }
         })
       })
       if (!res.ok) throw new Error("Failed to submit")
@@ -299,7 +299,7 @@ export default function StandardOnboardingPage() {
           </QuestionWrapper>
         )}
 
-        {step === 7 && <QuestionWrapper title="Your Height (cm or ft-in)" subtitle="Baseline body composition metric."><TextInputDark value={form.q7_height} onChange={v => set("q7_height", v)} placeholder="e.g. 175 cm or 5'9" /></QuestionWrapper>}
+        {step === 7 && <QuestionWrapper title="Your Height (ft-in)" subtitle="Baseline body composition metric."><TextInputDark value={form.q7_height} onChange={v => set("q7_height", v)} placeholder="e.g. 5'9&quot;" /></QuestionWrapper>}
         {step === 8 && <QuestionWrapper title="What is your goal?" subtitle="Aman wants a detailed answer on your ideal outcome."><TextAreaDark value={form.q8_goal} onChange={v => set("q8_goal", v)} placeholder="Describe your exact goal (fat loss, muscle gain, strength, health)..." /></QuestionWrapper>}
         {step === 9 && <QuestionWrapper title="What time do you wake up?" subtitle="Circadian timing dictates breakfast & meal scheduling."><TextInputDark type="time" value={form.q9_wake_time} onChange={v => set("q9_wake_time", v)} /></QuestionWrapper>}
         {step === 10 && <QuestionWrapper title="What time do you sleep?" subtitle="Dictates evening meal & sleep quality guidance."><TextInputDark type="time" value={form.q10_sleep_time} onChange={v => set("q10_sleep_time", v)} /></QuestionWrapper>}
@@ -410,12 +410,12 @@ export default function StandardOnboardingPage() {
         {step === 54 && <QuestionWrapper title="Mandatory Poses (Competitive Athletes only)" subtitle="Optional athlete poses."><PhotoUploadScreen label="MANDATORY POSES" multiple files={form.q54_mandatory_pose} onFilesChange={files => set("q54_mandatory_pose", files)} /></QuestionWrapper>}
 
         {step === 55 && <QuestionWrapper title="Current Weight (kg)" subtitle="Empty stomach morning weight."><NumberStepper value={form.q55_weight} onChange={v => set("q55_weight", v)} min={30} max={250} step={0.1} unit="kg" /></QuestionWrapper>}
-        {step === 56 && <QuestionWrapper title="Neck (cm/inches)" subtitle="Neck circumference."><NumberStepper value={form.q56_neck} onChange={v => set("q56_neck", v)} min={20} max={70} step={0.5} unit="cm" /></QuestionWrapper>}
-        {step === 57 && <QuestionWrapper title="Abdomen at navel (cm/inches)" subtitle="Navel circumference."><NumberStepper value={form.q57_abdomen} onChange={v => set("q57_abdomen", v)} min={30} max={200} step={0.5} unit="cm" /></QuestionWrapper>}
-        {step === 58 && <QuestionWrapper title="Hips (cm/inches)" subtitle="Widest glute circumference."><NumberStepper value={form.q58_hips} onChange={v => set("q58_hips", v)} min={30} max={200} step={0.5} unit="cm" /></QuestionWrapper>}
-        {step === 59 && <QuestionWrapper title="Right Arm (cm/inches)" subtitle="Biceps circumference."><NumberStepper value={form.q59_arm} onChange={v => set("q59_arm", v)} min={15} max={70} step={0.5} unit="cm" /></QuestionWrapper>}
-        {step === 60 && <QuestionWrapper title="Right Thigh (cm/inches)" subtitle="Thigh circumference."><NumberStepper value={form.q60_thigh} onChange={v => set("q60_thigh", v)} min={20} max={120} step={0.5} unit="cm" /></QuestionWrapper>}
-        {step === 61 && <QuestionWrapper title="Right Calf (cm/inches)" subtitle="Calf circumference."><NumberStepper value={form.q61_calf} onChange={v => set("q61_calf", v)} min={15} max={70} step={0.5} unit="cm" /></QuestionWrapper>}
+        {step === 56 && <QuestionWrapper title="Neck (inches)" subtitle="Neck circumference."><NumberStepper value={form.q56_neck} onChange={v => set("q56_neck", v)} min={8} max={28} step={0.25} unit="in" /></QuestionWrapper>}
+        {step === 57 && <QuestionWrapper title="Abdomen at navel (inches)" subtitle="Navel circumference."><NumberStepper value={form.q57_abdomen} onChange={v => set("q57_abdomen", v)} min={12} max={80} step={0.25} unit="in" /></QuestionWrapper>}
+        {step === 58 && <QuestionWrapper title="Hips (inches)" subtitle="Widest glute circumference."><NumberStepper value={form.q58_hips} onChange={v => set("q58_hips", v)} min={12} max={80} step={0.25} unit="in" /></QuestionWrapper>}
+        {step === 59 && <QuestionWrapper title="Right Arm (inches)" subtitle="Biceps circumference."><NumberStepper value={form.q59_arm} onChange={v => set("q59_arm", v)} min={6} max={28} step={0.25} unit="in" /></QuestionWrapper>}
+        {step === 60 && <QuestionWrapper title="Right Thigh (inches)" subtitle="Thigh circumference."><NumberStepper value={form.q60_thigh} onChange={v => set("q60_thigh", v)} min={8} max={48} step={0.25} unit="in" /></QuestionWrapper>}
+        {step === 61 && <QuestionWrapper title="Right Calf (inches)" subtitle="Calf circumference."><NumberStepper value={form.q61_calf} onChange={v => set("q61_calf", v)} min={6} max={28} step={0.25} unit="in" /></QuestionWrapper>}
 
         {step === 62 && (
           <QuestionWrapper title="Lowest body weight in last 3–5 years + when?" subtitle="Historical weight low.">

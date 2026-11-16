@@ -2,6 +2,13 @@ import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import { withRetry } from "@/lib/db-retry"
 import { isRateLimited } from "@/lib/request-guards"
+import {
+  isHoneypotFilled,
+  isFakePhone,
+  isPromoText,
+  FAKE_PHONE_MESSAGE,
+  PROMO_TEXT_MESSAGE,
+} from "@/lib/spam-guard"
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -20,12 +27,25 @@ export async function POST(request: Request) {
         { status: 403 }
       )
     }
+
+    if (isHoneypotFilled(body)) {
+      return NextResponse.json({ ok: true, success: true }, { status: 200 })
+    }
+
     const name = String(body.name || "").trim()
     const phone = String(body.phone || "").trim()
     const feedback = String(body.feedback || "").trim()
 
     if (!name || !feedback) {
       return NextResponse.json({ error: "Name and feedback are required" }, { status: 400 })
+    }
+
+    if (phone && isFakePhone(phone)) {
+      return NextResponse.json({ error: FAKE_PHONE_MESSAGE }, { status: 400 })
+    }
+
+    if (isPromoText(feedback)) {
+      return NextResponse.json({ error: PROMO_TEXT_MESSAGE }, { status: 400 })
     }
 
     const { error: insertError } = await withRetry(() =>

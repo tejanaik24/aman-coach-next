@@ -189,7 +189,7 @@ export default function AntenatalOnboardingPage() {
           userId: user.id,
           clientId: clientObj?.id,
           formType: "antenatal_joining",
-          formData: form
+          formData: { ...form, measure_unit: "in" }
         })
       })
       if (!res.ok) throw new Error("Failed to submit")
@@ -283,7 +283,7 @@ export default function AntenatalOnboardingPage() {
           </QuestionWrapper>
         )}
 
-        {step === 7 && <QuestionWrapper title="Height" subtitle="Baseline height metric."><TextInputDark value={form.q7_height} onChange={v => set("q7_height", v)} placeholder="e.g. 165 cm or 5'5" /></QuestionWrapper>}
+        {step === 7 && <QuestionWrapper title="Height (ft-in)" subtitle="Baseline height metric."><TextInputDark value={form.q7_height} onChange={v => set("q7_height", v)} placeholder="e.g. 5'5&quot;" /></QuestionWrapper>}
         {step === 8 && <QuestionWrapper title="Gestational Age (how many weeks pregnant?)" subtitle="Current gestational age for trimester exercise alignment."><NumberStepper value={form.q8_gestational_weeks} onChange={v => set("q8_gestational_weeks", v)} min={1} max={42} unit="weeks" /></QuestionWrapper>}
         {step === 9 && <QuestionWrapper title="LMP (Last Menstrual Period)" subtitle="Date of last menstrual period."><TextInputDark type="date" value={form.q9_lmp} onChange={v => set("q9_lmp", v)} /></QuestionWrapper>}
         {step === 10 && <QuestionWrapper title="EDD (Expected Date of Delivery)" subtitle="Expected date of delivery."><TextInputDark type="date" value={form.q10_edd} onChange={v => set("q10_edd", v)} /></QuestionWrapper>}
@@ -417,9 +417,9 @@ export default function AntenatalOnboardingPage() {
         {step === 58 && <QuestionWrapper title="Pre-conception photos (2–3 months before conceiving)" subtitle="Baseline comparison photos."><PhotoUploadScreen label="PRE-CONCEPTION PHOTOS" multiple files={form.q58_preconception_pics} onFilesChange={files => set("q58_preconception_pics", files)} /></QuestionWrapper>}
 
         {step === 59 && <QuestionWrapper title="Present Weight (kg)" subtitle="Empty stomach morning weight."><NumberStepper value={form.q59_weight} onChange={v => set("q59_weight", v)} min={30} max={200} step={0.1} unit="kg" /></QuestionWrapper>}
-        {step === 60 && <QuestionWrapper title="Abdomen at navel (cm/inches)" subtitle="Navel level circumference."><NumberStepper value={form.q60_abdomen} onChange={v => set("q60_abdomen", v)} min={30} max={200} step={0.5} unit="cm" /></QuestionWrapper>}
-        {step === 61 && <QuestionWrapper title="Waist around pelvic bone (cm/inches)" subtitle="Pelvic bone level."><NumberStepper value={form.q61_waist_pelvic} onChange={v => set("q61_waist_pelvic", v)} min={30} max={200} step={0.5} unit="cm" /></QuestionWrapper>}
-        {step === 62 && <QuestionWrapper title="Hips (cm/inches)" subtitle="Widest glute circumference."><NumberStepper value={form.q62_hips} onChange={v => set("q62_hips", v)} min={30} max={200} step={0.5} unit="cm" /></QuestionWrapper>}
+        {step === 60 && <QuestionWrapper title="Abdomen at navel (inches)" subtitle="Navel level circumference."><NumberStepper value={form.q60_abdomen} onChange={v => set("q60_abdomen", v)} min={12} max={80} step={0.25} unit="in" /></QuestionWrapper>}
+        {step === 61 && <QuestionWrapper title="Waist around pelvic bone (inches)" subtitle="Pelvic bone level."><NumberStepper value={form.q61_waist_pelvic} onChange={v => set("q61_waist_pelvic", v)} min={12} max={80} step={0.25} unit="in" /></QuestionWrapper>}
+        {step === 62 && <QuestionWrapper title="Hips (inches)" subtitle="Widest glute circumference."><NumberStepper value={form.q62_hips} onChange={v => set("q62_hips", v)} min={12} max={80} step={0.25} unit="in" /></QuestionWrapper>}
 
         {step === 63 && <QuestionWrapper title="Average weight before conceiving (kg)" subtitle="Pre-pregnancy weight baseline."><NumberStepper value={form.q63_preconception_weight} onChange={v => set("q63_preconception_weight", v)} min={30} max={200} step={0.1} unit="kg" /></QuestionWrapper>}
         {step === 64 && <QuestionWrapper title="Since how long have you maintained that weight?" subtitle="Weight stability period."><TextInputDark value={form.q64_preconception_weight_duration} onChange={v => set("q64_preconception_weight_duration", v)} placeholder="e.g. 2 years" /></QuestionWrapper>}

@@ -5,6 +5,12 @@ import Link from "next/link"
 import { ArrowLeft, CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { COACH_UPI_ID } from "@/lib/upi"
+import {
+  isFakePhone,
+  isFakeEmail,
+  FAKE_PHONE_MESSAGE,
+  FAKE_EMAIL_MESSAGE,
+} from "@/lib/spam-guard"
 
 const UPI_ID = COACH_UPI_ID
 const AMOUNT = 2000
@@ -18,6 +24,7 @@ export default function BookConsultationPage() {
   const [phone, setPhone] = useState("")
   const [email, setEmail] = useState("")
   const [screenshot, setScreenshot] = useState<File | null>(null)
+  const [website, setWebsite] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDone, setIsDone] = useState(false)
 
@@ -27,6 +34,14 @@ export default function BookConsultationPage() {
       toast.error("Name and mobile number are required")
       return
     }
+    if (isFakePhone(phone, countryCode)) {
+      toast.error(FAKE_PHONE_MESSAGE)
+      return
+    }
+    if (email && isFakeEmail(email)) {
+      toast.error(FAKE_EMAIL_MESSAGE)
+      return
+    }
     setIsSubmitting(true)
     try {
       const formData = new FormData()
@@ -34,6 +49,7 @@ export default function BookConsultationPage() {
       formData.append("countryCode", countryCode)
       formData.append("phone", phone.trim())
       formData.append("email", email.trim())
+      formData.append("website", website)
       if (screenshot) formData.append("screenshot", screenshot)
 
       const res = await fetch("/api/public/book-consultation", { method: "POST", body: formData })
@@ -116,6 +132,17 @@ export default function BookConsultationPage() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="ledger p-5 space-y-4">
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+            style={{ display: "none" }}
+          />
           <p className="font-heading italic text-lg text-text-primary">
             You will receive a revert soon on your WhatsApp or Email. Thank you.
           </p>

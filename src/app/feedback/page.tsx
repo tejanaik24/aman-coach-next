@@ -4,11 +4,13 @@ import { useState } from "react"
 import { CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { PublicPageShell } from "@/components/shared/PublicPageShell"
+import { isFakePhone, FAKE_PHONE_MESSAGE } from "@/lib/spam-guard"
 
 export default function FeedbackPage() {
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
   const [feedback, setFeedback] = useState("")
+  const [website, setWebsite] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDone, setIsDone] = useState(false)
 
@@ -18,12 +20,16 @@ export default function FeedbackPage() {
       toast.error("Name and feedback are required")
       return
     }
+    if (phone && isFakePhone(phone)) {
+      toast.error(FAKE_PHONE_MESSAGE)
+      return
+    }
     setIsSubmitting(true)
     try {
       const res = await fetch("/api/public/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, feedback }),
+        body: JSON.stringify({ name, phone, feedback, website }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -51,6 +57,17 @@ export default function FeedbackPage() {
   return (
     <PublicPageShell eyebrow="Aman Khurana Fitness" title="Feedback">
       <form onSubmit={handleSubmit} className="ledger p-5 space-y-4">
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+          style={{ display: "none" }}
+        />
         <div className="space-y-1">
           <label className="text-text-muted text-[11px] font-medium uppercase tracking-wide">Name*</label>
           <input

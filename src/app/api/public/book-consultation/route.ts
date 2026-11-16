@@ -3,6 +3,13 @@ import { createClient } from "@supabase/supabase-js"
 import { withRetry } from "@/lib/db-retry"
 import { isAllowedImage, isRateLimited } from "@/lib/request-guards"
 import { sendCoachFormAlert } from "@/lib/whatsapp"
+import {
+  isHoneypotFilled,
+  isFakePhone,
+  isFakeEmail,
+  FAKE_PHONE_MESSAGE,
+  FAKE_EMAIL_MESSAGE,
+} from "@/lib/spam-guard"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ""
@@ -20,6 +27,12 @@ export async function POST(request: Request) {
         { status: 403 }
       )
     }
+
+    // Hidden honeypot check: if filled, reply 200 immediately and do not save or alert.
+    if (isHoneypotFilled(formData)) {
+      return NextResponse.json({ ok: true, success: true }, { status: 200 })
+    }
+
     const name = String(formData.get("name") || "").trim()
     const countryCode = String(formData.get("countryCode") || "+91").trim()
     const phone = String(formData.get("phone") || "").trim()
@@ -28,6 +41,14 @@ export async function POST(request: Request) {
 
     if (!name || !phone) {
       return NextResponse.json({ error: "Name and mobile number are required" }, { status: 400 })
+    }
+
+    if (isFakePhone(phone, countryCode)) {
+      return NextResponse.json({ error: FAKE_PHONE_MESSAGE }, { status: 400 })
+    }
+
+    if (email && isFakeEmail(email)) {
+      return NextResponse.json({ error: FAKE_EMAIL_MESSAGE }, { status: 400 })
     }
 
     let screenshotUrl: string | null = null

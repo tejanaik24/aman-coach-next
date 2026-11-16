@@ -6,6 +6,12 @@ import { CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { PublicPageShell } from "@/components/shared/PublicPageShell"
 import { COUNTRIES } from "@/lib/country-codes"
+import {
+  isFakePhone,
+  isFakeEmail,
+  FAKE_PHONE_MESSAGE,
+  FAKE_EMAIL_MESSAGE,
+} from "@/lib/spam-guard"
 
 const INTEREST_OPTIONS = [
   "One time on call consult",
@@ -38,6 +44,7 @@ function EnquiryForm() {
   const [email, setEmail] = useState("")
   const [interest, setInterest] = useState(searchParams.get("interest") || "")
   const [heardFrom, setHeardFrom] = useState("")
+  const [website, setWebsite] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDone, setIsDone] = useState(false)
 
@@ -47,12 +54,20 @@ function EnquiryForm() {
       toast.error("Name and mobile number are required")
       return
     }
+    if (isFakePhone(phone, countryCode)) {
+      toast.error(FAKE_PHONE_MESSAGE)
+      return
+    }
+    if (email && isFakeEmail(email)) {
+      toast.error(FAKE_EMAIL_MESSAGE)
+      return
+    }
     setIsSubmitting(true)
     try {
       const res = await fetch("/api/public/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, countryCode, phone, email, interest, heardFrom }),
+        body: JSON.stringify({ name, countryCode, phone, email, interest, heardFrom, website }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -82,6 +97,18 @@ function EnquiryForm() {
   return (
     <PublicPageShell eyebrow="Aman Khurana Fitness" title="General Enquiry">
       <form onSubmit={handleSubmit} className="ledger p-5 space-y-4">
+        {/* Hidden honeypot */}
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+          style={{ display: "none" }}
+        />
         <p className="font-heading italic text-lg text-text-primary">
           You will Receive a Revert soon on your WhatsApp OR Email. Thank you
         </p>

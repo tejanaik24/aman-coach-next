@@ -4,6 +4,15 @@ import { sendEnquiryAlertEmail } from "@/lib/email"
 import { sendEnquiryAlert } from "@/lib/whatsapp"
 import { withRetry } from "@/lib/db-retry"
 import { isRateLimited } from "@/lib/request-guards"
+import {
+  isHoneypotFilled,
+  isFakePhone,
+  isFakeEmail,
+  isPromoText,
+  FAKE_PHONE_MESSAGE,
+  FAKE_EMAIL_MESSAGE,
+  PROMO_TEXT_MESSAGE,
+} from "@/lib/spam-guard"
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -22,6 +31,12 @@ export async function POST(request: Request) {
         { status: 403 }
       )
     }
+
+    // Hidden honeypot check: if filled, return 200 immediately, do not save or alert.
+    if (isHoneypotFilled(body)) {
+      return NextResponse.json({ ok: true, success: true }, { status: 200 })
+    }
+
     const name = String(body.name || "").trim()
     const countryCode = String(body.countryCode || "+91").trim()
     const phone = String(body.phone || "").trim()
@@ -31,6 +46,18 @@ export async function POST(request: Request) {
 
     if (!name || !phone) {
       return NextResponse.json({ error: "Name and mobile number are required" }, { status: 400 })
+    }
+
+    if (isFakePhone(phone, countryCode)) {
+      return NextResponse.json({ error: FAKE_PHONE_MESSAGE }, { status: 400 })
+    }
+
+    if (email && isFakeEmail(email)) {
+      return NextResponse.json({ error: FAKE_EMAIL_MESSAGE }, { status: 400 })
+    }
+
+    if (isPromoText(interest) || isPromoText(String(body.message || ""))) {
+      return NextResponse.json({ error: PROMO_TEXT_MESSAGE }, { status: 400 })
     }
 
     const { error: insertError } = await withRetry(() =>

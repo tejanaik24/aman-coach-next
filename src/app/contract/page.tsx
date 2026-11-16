@@ -4,6 +4,7 @@ import { useState } from "react"
 import { CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { PublicPageShell } from "@/components/shared/PublicPageShell"
+import { isFakePhone, FAKE_PHONE_MESSAGE } from "@/lib/spam-guard"
 
 export default function ContractPage() {
   const [clientName, setClientName] = useState("")
@@ -11,6 +12,7 @@ export default function ContractPage() {
   const [signature, setSignature] = useState("")
   const [date, setDate] = useState("")
   const [agreed, setAgreed] = useState(false)
+  const [website, setWebsite] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDone, setIsDone] = useState(false)
 
@@ -20,12 +22,16 @@ export default function ContractPage() {
       toast.error("Name, phone, signature and agreement checkbox are required")
       return
     }
+    if (isFakePhone(tel)) {
+      toast.error(FAKE_PHONE_MESSAGE)
+      return
+    }
     setIsSubmitting(true)
     try {
       const res = await fetch("/api/public/contract", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientName, tel, signature, date, agreed }),
+        body: JSON.stringify({ clientName, tel, signature, date, agreed, website }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -116,6 +122,17 @@ export default function ContractPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="ledger p-5 space-y-4">
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+          style={{ display: "none" }}
+        />
         <div className="space-y-1">
           <label className={labelClass}>Client Name*</label>
           <input value={clientName} onChange={(e) => setClientName(e.target.value)} className={inputClass} required />

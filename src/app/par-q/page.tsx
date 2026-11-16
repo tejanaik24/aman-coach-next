@@ -4,6 +4,12 @@ import { useState } from "react"
 import { CheckCircle2 } from "lucide-react"
 import toast from "react-hot-toast"
 import { PublicPageShell } from "@/components/shared/PublicPageShell"
+import {
+  isFakePhone,
+  isFakeEmail,
+  FAKE_PHONE_MESSAGE,
+  FAKE_EMAIL_MESSAGE,
+} from "@/lib/spam-guard"
 
 const INQUIRY_OPTIONS = [
   "One time on call consult",
@@ -45,6 +51,7 @@ export default function ParQPage() {
   const [comment, setComment] = useState("")
   const [printName, setPrintName] = useState("")
   const [date, setDate] = useState("")
+  const [website, setWebsite] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDone, setIsDone] = useState(false)
 
@@ -58,12 +65,20 @@ export default function ParQPage() {
       toast.error("Name, phone and signature name are required")
       return
     }
+    if (isFakePhone(tel)) {
+      toast.error(FAKE_PHONE_MESSAGE)
+      return
+    }
+    if (email && isFakeEmail(email)) {
+      toast.error(FAKE_EMAIL_MESSAGE)
+      return
+    }
     setIsSubmitting(true)
     try {
       const res = await fetch("/api/public/par-q", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, dob, email, tel, inquiryFor, questions: QUESTIONS, answers, comment, printName, date }),
+        body: JSON.stringify({ name, dob, email, tel, inquiryFor, questions: QUESTIONS, answers, comment, printName, date, website }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -103,6 +118,17 @@ export default function ParQPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="ledger p-5 space-y-4">
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+          style={{ display: "none" }}
+        />
         <div className="space-y-1">
           <label className={labelClass}>Name*</label>
           <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} required />

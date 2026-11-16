@@ -75,10 +75,14 @@ function partRank(part: string) {
   return i === -1 ? PART_ORDER.length : i
 }
 
-export function fieldLabel(key: string): string {
+export function fieldLabel(key: string, measureUnit?: string): string {
   const p = parse(key)
   const part = p ? p.part : key
-  return LABELS[part] ?? part.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())
+  const base = LABELS[part] ?? part.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())
+  if (measureUnit === "in") {
+    return base.replace(/\(cm\)/g, "(in)")
+  }
+  return base
 }
 
 // Stable: keys without a question number (enquiry forms, "name"/"tel") keep their order after the numbered ones.
@@ -86,7 +90,9 @@ export function orderedEntries(data: Record<string, unknown>): [string, unknown]
   const entries = Object.entries(data)
   // The public questionnaire also sends name/tel copies of q1_name/q4_phone.
   const hasQ = entries.some(([k]) => parse(k))
-  const shown = hasQ ? entries.filter(([k]) => k !== "name" && k !== "tel") : entries
+  const shown = hasQ
+    ? entries.filter(([k]) => k !== "name" && k !== "tel" && k !== "measure_unit" && k !== "website")
+    : entries.filter(([k]) => k !== "website" && k !== "measure_unit")
   return shown
     .map((e, i) => ({ e, i, p: parse(e[0]) }))
     .sort((a, b) => {

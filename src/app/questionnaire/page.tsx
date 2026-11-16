@@ -6,6 +6,12 @@ import toast from "react-hot-toast"
 import { PublicPageShell } from "@/components/shared/PublicPageShell"
 import PublicUploadField from "@/components/forms/PublicUploadField"
 import { createClient } from "@/lib/supabase/client"
+import {
+  isFakePhone,
+  isFakeEmail,
+  FAKE_PHONE_MESSAGE,
+  FAKE_EMAIL_MESSAGE,
+} from "@/lib/spam-guard"
 
 const DIET_OPTIONS = ["Vegetarian", "Vegan", "Non-Vegetarian", "Eggetarian"]
 const URINE_OPTIONS = ["Clear", "Light Yellow", "Yellow", "Dark Yellow", "Orange"]
@@ -148,6 +154,7 @@ export default function PublicQuestionnairePage() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [uploads, setUploads] = useState<Record<string, string[]>>({})
+  const [website, setWebsite] = useState("")
   const [isDone, setIsDone] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const setUpload = (key: string, paths: string[]) => {
@@ -247,12 +254,24 @@ export default function PublicQuestionnairePage() {
       toast.error("Some required answers are missing — they are marked in red below", { id: "missing-answers" })
       return
     }
+
+    if (!forClient) {
+      if (isFakePhone(form.q4_phone)) {
+        toast.error(FAKE_PHONE_MESSAGE)
+        return
+      }
+      if (form.q2_email && isFakeEmail(form.q2_email)) {
+        toast.error(FAKE_EMAIL_MESSAGE)
+        return
+      }
+    }
+
     setIsSubmitting(true)
     try {
       const res = await fetch(forClient ? `/api/coach/clients/${forClient.id}/questionnaire` : "/api/public/questionnaire", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: form.q1_name, tel: form.q4_phone, ...form, ...uploads }),
+        body: JSON.stringify({ name: form.q1_name, tel: form.q4_phone, ...form, ...uploads, website, measure_unit: "in" }),
       })
       const data = await res.json()
       if (!res.ok) {
@@ -324,6 +343,17 @@ export default function PublicQuestionnairePage() {
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="hidden"
+          style={{ display: "none" }}
+        />
         <div className="ledger p-5 space-y-4">
           <h2 className={sectionTitleClass}>About You</h2>
           <Field id="f-q1_name" label={star("Your Full Name")} error={errors.q1_name}><input value={form.q1_name} onChange={(e) => set("q1_name", e.target.value)} className={inputClass} /></Field>
@@ -333,7 +363,7 @@ export default function PublicQuestionnairePage() {
           <Field label="Alternate Contact Number"><input value={form.q5_alt_phone} onChange={(e) => set("q5_alt_phone", e.target.value)} className={inputClass} /></Field>
           <Field id="f-q6_dob" label={star("Date of Birth")} error={errors.q6_dob}><input type="date" value={form.q6_dob} onChange={(e) => set("q6_dob", e.target.value)} className={inputClass} /></Field>
           <Field label="Age (years)"><input type="number" value={form.q6_age} onChange={(e) => set("q6_age", e.target.value)} className={inputClass} /></Field>
-          <Field id="f-q7_height" label={star("Height (cm or ft-in)")} error={errors.q7_height}><input value={form.q7_height} onChange={(e) => set("q7_height", e.target.value)} className={inputClass} placeholder="e.g. 175 cm or 5'9" /></Field>
+          <Field id="f-q7_height" label={star("Height (ft-in)")} error={errors.q7_height}><input value={form.q7_height} onChange={(e) => set("q7_height", e.target.value)} className={inputClass} placeholder="e.g. 5'9&quot;" /></Field>
           <Field id="f-q8_goal" label={star("What is your goal?")} sub="Be detailed on your ideal outcome" error={errors.q8_goal}><textarea value={form.q8_goal} onChange={(e) => set("q8_goal", e.target.value)} rows={3} className={`${inputClass} resize-none`} /></Field>
         </div>
 
@@ -429,12 +459,12 @@ export default function PublicQuestionnairePage() {
           ))}
           <Field label="Favourite pose (optional)"><PublicUploadField multiple buttonText="Add favourite pose" onChange={(p) => setUpload("q49_fav_pose", p)} /></Field>
           <Field id="f-q55_weight" label={star("Current Weight (kg)")} error={errors.q55_weight}><input type="number" step={0.1} value={form.q55_weight} onChange={(e) => set("q55_weight", e.target.value)} className={inputClass} /></Field>
-          <Field label="Neck (cm)"><input type="number" step={0.5} value={form.q56_neck} onChange={(e) => set("q56_neck", e.target.value)} className={inputClass} /></Field>
-          <Field id="f-q57_abdomen" label={star("Abdomen at navel (cm)")} error={errors.q57_abdomen}><input type="number" step={0.5} value={form.q57_abdomen} onChange={(e) => set("q57_abdomen", e.target.value)} className={inputClass} /></Field>
-          <Field id="f-q58_hips" label={star("Hips (cm)")} error={errors.q58_hips}><input type="number" step={0.5} value={form.q58_hips} onChange={(e) => set("q58_hips", e.target.value)} className={inputClass} /></Field>
-          <Field label="Right Arm (cm)"><input type="number" step={0.5} value={form.q59_arm} onChange={(e) => set("q59_arm", e.target.value)} className={inputClass} /></Field>
-          <Field label="Right Thigh (cm)"><input type="number" step={0.5} value={form.q60_thigh} onChange={(e) => set("q60_thigh", e.target.value)} className={inputClass} /></Field>
-          <Field label="Right Calf (cm)"><input type="number" step={0.5} value={form.q61_calf} onChange={(e) => set("q61_calf", e.target.value)} className={inputClass} /></Field>
+          <Field label="Neck (inches)"><input type="number" step={0.25} value={form.q56_neck} onChange={(e) => set("q56_neck", e.target.value)} className={inputClass} /></Field>
+          <Field id="f-q57_abdomen" label={star("Abdomen at navel (inches)")} error={errors.q57_abdomen}><input type="number" step={0.25} value={form.q57_abdomen} onChange={(e) => set("q57_abdomen", e.target.value)} className={inputClass} /></Field>
+          <Field id="f-q58_hips" label={star("Hips (inches)")} error={errors.q58_hips}><input type="number" step={0.25} value={form.q58_hips} onChange={(e) => set("q58_hips", e.target.value)} className={inputClass} /></Field>
+          <Field label="Right Arm (inches)"><input type="number" step={0.25} value={form.q59_arm} onChange={(e) => set("q59_arm", e.target.value)} className={inputClass} /></Field>
+          <Field label="Right Thigh (inches)"><input type="number" step={0.25} value={form.q60_thigh} onChange={(e) => set("q60_thigh", e.target.value)} className={inputClass} /></Field>
+          <Field label="Right Calf (inches)"><input type="number" step={0.25} value={form.q61_calf} onChange={(e) => set("q61_calf", e.target.value)} className={inputClass} /></Field>
           <Field label="Lowest body weight in last 3–5 years (kg)"><input value={form.q62_lowest_weight} onChange={(e) => set("q62_lowest_weight", e.target.value)} className={inputClass} /></Field>
           <Field label="When?"><input value={form.q62_lowest_when} onChange={(e) => set("q62_lowest_when", e.target.value)} className={inputClass} placeholder="e.g. June 2023" /></Field>
           <Field label="Heaviest body weight in last 3–5 years (kg)"><input value={form.q63_heaviest_weight} onChange={(e) => set("q63_heaviest_weight", e.target.value)} className={inputClass} /></Field>

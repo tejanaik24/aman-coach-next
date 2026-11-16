@@ -25,7 +25,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     user_id: client.user_id,
     client_id: client.id,
     form_type: "standard_joining",
-    form_data: { name, tel, ...body },
+    form_data: { name, tel, ...body, measure_unit: "in" },
     status: "submitted",
     submitted_at: new Date().toISOString(),
   })

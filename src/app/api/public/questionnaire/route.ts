@@ -3,6 +3,15 @@ import { createClient } from "@supabase/supabase-js"
 import { withRetry } from "@/lib/db-retry"
 import { isRateLimited } from "@/lib/request-guards"
 import { sendCoachFormAlert } from "@/lib/whatsapp"
+import {
+  isHoneypotFilled,
+  isFakePhone,
+  isFakeEmail,
+  isPromoText,
+  FAKE_PHONE_MESSAGE,
+  FAKE_EMAIL_MESSAGE,
+  PROMO_TEXT_MESSAGE,
+} from "@/lib/spam-guard"
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -21,15 +30,42 @@ export async function POST(request: Request) {
         { status: 403 }
       )
     }
+
+    if (isHoneypotFilled(body)) {
+      return NextResponse.json({ ok: true, success: true }, { status: 200 })
+    }
+
     const formType = body.formType === undefined ? "standard_joining" : body.formType
     if (formType !== "standard_joining" && formType !== "antenatal_joining") {
       return NextResponse.json({ error: "Unknown form type" }, { status: 400 })
     }
     const name = String(body.name || "").trim()
-    const tel = String(body.tel || "").trim()
+    const tel = String(body.tel || body.q4_phone || body.q3_phone || "").trim()
+    const email = String(body.email || body.q2_email || "").trim()
 
     if (!name || !tel) {
       return NextResponse.json({ error: "Name and phone are required" }, { status: 400 })
+    }
+
+    if (isFakePhone(tel)) {
+      return NextResponse.json({ error: FAKE_PHONE_MESSAGE }, { status: 400 })
+    }
+
+    if (email && isFakeEmail(email)) {
+      return NextResponse.json({ error: FAKE_EMAIL_MESSAGE }, { status: 400 })
+    }
+
+    const textToScan = [
+      body.q8_goal,
+      body.q48_additional_notes,
+      body.additional_notes,
+      body.message,
+    ]
+      .filter((v): v is string => typeof v === "string" && !!v)
+      .join(" ")
+
+    if (isPromoText(textToScan)) {
+      return NextResponse.json({ error: PROMO_TEXT_MESSAGE }, { status: 400 })
     }
 
     let insertedQuestId: string | null = null
@@ -38,7 +74,7 @@ export async function POST(request: Request) {
         user_id: null,
         client_id: null,
         form_type: formType,
-        form_data: { name, tel, ...body },
+        form_data: { name, tel, ...body, measure_unit: "in" },
         status: "submitted",
         submitted_at: new Date().toISOString(),
       }).select("id").maybeSingle()

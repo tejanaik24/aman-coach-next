@@ -84,7 +84,10 @@ export async function POST(req: Request) {
       user_id: targetUserId,
       client_id: targetClientId,
       form_type: formType,
-      form_data: formData,
+      form_data:
+        formType === "standard_joining" || formType === "antenatal_joining"
+          ? { ...formData, measure_unit: "in" }
+          : formData,
       status: "submitted",
       submitted_at: new Date().toISOString(),
     }

@@ -118,12 +118,15 @@ export async function submitOnboardingForm(userId: string, data: Record<string, 
 
   const { data: client } = await supabase.from("clients").select("id").eq("user_id", userId).maybeSingle()
   
+  const isJoining = formType === "standard_joining" || formType === "antenatal_joining"
+  const payloadData = isJoining ? { ...data, measure_unit: "in" } : data
+
   try {
     const { error } = await supabase.from("form_submissions").insert({ 
       user_id: userId, 
       client_id: client?.id || null,
       form_type: formType, 
-      form_data: data, 
+      form_data: payloadData, 
       status: "submitted", 
       submitted_at: new Date().toISOString() 
     })
@@ -131,7 +134,7 @@ export async function submitOnboardingForm(userId: string, data: Record<string, 
   } catch {
     // Fallback if form_submissions table missing
     const { error } = await supabase.from("onboarding_forms").upsert(
-      { user_id: userId, form_type: formType, data, status: "submitted", submitted_at: new Date().toISOString() },
+      { user_id: userId, form_type: formType, data: payloadData, status: "submitted", submitted_at: new Date().toISOString() },
       { onConflict: "user_id" }
     )
     if (error) throw error
