@@ -5,7 +5,7 @@
  * 1. Fake phone numbers (repetition <=2 unique digits, ascending/descending sequence >=7,
  *    and Indian numbers not 10 digits starting with 6-9).
  * 2. Disposable / fake emails (mailinator, guerrillamail, tempmail, etc., or test/asdf on example/test domains).
- * 3. Honeypot submissions (bots filling hidden website / hp fields).
+ * 3. Honeypot submissions (bots filling the hidden website field).
  * 4. Promotional spam (messages containing 2+ links / URLs).
  */
 
@@ -140,27 +140,9 @@ export function isFakeEmail(email?: string | null): boolean {
  */
 export function isHoneypotFilled(data: Record<string, unknown> | FormData | null | undefined): boolean {
   if (!data) return false
-
-  if (typeof FormData !== "undefined" && data instanceof FormData) {
-    const w = data.get("website")
-    const hp = data.get("hp")
-    const c = data.get("company")
-    return Boolean(
-      (typeof w === "string" && w.trim()) ||
-      (typeof hp === "string" && hp.trim()) ||
-      (typeof c === "string" && c.trim())
-    )
-  }
-
-  const obj = data as Record<string, unknown>
-  const w = obj.website
-  const hp = obj.hp
-  const c = obj.company
-  return Boolean(
-    (typeof w === "string" && w.trim()) ||
-    (typeof hp === "string" && hp.trim()) ||
-    (typeof c === "string" && c.trim())
-  )
+  // Only the hidden "website" field: a real form field must never be treated as a trap.
+  const w = typeof FormData !== "undefined" && data instanceof FormData ? data.get("website") : (data as Record<string, unknown>).website
+  return typeof w === "string" && w.trim() !== ""
 }
 
 /**

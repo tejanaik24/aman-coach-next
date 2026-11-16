@@ -40,7 +40,7 @@ assert.equal(isFakeEmail(null), false, "null email must pass (optional)")
 
 // 3. Honeypot tests
 assert.equal(isHoneypotFilled({ website: "http://spam.com" }), true, "Filled website honeypot must be caught")
-assert.equal(isHoneypotFilled({ hp: "spam" }), true, "Filled hp honeypot must be caught")
+assert.equal(isHoneypotFilled({ company: "Real Co" }), false, "A real company field must never be treated as a trap")
 assert.equal(isHoneypotFilled({ name: "Aman", website: "" }), false, "Empty honeypot must pass")
 assert.equal(isHoneypotFilled({ name: "Aman" }), false, "Missing honeypot must pass")
 

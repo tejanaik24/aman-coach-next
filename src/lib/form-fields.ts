@@ -79,7 +79,8 @@ export function fieldLabel(key: string, measureUnit?: string): string {
   const p = parse(key)
   const part = p ? p.part : key
   const base = LABELS[part] ?? part.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())
-  if (measureUnit === "in") {
+  // Check-in answers ("wN_...") were always entered in inches; joining forms only from measure_unit "in" on.
+  if (measureUnit === "in" || /^w\d+_/.test(key)) {
     return base.replace(/\(cm\)/g, "(in)")
   }
   return base
