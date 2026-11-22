@@ -140,33 +140,25 @@ async function run(request: Request) {
 
   // Done follow-ups never remind
   const allOpen = ((openRes.data ?? []) as FollowupRow[]).filter((f) => !f.done_at)
-  const openCheckinByClient = new Map<string, FollowupRow>()
-  for (const f of allOpen) {
-    if (f.type !== "checkin") continue
-    const prev = openCheckinByClient.get(f.client_id)
-    if (!prev || f.due_date < prev.due_date) openCheckinByClient.set(f.client_id, f)
-  }
 
-
+  // Root cause of "old date check-in" messages (Aman 19 + 22 Nov): a client's check-in never closed the open
+  // check-in follow-up, so the overdue reminders kept going. Now ANY open check-in follow-up (Aman's own too)
+  // is closed once the client has checked in on or after the day reminders start for it.
   let closed = 0
-  for (const client of activeClients) {
-    if (!client.coach_id) continue
-    const last = lastCheckin.get(client.id)
-    const open = openCheckinByClient.get(client.id)
-
-    if (open && open.auto_created && last && last > open.created_at) {
-      const { error } = dryRun
-        ? { error: null }
-        : await db
-            .from("followups")
-            .update({ result: "successful", done_at: simulatedSentAt })
-            .eq("id", open.id)
-      if (!error) {
-        closed++
-        open.done_at = simulatedSentAt
-      }
+  for (const f of allOpen) {
+    if (f.type !== "checkin" || f.done_at) continue
+    const last = lastCheckin.get(f.client_id)
+    if (!last) continue
+    const windowStart = new Date(Date.parse(`${f.due_date}T00:00:00Z`) - REMIND_DAYS_BEFORE * 86_400_000).toISOString().slice(0, 10)
+    const answeredByCheckin = (f.auto_created && last > f.created_at) || toIndiaDateString(last) >= windowStart
+    if (!answeredByCheckin) continue
+    const { error } = dryRun
+      ? { error: null }
+      : await db.from("followups").update({ result: "successful", done_at: simulatedSentAt }).eq("id", f.id)
+    if (!error) {
+      closed++
+      f.done_at = simulatedSentAt
     }
-
   }
 
   const clientById = new Map(activeClients.map((c) => [c.id, c]))
