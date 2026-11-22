@@ -14,7 +14,7 @@ export async function loadHeader(clientId: string): Promise<PlanHeader> {
   const [c, joining, checkins, nextCheckin, nextFee] = await Promise.all([
     sb.from("clients").select("start_date, end_date, profile:profiles!user_id(name)").eq("id", clientId).single(),
     sb.from("form_submissions").select("form_data, submitted_at").eq("client_id", clientId).in("form_type", ["standard_joining", "antenatal_joining"]).order("submitted_at", { ascending: false }).limit(1),
-    sb.from("checkins").select("weight, form_data, submitted_at").eq("client_id", clientId).order("submitted_at", { ascending: false }).limit(3),
+    sb.from("checkins").select("weight, form_data, submitted_at").eq("client_id", clientId).order("submitted_at", { ascending: false }).limit(60),
     sb.from("followups").select("due_date").eq("client_id", clientId).eq("type", "checkin").is("done_at", null).gte("due_date", today).order("due_date").limit(1),
     sb.from("fees").select("due_date, status").eq("client_id", clientId).neq("status", "paid").order("due_date").limit(1),
   ])
@@ -24,13 +24,14 @@ export async function loadHeader(clientId: string): Promise<PlanHeader> {
   const str = (v: unknown) => (typeof v === "string" || typeof v === "number" ? String(v) : "")
 
   // measurement columns: joining form first, then check-ins oldest -> newest
-  const cols: { date: string; weight: string; abdomen: string }[] = []
-  if (joining.data?.[0]) cols.push({ date: dmy(joining.data[0].submitted_at), weight: str(jf.q8_weight ?? jf.q55_weight ?? jf.q59_weight), abdomen: str(jf.q57_abdomen ?? jf.q60_abdomen) })
+  const cols: { date: string; weight: string; abdomen: string; hips: string }[] = []
+  if (joining.data?.[0]) cols.push({ date: dmy(joining.data[0].submitted_at), weight: str(jf.q8_weight ?? jf.q55_weight ?? jf.q59_weight), abdomen: str(jf.q57_abdomen ?? jf.q60_abdomen), hips: str(jf.q58_hips ?? jf.q62_hips) })
   for (const ci of [...(checkins.data ?? [])].reverse()) {
     const f = (ci.form_data ?? {}) as Record<string, unknown>
-    cols.push({ date: dmy(ci.submitted_at), weight: str(ci.weight ?? f.w1_weight), abdomen: str(f.w2_abdomen) })
+    cols.push({ date: dmy(ci.submitted_at), weight: str(ci.weight ?? f.w1_weight), abdomen: str(f.w2_abdomen), hips: str(f.w3_hips) })
   }
-  const shown = cols.filter((c) => c.weight || c.abdomen).slice(-4)
+  // Aman 17 Nov: every earlier measurement must stay on the plan, so no cut-off to the last few
+  const shown = cols.filter((c) => c.weight || c.abdomen || c.hips)
 
   return {
     show: true,
@@ -45,8 +46,33 @@ export async function loadHeader(clientId: string): Promise<PlanHeader> {
     measures: [
       { label: "Weight (kg)", values: shown.map((c) => c.weight) },
       { label: "Abdomen (At Navel)", values: shown.map((c) => c.abdomen) },
+      ...(shown.some((c) => c.hips) ? [{ label: "Hips", values: shown.map((c) => c.hips) }] : []),
     ],
   }
+}
+
+const dmyTime = (s: string) => {
+  const [d, m, y] = s.split("/").map(Number)
+  return d && m && y ? new Date(y, m - 1, d).getTime() : Infinity
+}
+
+/**
+ * Aman 17 Nov: the next plan for the same client must keep every earlier measurement and every row he
+ * typed (dates, Hips, Coaching Week...). The fresh header only adds new check-in dates and fills blanks;
+ * what Aman already wrote on the old plan is never replaced.
+ */
+export function mergeHeader(prev: PlanHeader | undefined, fresh: PlanHeader): PlanHeader {
+  if (!prev) return fresh
+  const dates = [...new Set([...(prev.dates ?? []), ...fresh.dates])].filter(Boolean).sort((a, b) => dmyTime(a) - dmyTime(b))
+  const val = (h: PlanHeader, label: string, date: string) => {
+    const i = h.dates.indexOf(date)
+    return i < 0 ? "" : h.measures.find((m) => m.label === label)?.values[i] ?? ""
+  }
+  const labels = [...new Set([...fresh.measures.map((m) => m.label), ...(prev.measures ?? []).map((m) => m.label)])]
+  const measures = labels.map((label) => ({ label, values: dates.map((d) => val(prev, label, d) || val(fresh, label, d)) }))
+  const rows = fresh.rows.map((r) => ({ ...r, value: r.value || prev.rows?.find((p) => p.label === r.label)?.value || "" }))
+  for (const p of prev.rows ?? []) if (!rows.some((r) => r.label === p.label)) rows.push(p)
+  return { show: prev.show, rows, dates, measures }
 }
 
 export async function blankData(kind: PlanKind, header: PlanHeader): Promise<PlanDocData> {
@@ -106,10 +132,10 @@ export async function createPlan(opts: { clientId: string | null; kind: PlanKind
   let title = opts.kind === "workout" ? "Workout plan" : "Diet plan"
   if (opts.from) {
     data = cloneWithNewIds(opts.from.data)
-    data.header = header
-    data.buildSeconds = 0
     // only a copy of this client's own last plan highlights what changed
     const sameClient = !!opts.clientId && opts.from.client_id === opts.clientId
+    data.header = sameClient ? mergeHeader(opts.from.data.header, header) : header
+    data.buildSeconds = 0
     data.markChanges = sameClient
     data.base = sameClient ? textIndex(data) : undefined
     title = opts.from.title
