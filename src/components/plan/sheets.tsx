@@ -1342,6 +1342,17 @@ export function HeaderSheet({
                       />
                     </td>
                   ))}
+                  {/* Aman 5 Dec: no way to delete a measurement row added by mistake */}
+                  <td className="p-1">
+                    <button
+                      type="button"
+                      onClick={() => setH({ ...h, measures: h.measures.filter((_, j) => j !== mi) })}
+                      aria-label="Remove measurement row"
+                      className="size-10 min-h-[40px] grid place-items-center rounded-lg bg-danger/10 text-danger cursor-pointer"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

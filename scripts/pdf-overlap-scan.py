@@ -9,10 +9,17 @@ def scan(f):
     for pno, page in enumerate(doc, 1):
         H = page.rect.height
         lines = []
-        for b in page.get_text("dict")["blocks"]:
+        # 5 Dec: measure VISIBLE letters only. Centered text (e.g. "(Once in 15 Days)") carries invisible space glyphs
+        # that stretch the line box into the next column and flagged a clash that is not on the page.
+        for b in page.get_text("rawdict")["blocks"]:
             for l in b.get("lines", []):
-                t = "".join(s["text"] for s in l["spans"]).strip()
-                if t: lines.append((pymupdf.Rect(l["bbox"]), t))
+                chars = [c for sp in l["spans"] for c in sp["chars"]]
+                t = "".join(c["c"] for c in chars).strip()
+                vis = [pymupdf.Rect(c["bbox"]) for c in chars if c["c"].strip()]
+                if t and vis:
+                    box = vis[0]
+                    for r in vis[1:]: box |= r
+                    lines.append((box, t))
         for i in range(len(lines)):
             a, ta = lines[i]
             for j in range(i + 1, len(lines)):

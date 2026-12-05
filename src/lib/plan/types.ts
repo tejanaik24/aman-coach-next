@@ -324,6 +324,11 @@ export function textIndex(d: PlanDocData): Record<string, string> {
       r.cues.forEach((c, i) => (out[r.id + ":cue" + i] = c.text))
     })
   })
+  // Aman 5 Dec: cardio minutes / steps typed in the diet cardio box now count as changes too
+  d.diet?.cardio?.split("\n").forEach((l) => {
+    const t = l.trim()
+    if (t) out["diet:cardio:" + t] = t
+  })
   d.diet?.plans.forEach((p) =>
     p.rows.forEach((r) => {
       out[r.id + ":label"] = r.label

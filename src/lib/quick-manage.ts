@@ -40,6 +40,17 @@ export interface QMRow {
 const SILENT_DAYS = 10
 const RENEWAL_WINDOW_DAYS = 14
 
+/** yyyy-mm-dd, dd/mm/yyyy, dd-mm-yyyy or dd.mm.yyyy -> [month, day]; null when it is not a date. */
+export function parseBirthMonthDay(raw: string | null | undefined): [number, number] | null {
+  const t = (raw ?? "").trim()
+  let m: RegExpMatchArray | null
+  let mo: number, d: number
+  if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { mo = +m[2]; d = +m[3] }
+  else if ((m = t.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/))) { d = +m[1]; mo = +m[2] }
+  else return null
+  return mo >= 1 && mo <= 12 && d >= 1 && d <= 31 ? [mo, d] : null
+}
+
 export function waLink(phone: string | null, text: string): string | null {
   if (!phone) return null
   let digits = phone.replace(/\D/g, "")
@@ -113,7 +124,7 @@ export async function fetchQuickManage(supabase: SupabaseClient, coachId: string
   const plus = (n: number) => format(new Date(today.getTime() + n * 86400000), "yyyy-MM-dd")
   const silentCutoff = new Date(today.getTime() - SILENT_DAYS * 86400000).toISOString()
 
-  const [clientsRes, feesRes, unreviewedRes, recentRes, enquiriesRes, callsRes, followupsRes, dobRes] = await Promise.all([
+  const [clientsRes, feesRes, unreviewedRes, recentRes, enquiriesRes, callsRes, followupsRes, dobRes, planDobRes] = await Promise.all([
     supabase
       .from("clients")
       .select("id, status, end_date, start_date, package_name, fee_amount, profile:profiles!user_id(name, phone)")
@@ -152,6 +163,14 @@ export async function fetchQuickManage(supabase: SupabaseClient, coachId: string
       .select("client_id, dob:form_data->>q6_dob")
       .in("form_type", ["standard_joining", "antenatal_joining"])
       .not("client_id", "is", null),
+    // Aman 5 Dec: clients he added himself have no joining form; he types the date of birth in the plan header
+    supabase
+      .from("plan_docs")
+      .select("client_id, rows:data->header->rows")
+      .not("client_id", "is", null)
+      .eq("is_template", false)
+      .order("updated_at", { ascending: false })
+      .limit(300),
   ])
 
   const allClients = new Map<string, { name: string; phone: string | null; end: string | null; start: string | null; packageName?: string | null; feeAmount?: number | null }>()
@@ -274,10 +293,16 @@ export async function fetchQuickManage(supabase: SupabaseClient, coachId: string
 
   // Birthdays today and in the next 3 days
   const seenBirthday = new Set<string>()
-  for (const d of (dobRes.data ?? []) as unknown as { client_id: string; dob: string | null }[]) {
+  const dobList: { client_id: string; dob: string | null }[] = [...((dobRes.data ?? []) as unknown as { client_id: string; dob: string | null }[])]
+  for (const pd of (planDobRes.data ?? []) as unknown as { client_id: string; rows: { label?: string; value?: string }[] | null }[]) {
+    const row = (pd.rows ?? []).find((r) => /birth|dob/i.test(r.label ?? ""))
+    if (row?.value) dobList.push({ client_id: pd.client_id, dob: row.value })
+  }
+  for (const d of dobList) {
     const c = clients.get(d.client_id)
-    if (!c || !d.dob || seenBirthday.has(d.client_id) || !/^\d{4}-\d{2}-\d{2}$/.test(d.dob)) continue
-    const [, m, day] = d.dob.split("-").map(Number)
+    const md = parseBirthMonthDay(d.dob)
+    if (!c || !md || seenBirthday.has(d.client_id)) continue
+    const [m, day] = md
     const next = new Date(today.getFullYear(), m - 1, day)
     if (next < today) next.setFullYear(today.getFullYear() + 1)
     const away = differenceInCalendarDays(next, today)

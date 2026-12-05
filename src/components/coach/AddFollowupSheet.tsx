@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { SheetTop, useEscapeClose } from "@/components/coach/HomeSheet"
 import { format } from "date-fns"
 import { MessageCircle } from "lucide-react"
@@ -41,9 +41,31 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
   const [date, setDate] = useState(dayStr(7))
   const [note, setNote] = useState("")
   const [saving, setSaving] = useState(false)
+  // Aman 5 Dec: the "send now" fee message must say when the FEE was due (e.g. overdue since 30-11), not the follow-up date
+  const [feeDue, setFeeDue] = useState<string | null>(null)
   useEscapeClose(isOpen, onClose)
+  useEffect(() => {
+    if (!isOpen || !clientId) return
+    let alive = true
+    createClient()
+      .from("fees")
+      .select("due_date")
+      .eq("client_id", clientId)
+      .neq("status", "paid")
+      .order("due_date", { ascending: true })
+      .limit(1)
+      .then(({ data }: { data: { due_date: string }[] | null }) => {
+        if (alive) setFeeDue((data?.[0]?.due_date as string | undefined) ?? null)
+      })
+    return () => {
+      alive = false
+    }
+  }, [isOpen, clientId])
 
   if (!isOpen) return null
+
+  const isFee = type === "payment" || type === "renewal"
+  const msgDate = isFee && feeDue ? feeDue : date
 
   const isClose = (() => {
     if (type !== "checkin" || !date) return false
@@ -88,7 +110,7 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
 
       toast.success(`Follow-up set for ${format(new Date(date + "T00:00:00"), "d MMM")}`)
       if (sendOnWhatsApp && clientPhone) {
-        const wa = waLink(clientPhone, buildFollowupWaText(clientName, type, date, cleanNote))
+        const wa = waLink(clientPhone, buildFollowupWaText(clientName, type, msgDate, cleanNote))
         if (wa) openUrl(wa)
       }
       setNote("")
@@ -161,6 +183,12 @@ export default function AddFollowupSheet({ isOpen, onClose, clientId, clientName
           placeholder="Note (optional)"
           className="w-full h-14 rounded-[14px] bg-[#201C19] px-4 text-white text-base outline-none focus:ring-1 focus:ring-[#FF6A1A] placeholder:text-[#9A918A] mb-5"
         />
+
+        {isFee && feeDue && (
+          <p className="text-[#FF6A1A] text-xs mb-3">
+            The WhatsApp message will say the fee {feeDue < dayStr(0) ? "has been overdue since" : "is due on"} {format(new Date(feeDue + "T00:00:00"), "dd-MM-yyyy")}.
+          </p>
+        )}
 
         {isClose && (
           <p className="text-[#FF6A1A] text-xs mb-3">

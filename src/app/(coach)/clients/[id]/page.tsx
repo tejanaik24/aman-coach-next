@@ -1351,7 +1351,13 @@ export default function ClientDetailPage() {
                   for (const rl of reminderLogs) {
                     const rawType = rl.reminder_type.split("|")[0]
                     let friendly = rawType
-                    if (rawType.includes("checkin")) friendly = "Check-in reminder"
+                    const stageWord = (/_(pre|before)$/.test(rawType) ? " (before due date)" : /_due$/.test(rawType) ? " (due day)" : /_late/.test(rawType) ? " (overdue)" : "")
+                    if (rawType.startsWith("fee_")) friendly = "Fee reminder (auto)" + stageWord
+                    else if (rawType.startsWith("followup_")) {
+                      const fu = allFollowups.find((x) => rawType.includes(x.id))
+                      friendly = `${FOLLOWUP_LABEL[fu?.type ?? ""] ?? "Follow-up"} reminder` + stageWord
+                    }
+                    else if (rawType.includes("checkin")) friendly = "Check-in reminder"
                     else if (rawType.includes("payment")) friendly = "Payment reminder"
                     else if (rawType.includes("renewal")) friendly = "Renewal reminder"
                     else if (rawType.includes("plan_update")) friendly = "Plan update reminder"
@@ -1360,7 +1366,7 @@ export default function ClientDetailPage() {
                       id: `rl-${rl.id}`,
                       date: rl.sent_at ? rl.sent_at.slice(0, 10) : "",
                       title: `WhatsApp: ${friendly}`,
-                      subtitle: rl.status === "failed" && rl.error ? `Failed: ${rl.error}` : null,
+                      subtitle: rl.status === "failed" && rl.error ? `Failed: ${rl.error}` : rl.sent_at ? `Sent ${format(new Date(rl.sent_at), "d MMM, h:mm a")}` : null,
                       status: rl.status,
                       error: rl.error,
                       badge: "WhatsApp",

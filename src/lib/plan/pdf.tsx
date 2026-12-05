@@ -315,6 +315,7 @@ function rulesItems({
   box,
   heading,
   newPage,
+  isChanged,
   k: key,
 }: {
   /** key prefix: pieces of several sections share one page list */
@@ -327,6 +328,8 @@ function rulesItems({
   heading?: ReactNode
   /** Aman 7 Nov: "Start on new page" switch in the editor */
   newPage?: boolean
+  /** Aman 5 Dec: a line changed since the copied plan prints red (cardio section) */
+  isChanged?: (t: string) => boolean
 }) {
   // A "*CAPS*" line straight after an unfinished bullet is the rest of that bullet
   // (old text had "*DIGITAL FOOD*\n*WEIGHING SCALE.*" split over two lines).
@@ -382,7 +385,7 @@ function rulesItems({
     // Body runs until the next section or title
     const body: RuleLine[] = []
     while (k < lines.length && !isSectionLine(lines[k].t) && !isTitleLine(lines[k].t) && !isBreakLine(lines[k].t)) body.push(lines[k++])
-    const parts = ruleBody(body, variant, big)
+    const parts = ruleBody(body, variant, big, isChanged)
     if (!sec) {
       parts.forEach((p) => add(p))
       continue
@@ -444,7 +447,7 @@ function rulesItems({
       })
 }
 
-function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean): ReactNode[] {
+function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean, isChanged?: (t: string) => boolean): ReactNode[] {
   const bulletStyle = big ? [s.ruleBullet, { fontSize: 11.5, lineHeight: 1.5, marginTop: 6 }] : s.ruleBullet
   const out: ReactNode[] = []
   const subs = new Set<number>()
@@ -497,7 +500,7 @@ function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean): ReactNo
               </Text>
             )}
           </View>
-          <Rich text={text} style={s.statText} />
+          <Rich text={text} forceRed={isChanged?.(t)} style={s.statText} />
         </View>,
       )
     } else if (isBullet) {
@@ -524,7 +527,7 @@ function ruleBody(lines: RuleLine[], variant?: "cardio", big?: boolean): ReactNo
             <Rich text={label[2]} style={{ marginTop: 2 }} />
           </View>,
         )
-      else out.push(<Rich key={i} text={text} style={{ marginTop: 5 }} />)
+      else out.push(<Rich key={i} text={text} forceRed={isChanged?.(t)} style={{ marginTop: 5 }} />)
     }
   }
   // a sub-heading ("Avoid:") never ends a page alone: it rides with the line under it
@@ -1165,7 +1168,7 @@ export function PlanPdf({ doc, assetBase }: { doc: PlanDoc; assetBase: string })
     )) ?? []),
     ...(d.diet?.plans.flatMap((p) => [...on(np["diet:" + p.id]), <Diet key={p.id} plan={p} changed={changed} water={d.diet?.water} />]) ?? []),
     // flat on purpose: band + first card move to the next page together (Aman 7 Nov squash)
-    ...(d.diet?.cardio?.trim() ? [<View key="cs" style={{ height: 6 }} />, ...rulesItems({ k: "ca", md: d.diet.cardio, variant: "cardio", newPage: np.cardio })] : []),
+    ...(d.diet?.cardio?.trim() ? [<View key="cs" style={{ height: 6 }} />, ...rulesItems({ k: "ca", md: d.diet.cardio, variant: "cardio", newPage: np.cardio, isChanged: (t) => changed("diet:cardio:" + t, t) })] : []),
     d.workout?.note ? (
       <Text key="note" style={{ color: C.red, fontWeight: 700, textAlign: "center", marginTop: 12 }}>
         {d.workout.note}

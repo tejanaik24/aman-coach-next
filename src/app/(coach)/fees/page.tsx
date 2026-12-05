@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
+import Link from "next/link"
 import HomeSheet from "@/components/coach/HomeSheet"
 import { IndianRupee, Download, QrCode, MessageCircle, Check, ChevronDown, Edit, Trash2, Plus, Settings2, Send } from "lucide-react"
 import { format, differenceInCalendarDays } from "date-fns"
@@ -345,6 +346,12 @@ export default function FeesPage() {
             >
               <Settings2 className="size-4 text-[#FF6A1A]" /> Package fees
             </button>
+            <Link
+              href="/fee-reminders"
+              className="h-11 px-4 rounded-[14px] bg-[#201C19] hover:bg-white/10 text-white font-semibold text-sm flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <Send className="size-4 text-[#FF6A1A]" /> Fee reminders
+            </Link>
           </div>
         </div>
 
